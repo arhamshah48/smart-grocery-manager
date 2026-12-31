@@ -61,7 +61,12 @@ export function Shelf({ title, count, description, action, children, className }
 /** A bordered list. Rows are divided by lines rather than sitting in cards of their own. */
 export function RowList({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <ul className={cn("divide-y divide-border rounded-container border border-border bg-card", className)}>
+    <ul
+      className={cn(
+        "divide-y divide-border rounded-container border border-border bg-card shadow-[inset_0_1px_0_var(--glass-edge)]",
+        className,
+      )}
+    >
       {children}
     </ul>
   );

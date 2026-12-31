@@ -18,7 +18,7 @@ export function ReceiptPicture({ receiptId, fileType }: { receiptId: string; fil
         tabIndex={0}
         role="group"
         aria-label="Photo of the receipt"
-        className="max-h-72 overflow-auto rounded-container border border-border bg-canvas lg:max-h-[70dvh]"
+        className="max-h-72 overflow-auto rounded-container border border-border bg-muted lg:max-h-[70dvh]"
       >
         {/* Next's image service would fetch it without the person's session, and keep a copy. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}

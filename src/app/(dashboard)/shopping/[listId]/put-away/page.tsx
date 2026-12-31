@@ -102,7 +102,7 @@ export default async function PutAwayPage({ params }: PageProps<"/shopping/[list
 
 function Note({ children }: { children: React.ReactNode }) {
   return (
-    <p className="mb-7 max-w-prose rounded-control border border-border bg-canvas px-4 py-3 text-sm">
+    <p className="mb-7 max-w-prose rounded-control border border-border bg-muted px-4 py-3 text-sm">
       {children}
     </p>
   );

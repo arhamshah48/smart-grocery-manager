@@ -22,7 +22,7 @@ export function DropdownMenuContent({
         sideOffset={sideOffset}
         collisionPadding={8}
         className={cn(
-          "z-50 max-h-(--radix-dropdown-menu-content-available-height) min-w-56 origin-(--radix-dropdown-menu-content-transform-origin) animate-pop overflow-y-auto rounded-container border border-border bg-popover p-1 shadow-popover",
+          "z-50 max-h-(--radix-dropdown-menu-content-available-height) min-w-56 origin-(--radix-dropdown-menu-content-transform-origin) animate-pop overflow-y-auto rounded-container glass-thick p-1.5 data-[state=closed]:animate-unpop",
           className,
         )}
         {...props}
@@ -35,7 +35,7 @@ export function DropdownMenuItem({ className, ...props }: ComponentProps<typeof 
   return (
     <MenuPrimitive.Item
       className={cn(
-        "flex min-h-11 cursor-pointer items-center gap-2.5 rounded-control px-2.5 text-sm outline-none select-none data-disabled:pointer-events-none data-disabled:opacity-55 data-highlighted:bg-muted lg:min-h-8.5 [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-muted-foreground",
+        "flex min-h-11 cursor-pointer items-center gap-2.5 rounded-control px-2.5 text-sm transition-colors outline-none select-none data-disabled:pointer-events-none data-disabled:opacity-55 data-highlighted:bg-foreground/8 lg:min-h-8.5 [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-muted-foreground",
         className,
       )}
       {...props}
@@ -53,5 +53,5 @@ export function DropdownMenuLabel({ className, ...props }: ComponentProps<typeof
 }
 
 export function DropdownMenuSeparator() {
-  return <MenuPrimitive.Separator className="-mx-1 my-1 h-px bg-border" />;
+  return <MenuPrimitive.Separator className="-mx-1.5 my-1.5 h-px bg-border" />;
 }

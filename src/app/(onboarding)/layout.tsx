@@ -15,7 +15,7 @@ export default async function OnboardingLayout({ children }: { children: ReactNo
         <Logo />
         <UserMenu name={name} email={user.email} isCompact />
       </header>
-      <main className="mx-auto grid max-w-md gap-7 px-5 pt-[8dvh] pb-16">{children}</main>
+      <main className="mx-auto grid max-w-md settle-in gap-7 px-5 pt-[8dvh] pb-16">{children}</main>
     </div>
   );
 }

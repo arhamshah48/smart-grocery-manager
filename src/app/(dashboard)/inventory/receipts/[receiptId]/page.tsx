@@ -124,7 +124,7 @@ async function Review({ receipt, household, picture }: SectionProps) {
         description="A computer read this, so some of it may be wrong. Nothing is saved until you say so."
       />
       {isLikelyDuplicate && (
-        <p className="mb-7 max-w-prose rounded-control border border-border bg-canvas px-4 py-3 text-sm">
+        <p className="mb-7 max-w-prose rounded-control border border-border bg-muted px-4 py-3 text-sm">
           A purchase with this date and total is already saved. If this is another photo of the same receipt,
           delete it at the bottom of the page.
         </p>

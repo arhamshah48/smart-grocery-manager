@@ -35,7 +35,10 @@ export function BudgetMeter({ spent, budget, currencyCode, locale, daysLeft }: B
         aria-valuetext={`${percent}% used. ${text}`}
         className="h-2.5 overflow-hidden rounded-full bg-chart-track"
       >
-        <div className="h-full rounded-full bg-chart" style={{ width: `${share * 100}%` }} />
+        <div
+          className="h-full origin-left animate-grow rounded-full bg-chart"
+          style={{ width: `${share * 100}%` }}
+        />
       </div>
       <p className="flex justify-between gap-4 text-sm">
         <span>{text}</span>

@@ -38,7 +38,7 @@ The second line needs the local Supabase (`npm run db:start`). `test:e2e` reuses
 - Migrations: `npx supabase migration new name`. Don't edit one that has reached a hosted project. Run `npm run db:types` afterwards.
 - `private` schema: `security definer` functions with `search_path = ''`. `public` schema: thin `security invoker` wrappers.
 - Forms: `useActionForm` with `Field`. Use its `register`, not `form.register`, so values are in the page before the script loads. A schema must accept its own output. Pages: `PageHeader`, `Shelf`, `RowList`.
-- Wording and colour: `docs/design-system.md`. Green, amber, orange and red only mean freshness.
+- Wording and colour: `docs/design-system.md`. Amber, orange and red only mean a date is near or past. Glass is only for what floats.
 - `tests/fixtures` holds drawn receipts. Never add a real one: the repository is public.
 - When a module is built, remove `planned` from it in `src/constants/navigation.ts`.
 - Supabase CLI commands can wait for input. In scripts, add `</dev/null`.

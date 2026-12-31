@@ -35,7 +35,7 @@ export function HouseholdSwitcher({ current, households, className }: HouseholdS
       <DropdownMenuTrigger
         aria-label={`Household: ${current.name}. Switch household`}
         className={cn(
-          "flex min-h-11 min-w-0 items-center gap-2 rounded-control px-2.5 text-left font-semibold transition-colors hover:bg-foreground/5 lg:min-h-9",
+          "flex min-h-11 min-w-0 items-center gap-2 rounded-control px-2.5 text-left font-semibold transition duration-200 hover:bg-foreground/5 active:scale-[0.98] lg:min-h-9",
           isPending && "opacity-60",
           className,
         )}

@@ -55,8 +55,8 @@ export function ConfirmDialog({
     >
       <AlertDialog.Trigger asChild>{trigger}</AlertDialog.Trigger>
       <AlertDialog.Portal>
-        <AlertDialog.Overlay className="fixed inset-0 z-50 animate-fade bg-overlay" />
-        <AlertDialog.Content className="fixed inset-x-0 bottom-0 z-50 grid animate-rise gap-4 rounded-t-container bg-popover p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-popover sm:inset-auto sm:top-1/2 sm:left-1/2 sm:w-[min(26rem,calc(100vw-2rem))] sm:-translate-1/2 sm:animate-pop sm:rounded-container sm:p-6">
+        <AlertDialog.Overlay className="fixed inset-0 z-50 animate-fade bg-overlay data-[state=closed]:animate-unfade" />
+        <AlertDialog.Content className="fixed inset-x-2 bottom-[max(0.5rem,env(safe-area-inset-bottom))] z-50 grid animate-rise gap-4 rounded-panel glass-thick p-5 data-[state=closed]:animate-sink sm:inset-auto sm:top-1/2 sm:left-1/2 sm:w-[min(26rem,calc(100vw-2rem))] sm:-translate-1/2 sm:animate-pop sm:p-6 sm:data-[state=closed]:animate-unpop">
           <div className="grid gap-1.5">
             <AlertDialog.Title className="text-lg">{title}</AlertDialog.Title>
             <AlertDialog.Description className="text-sm text-muted-foreground">

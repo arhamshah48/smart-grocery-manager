@@ -14,80 +14,105 @@
 }
 
 /*
- * Colour. Stoneware neutrals with one accent, aubergine. The accent sits outside
- * green, amber and red on purpose: those three only ever mean freshness.
- * docs/design-system.md explains how to choose between them.
+ * Colour. The greens of the logo, on neutrals with a little green in them. Amber, orange and red
+ * only ever mean that a date is near or past. docs/design-system.md explains how to choose.
  */
 :root {
-  --background: #ffffff;
-  --foreground: #251d24;
-  --canvas: #f4f5f3;
-  --card: #ffffff;
+  --background: #f4f8f2;
+  --foreground: #10231a;
+  --card: rgb(255 255 255 / 0.74);
   --popover: #ffffff;
-  --muted: #f0f1ee;
-  --muted-foreground: #655d64;
-  --border: #e1e3de;
-  --input: #8c868b;
-  --primary: #5b2750;
-  --primary-hover: #481d3f;
+  --muted: #e6eee5;
+  --muted-foreground: #4a5a50;
+  --border: rgb(16 35 26 / 0.12);
+  --input: #6d7c72;
+  --primary: #03663a;
+  --primary-hover: #024f2f;
   --primary-foreground: #ffffff;
-  --accent: #f4ecf2;
-  --accent-foreground: #4a1f41;
-  --ring: #8a4a7c;
-  --chart: #8a4a7c;
-  --chart-track: #ecdfe9;
+  --accent: #d8eed3;
+  --accent-foreground: #024028;
+  --ring: #058545;
+  --chart: #15894a;
+  --chart-track: #d5e8d6;
   --destructive: #a5282f;
   --destructive-hover: #892026;
   --destructive-foreground: #ffffff;
-  --fresh: #26683f;
-  --fresh-tint: #e3f0e6;
-  --soon: #7d5200;
+  --soon: #7a4f00;
   --soon-tint: #fbeccb;
-  --urgent: #a13c0c;
+  --urgent: #9c390b;
   --urgent-tint: #fde3d3;
   --expired: #a5282f;
   --expired-tint: #fae1e1;
-  --overlay: rgb(37 29 36 / 0.45);
+  --overlay: rgb(8 32 21 / 0.3);
+  /* What the glass has to work with: soft light in the logo's lime and green, behind every page. */
+  --glow-lime: #dcf2b2;
+  --glow-green: #c3e8d1;
+  /* The glow at its strongest. The accessibility tests put it behind everything. */
+  --glow-peak: #c3e8d1;
+  --glass: rgb(255 255 255 / 0.6);
+  --glass-thick: rgb(252 255 251 / 0.88);
+  --glass-edge: rgb(255 255 255 / 0.75);
+  --glass-shine: rgb(255 255 255 / 0.95);
+  --glass-shade: rgb(16 60 38 / 0.07);
+  --glass-solid: #ffffff;
   color-scheme: light;
 }
 
 .dark {
-  --background: #1d1a1e;
-  --foreground: #efebee;
-  --canvas: #161417;
-  --card: #242025;
-  --popover: #2a262b;
-  --muted: #2a262b;
-  --muted-foreground: #aca4ab;
-  --border: #373238;
-  --input: #7d757c;
-  --primary: #dfaed3;
-  --primary-hover: #ebc5e2;
-  --primary-foreground: #34142d;
-  --accent: #3a2936;
-  --accent-foreground: #f0d5e9;
-  --ring: #c98bba;
-  --chart: #b9629f;
-  --chart-track: #46343f;
+  --background: #0b1711;
+  --foreground: #e9f2ea;
+  --card: rgb(255 255 255 / 0.055);
+  --popover: #16251c;
+  --muted: #1d2f25;
+  --muted-foreground: #a6b8ab;
+  --border: rgb(233 242 234 / 0.13);
+  --input: #74877a;
+  --primary: #a6de52;
+  --primary-hover: #bdec78;
+  --primary-foreground: #0c2614;
+  --accent: #21452f;
+  --accent-foreground: #d6f3b0;
+  --ring: #a6de52;
+  --chart: #63b53a;
+  --chart-track: #24402e;
   --destructive: #f0a0a2;
   --destructive-hover: #f6b8b9;
   --destructive-foreground: #450d11;
-  --fresh: #93d3a6;
-  --fresh-tint: #1f3527;
   --soon: #ecc370;
   --soon-tint: #3b2e13;
   --urgent: #f5a983;
   --urgent-tint: #42261a;
   --expired: #f0a0a2;
   --expired-tint: #432124;
-  --overlay: rgb(0 0 0 / 0.6);
+  --overlay: rgb(0 0 0 / 0.5);
+  --glow-lime: #22380f;
+  --glow-green: #0d3a26;
+  --glow-peak: #22380f;
+  --glass: rgb(20 40 29 / 0.6);
+  --glass-thick: rgb(18 34 25 / 0.9);
+  --glass-edge: rgb(255 255 255 / 0.14);
+  --glass-shine: rgb(255 255 255 / 0.2);
+  --glass-shade: rgb(0 0 0 / 0.25);
+  --glass-solid: #16251c;
   color-scheme: dark;
+}
+
+/* People who ask for less transparency or more contrast get solid surfaces. */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  :root,
+  .dark {
+    --card: var(--glass-solid);
+    --glass: var(--glass-solid);
+    --glass-thick: var(--glass-solid);
+    --glass-edge: var(--input);
+    --glow-lime: var(--background);
+    --glow-green: var(--background);
+  }
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --color-canvas: var(--canvas);
   --color-card: var(--card);
   --color-popover: var(--popover);
   --color-muted: var(--muted);
@@ -105,8 +130,6 @@
   --color-destructive: var(--destructive);
   --color-destructive-hover: var(--destructive-hover);
   --color-destructive-foreground: var(--destructive-foreground);
-  --color-fresh: var(--fresh);
-  --color-fresh-tint: var(--fresh-tint);
   --color-soon: var(--soon);
   --color-soon-tint: var(--soon-tint);
   --color-urgent: var(--urgent);
@@ -117,9 +140,10 @@
 
   --font-sans: var(--font-mona), "Mona Sans Extended Latin", ui-sans-serif, system-ui, sans-serif;
 
-  /* Controls are 6px, containers 10px. Nothing else is rounded, except avatars. */
-  --radius-control: 6px;
-  --radius-container: 10px;
+  /* Glass that floats is rounder than what sits on it, so the corners run parallel. */
+  --radius-control: 0.75rem;
+  --radius-container: 1.125rem;
+  --radius-panel: 1.625rem;
 
   --text-xs: 0.8125rem;
   --text-xs--line-height: 1.125rem;
@@ -134,14 +158,29 @@
   --text-2xl: 1.75rem;
   --text-2xl--line-height: 2.125rem;
 
-  --shadow-popover: 0 1px 2px rgb(37 29 36 / 0.06), 0 12px 32px -8px rgb(37 29 36 / 0.22);
+  --shadow-popover: 0 2px 6px rgb(8 40 25 / 0.08), 0 18px 48px -12px rgb(8 40 25 / 0.32);
 
-  --animate-pop: pop 140ms cubic-bezier(0.2, 0, 0, 1);
-  --animate-fade: fade 160ms ease-out;
-  --animate-rise: rise 220ms cubic-bezier(0.2, 0, 0, 1);
+  --ease-glide: cubic-bezier(0.22, 1, 0.36, 1);
+  /* Goes a little past the end and comes back. */
+  --ease-spring: linear(0, 0.36 12%, 0.79 26%, 1.02 40%, 1.045 50%, 1.02 64%, 1);
+
+  --animate-pop: pop 220ms var(--ease-glide);
+  --animate-unpop: unpop 120ms ease-in forwards;
+  --animate-fade: fade 200ms ease-out;
+  --animate-unfade: unfade 140ms ease-in forwards;
+  --animate-rise: rise 380ms var(--ease-glide);
+  --animate-sink: sink 180ms ease-in forwards;
+  --animate-settle: settle 420ms var(--ease-glide) backwards;
+  --animate-grow: grow 700ms var(--ease-glide) backwards;
 
   @keyframes pop {
     from {
+      opacity: 0;
+      scale: 0.94;
+    }
+  }
+  @keyframes unpop {
+    to {
       opacity: 0;
       scale: 0.97;
     }
@@ -151,9 +190,30 @@
       opacity: 0;
     }
   }
+  @keyframes unfade {
+    to {
+      opacity: 0;
+    }
+  }
   @keyframes rise {
     from {
-      translate: 0 100%;
+      translate: 0 105%;
+    }
+  }
+  @keyframes sink {
+    to {
+      translate: 0 105%;
+    }
+  }
+  @keyframes settle {
+    from {
+      opacity: 0;
+      translate: 0 0.75rem;
+    }
+  }
+  @keyframes grow {
+    from {
+      scale: 0 1;
     }
   }
 }
@@ -166,7 +226,7 @@
     -webkit-text-size-adjust: 100%;
     /* Keeps whatever has the focus out from under the bars that phones have at both ends. */
     @media (width < 64rem) {
-      scroll-padding: calc(4rem + env(safe-area-inset-top)) 0 calc(5rem + env(safe-area-inset-bottom));
+      scroll-padding: calc(4.5rem + env(safe-area-inset-top)) 0 calc(6.5rem + env(safe-area-inset-bottom));
     }
   }
   body {
@@ -198,7 +258,9 @@
     ::before,
     ::after {
       animation-duration: 1ms !important;
+      animation-delay: 0ms !important;
       transition-duration: 1ms !important;
+      transition-delay: 0ms !important;
     }
   }
 }
@@ -208,14 +270,133 @@
   font-stretch: 86%;
 }
 
-/* The arrow for our Select. The browser draws the menu itself. */
+/*
+ * Liquid glass, for whatever floats above the page: bars, the sidebar, menus, dialogs. It blurs and
+ * brightens what is behind it, and its edge catches the light. Lists and forms aren't glass.
+ */
+@utility glass {
+  background-color: var(--glass);
+  border: 1px solid var(--glass-edge);
+  box-shadow:
+    inset 0 1px 0 var(--glass-shine),
+    inset 0 -10px 18px -14px var(--glass-shade),
+    0 1px 2px var(--glass-shade),
+    0 12px 32px -14px rgb(8 40 25 / 0.28);
+  -webkit-backdrop-filter: blur(22px) saturate(1.8);
+  backdrop-filter: blur(22px) saturate(1.8);
+}
+
+/* For glass with a lot to read on it, such as dialogs and menus. */
+@utility glass-thick {
+  background-color: var(--glass-thick);
+  border: 1px solid var(--glass-edge);
+  box-shadow:
+    inset 0 1px 0 var(--glass-shine),
+    var(--shadow-popover);
+  -webkit-backdrop-filter: blur(32px) saturate(1.8);
+  backdrop-filter: blur(32px) saturate(1.8);
+}
+
+/* The light behind every page. It stays still while the page scrolls over it. */
+@utility glow {
+  background:
+    radial-gradient(60rem 42rem at 100% -8%, var(--glow-lime), transparent 70%),
+    radial-gradient(52rem 46rem at -8% 38%, var(--glow-green), transparent 68%),
+    radial-gradient(48rem 36rem at 88% 108%, var(--glow-green), transparent 70%), var(--background);
+}
+
+/* A drop of glass under the open page's name. It slides along when another page is opened. */
+@utility glide {
+  position: relative;
+  isolation: isolate;
+  anchor-scope: --open-page;
+  & [aria-current] {
+    anchor-name: --open-page;
+  }
+  &::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    top: anchor(--open-page top);
+    right: anchor(--open-page right);
+    bottom: anchor(--open-page bottom);
+    left: anchor(--open-page left);
+    border-radius: var(--glide-radius, var(--radius-control));
+    background: var(--accent);
+    box-shadow: inset 0 1px 0 var(--glass-shine);
+    transition: inset 480ms var(--ease-spring);
+  }
+  @supports not (anchor-name: --a) {
+    &::before {
+      display: none;
+    }
+    & [aria-current] {
+      border-radius: var(--glide-radius, var(--radius-control));
+      background: var(--accent);
+    }
+  }
+}
+
+/* The parts of a page arrive one after the other. */
+@utility settle-in {
+  & > * {
+    animation: var(--animate-settle);
+  }
+  & > :nth-child(2) {
+    animation-delay: 50ms;
+  }
+  & > :nth-child(3) {
+    animation-delay: 100ms;
+  }
+  & > :nth-child(n + 4) {
+    animation-delay: 150ms;
+  }
+}
+
+/* A round box whose tick is drawn when something goes in the basket. */
+@utility tick {
+  appearance: none;
+  display: grid;
+  place-content: center;
+  border: 1.5px solid var(--input);
+  border-radius: 999px;
+  background: var(--card);
+  transition:
+    background-color 180ms,
+    border-color 180ms,
+    scale 300ms var(--ease-spring);
+  &::after {
+    content: "";
+    width: 0.8rem;
+    height: 0.8rem;
+    background: var(--primary-foreground);
+    clip-path: polygon(14% 47%, 4% 59%, 38% 90%, 97% 19%, 86% 9%, 37% 68%);
+    mask: linear-gradient(90deg, #000 50%, transparent 50%) 100% 0 / 200% 100%;
+    transition: mask-position 260ms var(--ease-glide) 60ms;
+  }
+  &:checked {
+    border-color: var(--primary);
+    background: var(--primary);
+  }
+  &:checked::after {
+    mask-position: 0 0;
+  }
+  &:active {
+    scale: 0.85;
+  }
+  @media (forced-colors: active) {
+    appearance: auto;
+  }
+}
+
 /* For a row of tabs, where a scrollbar would cover the names. */
 @utility scrollbar-none {
   scrollbar-width: none;
 }
 
+/* The arrow for our Select. The browser draws the menu itself. */
 @utility select-chevron {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23887f87' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23748579' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   background-position: right 0.625rem center;
   background-repeat: no-repeat;
   background-size: 1rem;

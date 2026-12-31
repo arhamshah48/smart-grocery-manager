@@ -85,6 +85,8 @@ async function goShopping({ client }: TestPerson, householdId: string) {
 }
 
 async function expectAccessible(page: Page, where: string, { except = [] as string[] } = {}) {
+  // axe can't measure text on a gradient, so everything is measured on its strongest colour.
+  await page.addStyleTag({ content: "[data-glow] { background: var(--glow-peak) !important }" });
   const { violations } = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"])
     .disableRules(except)

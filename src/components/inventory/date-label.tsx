@@ -10,7 +10,7 @@ const COLOURS: Record<Freshness, string> = {
   urgent: "bg-urgent-tint text-urgent",
   soon: "bg-soon-tint text-soon",
   // No strip while there is nothing to do, so the ones that matter stand out.
-  fresh: "text-fresh",
+  fresh: "text-foreground",
   undated: "text-muted-foreground",
 };
 

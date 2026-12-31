@@ -5,13 +5,15 @@ import type { ComponentProps } from "react";
 import { cn } from "@/lib/utilities/cn";
 
 export const buttonVariants = cva(
-  "inline-flex shrink-0 items-center justify-center gap-2 rounded-control text-sm font-medium whitespace-nowrap transition-colors select-none disabled:pointer-events-none disabled:opacity-55 aria-disabled:pointer-events-none aria-disabled:opacity-55 [&_svg]:size-4 [&_svg]:shrink-0",
+  "inline-flex shrink-0 items-center justify-center gap-2 rounded-control text-sm font-medium whitespace-nowrap transition duration-200 select-none active:scale-[0.97] disabled:pointer-events-none disabled:opacity-55 aria-disabled:pointer-events-none aria-disabled:opacity-55 [&_svg]:size-4 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
-        primary: "bg-primary text-primary-foreground hover:bg-primary-hover",
-        secondary: "border border-border bg-card text-foreground hover:bg-muted",
-        ghost: "text-foreground hover:bg-muted",
+        primary:
+          "bg-primary text-primary-foreground shadow-[inset_0_1px_0_rgb(255_255_255/0.25),0_6px_16px_-8px_var(--primary)] hover:bg-primary-hover",
+        secondary:
+          "border border-foreground/20 bg-card text-foreground shadow-[inset_0_1px_0_var(--glass-edge)] hover:bg-muted",
+        ghost: "text-foreground hover:bg-foreground/7",
         destructive: "bg-destructive text-destructive-foreground hover:bg-destructive-hover",
         link: "text-primary underline decoration-primary/35 underline-offset-4 hover:decoration-primary",
       },

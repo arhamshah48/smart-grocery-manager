@@ -41,7 +41,7 @@ test("two people sign up, share a household and manage it", async ({ page, brows
     link = await dialog.getByLabel("Invitation link").inputValue();
     expect(link).toMatch(/^http:\/\/localhost:3000\/invite\/[0-9a-f]{64}$/);
     await dialog.getByRole("button", { name: "Done" }).click();
-    await expect(page.getByText(theo)).toBeVisible();
+    await expect(page.getByText(theo, { exact: true })).toBeVisible();
   });
 
   const theosContext = await browser.newContext();

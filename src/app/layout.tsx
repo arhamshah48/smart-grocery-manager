@@ -32,8 +32,8 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   viewportFit: "cover",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#1d1a1e" },
+    { media: "(prefers-color-scheme: light)", color: "#f4f8f2" },
+    { media: "(prefers-color-scheme: dark)", color: "#0b1711" },
   ],
 };
 
@@ -44,6 +44,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
     <html lang="en" className={mona.variable} suppressHydrationWarning>
       <body className="font-sans">
         <ThemeProvider nonce={nonce}>
+          <div aria-hidden data-glow className="fixed inset-0 -z-10 glow" />
           {children}
           <Toaster />
         </ThemeProvider>

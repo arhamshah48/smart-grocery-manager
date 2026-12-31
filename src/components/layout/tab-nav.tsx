@@ -19,7 +19,10 @@ export function TabNav({ label, tabs }: { label: string; tabs: { href: Route; la
 
   return (
     <nav aria-label={label} className="-mt-3 lg:-mt-5">
-      <ul ref={list} className="relative -mx-3 -mb-px flex scrollbar-none gap-1 overflow-x-auto">
+      <ul
+        ref={list}
+        className="glide -mx-1 mb-5 flex w-fit max-w-[calc(100%+0.5rem)] scrollbar-none gap-0.5 overflow-x-auto rounded-container glass p-1 [--glide-radius:0.875rem]"
+      >
         {tabs.map(({ href, label: name }) => {
           const isActive = pathname === href;
           return (
@@ -28,10 +31,10 @@ export function TabNav({ label, tabs }: { label: string; tabs: { href: Route; la
                 href={href}
                 aria-current={isActive ? "page" : undefined}
                 className={cn(
-                  "flex min-h-11 items-center border-b-2 px-3 text-sm whitespace-nowrap transition-colors focus-visible:-outline-offset-2",
+                  "flex min-h-11 items-center rounded-[0.875rem] px-3.5 text-sm whitespace-nowrap transition-colors focus-visible:-outline-offset-2",
                   isActive
-                    ? "border-primary font-medium"
-                    : "border-transparent text-muted-foreground hover:text-foreground",
+                    ? "font-medium text-accent-foreground"
+                    : "text-muted-foreground hover:text-foreground",
                 )}
               >
                 {name}

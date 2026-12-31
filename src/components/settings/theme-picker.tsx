@@ -27,7 +27,7 @@ export function ThemePicker() {
       {THEMES.map(({ value, label, icon: Icon }) => (
         <label
           key={value}
-          className="flex cursor-pointer flex-col items-center gap-2 rounded-container border border-border bg-card px-3 py-4 text-center text-sm transition-colors hover:bg-muted has-checked:border-primary has-checked:bg-accent has-checked:font-medium has-checked:text-accent-foreground has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring"
+          className="flex cursor-pointer flex-col items-center gap-2 rounded-container border border-border bg-card px-3 py-4 text-center text-sm transition-colors hover:bg-foreground/5 has-checked:border-primary has-checked:bg-accent has-checked:font-medium has-checked:text-accent-foreground has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring"
         >
           <input
             type="radio"

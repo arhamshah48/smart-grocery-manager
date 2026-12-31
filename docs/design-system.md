@@ -6,7 +6,7 @@ The app should feel like a well-kept pantry: calm, labelled, everything in its p
 
 Everything sits on **shelves**. A page is a stack of rows divided by thin lines, with a label on the left and its contents on the right. Lists are one bordered block with lines between rows. There are no grids of floating cards.
 
-The logo is a green **house and cart** (`public/icon.svg`), always on a white tile. Run `node scripts/icons.mjs` after changing it. Its greens belong to the logo only, because green elsewhere means fresh.
+The logo is a green **house and cart** (`public/icon.svg`), always on a white tile. Run `node scripts/icons.mjs` after changing it. The app takes its colours from it: the deep green of the cart, and the lime of the roof.
 
 The one decorative element is the **labelled jar**: a container with a strip of date tape. It is the example on the sign-in pages. In the inventory the tape is the coloured strip at the start of a row that says how long is left. It only has colour when something needs attention, so a well-stocked kitchen looks calm. Keep everything around it plain.
 
@@ -14,15 +14,16 @@ The one decorative element is the **labelled jar**: a container with a strip of 
 
 | Token | Light | Dark | For |
 | --- | --- | --- | --- |
-| `background` | `#ffffff` | `#1d1a1e` | Pages |
-| `canvas` | `#f4f5f3` | `#161417` | The sidebar and side panels |
-| `foreground` | `#251d24` | `#efebee` | Text |
-| `muted-foreground` | `#655d64` | `#aca4ab` | Secondary text |
-| `primary` | `#5b2750` | `#dfaed3` | The main action, links, the current page |
-| `chart` | `#8a4a7c` | `#b9629f` | Bars and the budget meter |
-| `chart-track` | `#ecdfe9` | `#46343f` | The unused part of the meter |
+| `background` | `#f4f8f2` | `#0b1711` | Pages, under the glow |
+| `foreground` | `#10231a` | `#e9f2ea` | Text |
+| `muted-foreground` | `#4a5a50` | `#a6b8ab` | Secondary text |
+| `primary` | `#03663a` | `#a6de52` | The main action and links |
+| `accent` | `#d8eed3` | `#21452f` | The open page, and anything chosen |
+| `chart` | `#15894a` | `#63b53a` | Bars and the budget meter |
+| `chart-track` | `#d5e8d6` | `#24402e` | The unused part of the meter |
+| `glow-lime`, `glow-green` | `#dcf2b2`, `#c3e8d1` | `#22380f`, `#0d3a26` | The light behind every page |
 
-The accent is aubergine because green, amber, orange and red already have a job: **fresh**, **soon**, **urgent** and **expired**. Don't use those four for decoration, and always put words next to them, because not everyone can tell them apart.
+Green is the app's own colour and says nothing about food. **Soon**, **urgent** and **expired** are amber, orange and red, and those three only ever mean a date. Food that is fresh has no colour at all, so nothing green has to be told apart from it. Always put words next to a colour, because not everyone can tell them apart.
 
 Going over the budget is said in words. It isn't red.
 
@@ -42,20 +43,30 @@ One typeface, Mona Sans, at different widths. It is served from this app.
 
 The font's fixed-width digits have slashed zeros, which make "400 g" look crossed out. Use `tabular-nums` only where numbers line up in a column.
 
+## Glass
+
+**Liquid glass** is for what floats above the page: the sidebar, the bars on phones, tabs, menus, dialogs and messages. It blurs what is behind it, and its top edge catches the light. A soft glow in the logo's greens sits behind every page, because glass with nothing behind it is only grey.
+
+- `glass` is for bars. `glass-thick` lets less through, for menus and dialogs with a lot to read.
+- Lists, forms and buttons are not glass. They are plain, slightly see-through surfaces (`card`).
+- Never put glass on glass.
+- With reduced transparency or more contrast switched on, all of it becomes solid with a clear edge.
+- Text has to be readable on the strongest part of the glow. The browser tests put that colour (`glow-peak`) behind everything before they measure.
+
 ## Shape and space
 
-- Controls have 6px corners and containers have 10px.
-- Shadows are only for things that float, such as menus and dialogs.
+- Controls have 12px corners, containers 18px, and floating panels 26px, so nested corners run parallel.
+- Shadows are only for things that float, and for the one main button.
 - Controls are 44px tall on phones and 36px with a mouse. Inputs use 16px text on phones, or iOS zooms in.
 
 ## Layout
 
 | | Below 1024px | 1024px and up |
 | --- | --- | --- |
-| Navigation | Bar at the bottom, with the rest under More | Sidebar |
+| Navigation | Floating bar at the bottom, with the rest under More | Sidebar |
 | Household and account | Top bar | Sidebar, top and bottom |
 | Shelf labels | Above the contents | To the left |
-| Dialogs | Rise from the bottom | Centred |
+| Dialogs | Rise from the bottom, clear of the edges | Centred |
 
 ## Components
 
@@ -82,7 +93,16 @@ All in `src/components/ui`, built on Radix for keyboard and screen reader suppor
 
 ## Movement
 
-Only in response to something the person did: a menu opening, a dialog arriving. All of it stops when the device asks for reduced motion.
+A few movements, each of which shows what changed:
+
+- The parts of a page settle into place when it opens (`settle-in`), within half a second.
+- The highlight slides from the old page to the new one in the sidebar, the bottom bar and tabs (`glide`).
+- Dialogs rise from the bottom on phones and grow in the middle on large screens. They leave the same way, faster.
+- A tick is drawn when something goes in the basket (`tick`), and the item settles where it lands.
+- Bars grow from zero when a chart appears.
+- Buttons give a little when pressed.
+
+Nothing moves on its own or repeats, except the loading placeholder and the spinner. With reduced motion switched on, everything happens at once.
 
 ## Accessibility
 

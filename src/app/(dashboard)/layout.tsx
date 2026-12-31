@@ -22,7 +22,7 @@ export default async function DashboardLayout({ children }: { children: ReactNod
   };
 
   return (
-    <div className="min-h-dvh lg:grid lg:grid-cols-[15rem_minmax(0,1fr)]">
+    <div className="min-h-dvh lg:grid lg:grid-cols-[16.5rem_minmax(0,1fr)]">
       <a
         href="#content"
         className="fixed top-2 left-2 z-50 -translate-y-20 rounded-control bg-primary px-4 py-2 text-sm font-medium text-primary-foreground focus:translate-y-0"
@@ -30,7 +30,7 @@ export default async function DashboardLayout({ children }: { children: ReactNod
         Skip to content
       </a>
 
-      <aside className="sticky top-0 hidden h-dvh flex-col border-r border-border bg-canvas p-3 lg:flex">
+      <aside className="sticky top-3 m-3 mr-0 hidden h-[calc(100dvh-1.5rem)] flex-col rounded-panel glass p-3 lg:flex">
         <div className="mb-5 flex items-center gap-1">
           <Link
             href="/dashboard"
@@ -50,14 +50,16 @@ export default async function DashboardLayout({ children }: { children: ReactNod
       </aside>
 
       <div className="min-w-0">
-        <header className="sticky top-0 z-30 flex items-center justify-between gap-2 border-b border-border bg-background px-2.5 pt-[env(safe-area-inset-top)] lg:hidden">
-          <HouseholdSwitcher {...switcher} />
-          <UserMenu name={name} email={user.email} isCompact />
+        <header className="sticky top-0 z-30 px-3 pt-[max(0.5rem,env(safe-area-inset-top))] lg:hidden">
+          <div className="flex items-center justify-between gap-2 rounded-panel glass px-1.5 py-0.5">
+            <HouseholdSwitcher {...switcher} />
+            <UserMenu name={name} email={user.email} isCompact />
+          </div>
         </header>
         <main
           id="content"
           tabIndex={-1}
-          className="mx-auto max-w-5xl px-5 pt-7 pb-[calc(10rem+env(safe-area-inset-bottom))] outline-none lg:px-10 lg:pt-10 lg:pb-16"
+          className="mx-auto max-w-5xl px-5 pt-6 pb-[calc(11rem+env(safe-area-inset-bottom))] outline-none lg:px-10 lg:pt-10 lg:pb-16"
         >
           {children}
         </main>

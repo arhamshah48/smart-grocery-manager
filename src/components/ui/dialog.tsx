@@ -19,10 +19,10 @@ interface DialogContentProps extends Omit<ComponentProps<typeof DialogPrimitive.
 export function DialogContent({ title, description, className, children, ...props }: DialogContentProps) {
   return (
     <DialogPrimitive.Portal>
-      <DialogPrimitive.Overlay className="fixed inset-0 z-50 animate-fade bg-overlay" />
+      <DialogPrimitive.Overlay className="fixed inset-0 z-50 animate-fade bg-overlay data-[state=closed]:animate-unfade" />
       <DialogPrimitive.Content
         className={cn(
-          "fixed inset-x-0 bottom-0 z-50 max-h-[90dvh] animate-rise overflow-y-auto rounded-t-container bg-popover px-5 pt-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-popover sm:inset-auto sm:top-1/2 sm:left-1/2 sm:w-[min(28rem,calc(100vw-2rem))] sm:-translate-1/2 sm:animate-pop sm:rounded-container sm:p-6",
+          "fixed inset-x-2 bottom-[max(0.5rem,env(safe-area-inset-bottom))] z-50 max-h-[90dvh] animate-rise overflow-y-auto rounded-panel glass-thick p-5 data-[state=closed]:animate-sink sm:inset-auto sm:top-1/2 sm:left-1/2 sm:w-[min(28rem,calc(100vw-2rem))] sm:-translate-1/2 sm:animate-pop sm:p-6 sm:data-[state=closed]:animate-unpop",
           className,
         )}
         {...(description ? {} : { "aria-describedby": undefined })}

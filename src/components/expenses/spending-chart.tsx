@@ -56,7 +56,7 @@ export function SpendingChart({ months, currencyCode, locale }: SpendingChartPro
                 const total = payload[0]?.payload as MonthTotal | undefined;
                 if (!active || !total) return null;
                 return (
-                  <div className="rounded-control border border-border bg-popover px-3 py-2 text-sm shadow-popover">
+                  <div className="rounded-control glass-thick px-3 py-2 text-sm">
                     <p className="font-medium figures">{money(total.spent)}</p>
                     <p className="text-muted-foreground">{formatMonth(total.month, locale)}</p>
                   </div>

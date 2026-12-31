@@ -94,7 +94,7 @@ export function BarcodeScanner({ startNow, onRead }: BarcodeScannerProps) {
   const problem = state in PROBLEMS ? PROBLEMS[state as CameraProblem] : undefined;
   return (
     <div className="grid gap-3">
-      <div className="relative grid aspect-4/3 place-items-center overflow-hidden rounded-container border border-border bg-canvas">
+      <div className="relative grid aspect-4/3 place-items-center overflow-hidden rounded-container border border-border bg-muted">
         <video
           ref={video}
           muted

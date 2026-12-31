@@ -31,7 +31,7 @@ export function ItemRow({ item, locale, today, title = "product", showPlace }: I
       <DateLabel
         freshness={item.freshness}
         daysLeft={item.daysLeft}
-        className="group-first/row:rounded-tl-[9px] group-last/row:rounded-bl-[9px]"
+        className="group-first/row:rounded-tl-[calc(var(--radius-container)-1px)] group-last/row:rounded-bl-[calc(var(--radius-container)-1px)]"
       />
       <div className="flex min-w-0 flex-1 items-center gap-2 py-1.5 pr-1.5 pl-3 sm:gap-3 sm:pl-4">
         <div className="grid min-w-0 flex-1 py-1">

@@ -10,7 +10,7 @@ import { cn } from "@/lib/utilities/cn";
 import { NavList } from "./nav-list";
 
 const itemClasses =
-  "flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-control text-xs transition-colors [&_svg]:size-5";
+  "flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-[1.375rem] text-xs transition duration-200 active:scale-95 [&_svg]:size-5";
 
 export function BottomBar() {
   const pathname = usePathname();
@@ -20,9 +20,9 @@ export function BottomBar() {
   return (
     <nav
       aria-label="Main"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background pb-[env(safe-area-inset-bottom)] lg:hidden"
+      className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 mx-auto max-w-md rounded-panel glass lg:hidden"
     >
-      <ul className="mx-auto grid max-w-lg grid-cols-5 px-1">
+      <ul className="glide grid grid-cols-5 p-1 [--glide-radius:1.375rem]">
         {BOTTOM_BAR_MODULES.map(({ href, shortLabel, icon: Icon }) => {
           const isActive = isActivePath(pathname, href);
           return (
@@ -30,7 +30,10 @@ export function BottomBar() {
               <Link
                 href={href}
                 aria-current={isActive ? "page" : undefined}
-                className={cn(itemClasses, isActive ? "font-semibold text-primary" : "text-muted-foreground")}
+                className={cn(
+                  itemClasses,
+                  isActive ? "font-semibold text-accent-foreground" : "text-muted-foreground",
+                )}
               >
                 <Icon aria-hidden />
                 {shortLabel}
@@ -41,10 +44,11 @@ export function BottomBar() {
         <li>
           <Dialog open={isMoreOpen} onOpenChange={setIsMoreOpen}>
             <DialogTrigger
+              aria-current={isInOverflow ? "true" : undefined}
               className={cn(
                 itemClasses,
                 "w-full",
-                isInOverflow ? "font-semibold text-primary" : "text-muted-foreground",
+                isInOverflow ? "font-semibold text-accent-foreground" : "text-muted-foreground",
               )}
             >
               <Ellipsis aria-hidden />

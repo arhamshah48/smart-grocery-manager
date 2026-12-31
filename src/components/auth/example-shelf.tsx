@@ -31,7 +31,7 @@ const SHELVES: { place: string; containers: Container[] }[] = [
 ];
 
 const LABEL_COLOURS: Record<Freshness, string> = {
-  fresh: "bg-fresh-tint text-fresh",
+  fresh: "bg-accent text-accent-foreground",
   soon: "bg-soon-tint text-soon",
   urgent: "bg-urgent-tint text-urgent",
 };
@@ -40,14 +40,15 @@ const LABEL_COLOURS: Record<Freshness, string> = {
 export function ExampleShelf() {
   return (
     <figure className="grid w-full max-w-md gap-10">
-      {SHELVES.map(({ place, containers }) => (
+      {SHELVES.map(({ place, containers }, shelf) => (
         <div key={place}>
           <ul className="flex items-end gap-3 px-4" aria-label={`Example: ${place}`}>
             {containers.map(({ name, quantity, date, freshness, size }, index) => (
               <li
                 key={index}
+                style={{ animationDelay: `${shelf * 180 + index * 70 + 120}ms` }}
                 className={cn(
-                  "flex flex-1 flex-col justify-end overflow-hidden rounded-t-container border border-b-0 border-border bg-card",
+                  "flex flex-1 animate-settle flex-col justify-end overflow-hidden rounded-t-container border border-b-0 border-border bg-card",
                   size,
                 )}
               >
@@ -61,7 +62,7 @@ export function ExampleShelf() {
               </li>
             ))}
           </ul>
-          <div className="h-1.5 rounded-xs bg-foreground/75" />
+          <div className="h-1.5 rounded-xs bg-primary" />
           <p className="px-4 pt-2 text-sm text-muted-foreground">{place}</p>
         </div>
       ))}

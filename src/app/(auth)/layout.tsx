@@ -7,9 +7,11 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
     <div className="grid min-h-dvh lg:grid-cols-2">
       <main className="flex flex-col px-5 pt-6 pb-12 sm:px-10">
         <Logo />
-        <div className="mx-auto grid w-full max-w-sm flex-1 content-center gap-7 py-12">{children}</div>
+        <div className="mx-auto grid w-full max-w-sm flex-1 settle-in content-center gap-7 py-12">
+          {children}
+        </div>
       </main>
-      <aside className="hidden place-items-center border-l border-border bg-canvas p-10 lg:grid">
+      <aside className="hidden place-items-center p-10 lg:m-3 lg:grid lg:rounded-panel lg:glass">
         <ExampleShelf />
       </aside>
     </div>

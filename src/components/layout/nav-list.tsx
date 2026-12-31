@@ -16,7 +16,7 @@ export function NavList({ show, onNavigate }: NavListProps) {
   const modules = show === "all" ? SIDEBAR_MODULES : OVERFLOW_MODULES;
 
   return (
-    <ul className="grid gap-0.5">
+    <ul className="glide grid gap-0.5">
       {modules.map(({ href, label, icon: Icon, planned }) => {
         const isActive = isActivePath(pathname, href);
         return (
@@ -27,9 +27,7 @@ export function NavList({ show, onNavigate }: NavListProps) {
               aria-current={isActive ? "page" : undefined}
               className={cn(
                 "flex min-h-11 items-center gap-3 rounded-control px-2.5 text-sm transition-colors lg:min-h-8.5",
-                isActive
-                  ? "bg-accent font-medium text-accent-foreground"
-                  : "text-foreground hover:bg-foreground/5",
+                isActive ? "font-medium text-accent-foreground" : "text-foreground hover:bg-foreground/5",
               )}
             >
               <Icon className={cn("size-4.5 shrink-0", !isActive && "text-muted-foreground")} aria-hidden />

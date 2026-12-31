@@ -35,7 +35,7 @@ export function SpendingParts({
           {amount > 0 && (
             <div
               aria-hidden
-              className="h-2 min-w-0.5 rounded-r-[4px] bg-chart"
+              className="h-2 min-w-0.5 origin-left animate-grow rounded-r-[4px] bg-chart"
               style={{ width: `${(amount / most) * 100}%` }}
             />
           )}
