@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+  <body style="margin: 0; padding: 32px 16px; background: #f4f5f3; color: #251d24; font-family: Helvetica, Arial, sans-serif">
+    <table role="presentation" align="center" width="100%" style="max-width: 480px; margin: 0 auto; background: #ffffff; border: 1px solid #dfe1dc; border-radius: 8px">
+      <tr>
+        <td style="padding: 32px">
+          <h1 style="margin: 0 0 12px; font-size: 20px; line-height: 28px">Reset your password</h1>
+          <p style="margin: 0 0 24px; font-size: 15px; line-height: 24px">Use the button below to choose a new password for Smart Grocery Manager.</p>
+          <p style="margin: 0 0 24px">
+            <a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery&redirect_to={{ .RedirectTo }}" style="display: inline-block; padding: 12px 20px; background: #5b2750; color: #ffffff; border-radius: 6px; font-size: 15px; text-decoration: none">Choose a new password</a>
+          </p>
+          <p style="margin: 0; font-size: 13px; line-height: 20px; color: #655d64">This link works once and expires in an hour. If you didn't ask for this, you can ignore this email. Your password hasn't changed.</p>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>

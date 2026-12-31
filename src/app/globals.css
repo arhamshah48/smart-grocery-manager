@@ -1,0 +1,207 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@font-face {
+  font-family: "Mona Sans Extended Latin";
+  font-weight: 200 900;
+  font-stretch: 75% 125%;
+  font-display: swap;
+  src: url("./fonts/mona-sans-latin-ext.woff2") format("woff2");
+  unicode-range:
+    U+100-130, U+132-137, U+139-148, U+14A-151, U+154-17E, U+192, U+1A0-1A1, U+1AF-1B0, U+1E6-1E7, U+218-21B,
+    U+1E80-1E85, U+1E9E, U+1EF2-1EF9;
+}
+
+/*
+ * Colour. Stoneware neutrals with one accent, aubergine. The accent sits outside
+ * green, amber and red on purpose: those three only ever mean freshness.
+ * docs/design-system.md explains how to choose between them.
+ */
+:root {
+  --background: #ffffff;
+  --foreground: #251d24;
+  --canvas: #f4f5f3;
+  --card: #ffffff;
+  --popover: #ffffff;
+  --muted: #f0f1ee;
+  --muted-foreground: #655d64;
+  --border: #e1e3de;
+  --input: #8c868b;
+  --primary: #5b2750;
+  --primary-hover: #481d3f;
+  --primary-foreground: #ffffff;
+  --accent: #f4ecf2;
+  --accent-foreground: #4a1f41;
+  --ring: #8a4a7c;
+  --destructive: #a5282f;
+  --destructive-hover: #892026;
+  --destructive-foreground: #ffffff;
+  --fresh: #26683f;
+  --fresh-tint: #e3f0e6;
+  --soon: #7d5200;
+  --soon-tint: #fbeccb;
+  --urgent: #a13c0c;
+  --urgent-tint: #fde3d3;
+  --expired: #a5282f;
+  --expired-tint: #fae1e1;
+  --overlay: rgb(37 29 36 / 0.45);
+  color-scheme: light;
+}
+
+.dark {
+  --background: #1d1a1e;
+  --foreground: #efebee;
+  --canvas: #161417;
+  --card: #242025;
+  --popover: #2a262b;
+  --muted: #2a262b;
+  --muted-foreground: #aca4ab;
+  --border: #373238;
+  --input: #7d757c;
+  --primary: #dfaed3;
+  --primary-hover: #ebc5e2;
+  --primary-foreground: #34142d;
+  --accent: #3a2936;
+  --accent-foreground: #f0d5e9;
+  --ring: #c98bba;
+  --destructive: #f0a0a2;
+  --destructive-hover: #f6b8b9;
+  --destructive-foreground: #450d11;
+  --fresh: #93d3a6;
+  --fresh-tint: #1f3527;
+  --soon: #ecc370;
+  --soon-tint: #3b2e13;
+  --urgent: #f5a983;
+  --urgent-tint: #42261a;
+  --expired: #f0a0a2;
+  --expired-tint: #432124;
+  --overlay: rgb(0 0 0 / 0.6);
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-canvas: var(--canvas);
+  --color-card: var(--card);
+  --color-popover: var(--popover);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-ring: var(--ring);
+  --color-destructive: var(--destructive);
+  --color-destructive-hover: var(--destructive-hover);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-fresh: var(--fresh);
+  --color-fresh-tint: var(--fresh-tint);
+  --color-soon: var(--soon);
+  --color-soon-tint: var(--soon-tint);
+  --color-urgent: var(--urgent);
+  --color-urgent-tint: var(--urgent-tint);
+  --color-expired: var(--expired);
+  --color-expired-tint: var(--expired-tint);
+  --color-overlay: var(--overlay);
+
+  --font-sans: var(--font-mona), "Mona Sans Extended Latin", ui-sans-serif, system-ui, sans-serif;
+
+  /* Controls are 6px, containers 10px. Nothing else is rounded, except avatars. */
+  --radius-control: 6px;
+  --radius-container: 10px;
+
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.125rem;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.25rem;
+  --text-base: 0.9375rem;
+  --text-base--line-height: 1.5rem;
+  --text-lg: 1.0625rem;
+  --text-lg--line-height: 1.5rem;
+  --text-xl: 1.375rem;
+  --text-xl--line-height: 1.75rem;
+  --text-2xl: 1.75rem;
+  --text-2xl--line-height: 2.125rem;
+
+  --shadow-popover: 0 1px 2px rgb(37 29 36 / 0.06), 0 12px 32px -8px rgb(37 29 36 / 0.22);
+
+  --animate-pop: pop 140ms cubic-bezier(0.2, 0, 0, 1);
+  --animate-fade: fade 160ms ease-out;
+  --animate-rise: rise 220ms cubic-bezier(0.2, 0, 0, 1);
+
+  @keyframes pop {
+    from {
+      opacity: 0;
+      scale: 0.97;
+    }
+  }
+  @keyframes fade {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes rise {
+    from {
+      translate: 0 100%;
+    }
+  }
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-size: var(--text-base);
+    line-height: var(--text-base--line-height);
+    -webkit-font-smoothing: antialiased;
+  }
+  /* Headings use the wide cut of the typeface, so they stand out without shouting. */
+  h1,
+  h2,
+  h3 {
+    font-stretch: 112%;
+    font-weight: 620;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  button:not(:disabled),
+  select:not(:disabled) {
+    cursor: pointer;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 1ms !important;
+      transition-duration: 1ms !important;
+    }
+  }
+}
+
+/* Dates, amounts and quantities: narrow, with digits that line up. Like print on packaging. */
+@utility figures {
+  font-stretch: 86%;
+}
+
+/* The arrow for our Select. The browser draws the menu itself. */
+@utility select-chevron {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23887f87' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-position: right 0.625rem center;
+  background-repeat: no-repeat;
+  background-size: 1rem;
+}

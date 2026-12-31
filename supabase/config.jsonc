@@ -1,0 +1,78 @@
+{
+  "$schema": "https://supabase.com/schemas/config/v1.json",
+  // Local development stack. Reference: https://supabase.com/docs/guides/local-development/cli/config
+  // Settings that a hosted project also needs are listed in docs/deployment.md.
+  "project_id": "smart-grocery-manager",
+
+  "api": {
+    "enabled": true,
+    "port": 54321,
+    "schemas": ["public"],
+    "extra_search_path": ["public", "extensions"],
+    "max_rows": 1000,
+    // New tables and functions stay unreachable until a migration grants access.
+    "auto_expose_new_tables": false
+  },
+
+  "db": {
+    "port": 54322,
+    "shadow_port": 54320,
+    "major_version": 17,
+    "migrations": { "enabled": true },
+    // Demo accounts for local development only.
+    "seed": { "enabled": true, "sql_paths": ["./seed.sql"] }
+  },
+
+  "realtime": { "enabled": true },
+  "studio": { "enabled": true, "port": 54323, "api_url": "http://127.0.0.1" },
+
+  // Catches every email the local stack sends. Open http://127.0.0.1:54324 to read them.
+  "local_smtp": { "enabled": true, "port": 54324 },
+
+  "storage": { "enabled": true, "file_size_limit": "10MiB" },
+
+  "auth": {
+    "enabled": true,
+    "site_url": "http://localhost:3000",
+    "additional_redirect_urls": ["http://localhost:3000/**", "http://127.0.0.1:3000/**"],
+    "jwt_expiry": 3600,
+    "enable_refresh_token_rotation": true,
+    "refresh_token_reuse_interval": 10,
+    "enable_signup": true,
+    "enable_anonymous_sign_ins": false,
+    // Keep in step with PASSWORD_MIN_LENGTH in src/lib/validation/auth.ts.
+    "minimum_password_length": 10,
+    "rate_limit": {
+      "email_sent": 1000,
+      "token_refresh": 1000,
+      "sign_in_sign_ups": 1000,
+      "token_verifications": 1000
+    },
+    // Phone sign-in is off, but Supabase only hides whether an address has an account while both
+    // kinds of confirmation are required.
+    "sms": { "enabled": false, "enable_confirmations": true },
+    "email": {
+      "enabled": true,
+      "double_confirm_changes": true,
+      // Invitations rely on this: they are matched to a confirmed address.
+      "enable_confirmations": true,
+      "secure_password_change": true,
+      "max_frequency": "1s",
+      "otp_length": 6,
+      "otp_expiry": 3600,
+      "template": {
+        "confirmation": {
+          "subject": "Confirm your email for Smart Grocery Manager",
+          "content_path": "./supabase/templates/confirmation.html"
+        },
+        "recovery": {
+          "subject": "Reset your Smart Grocery Manager password",
+          "content_path": "./supabase/templates/recovery.html"
+        }
+      }
+    }
+  },
+
+  "edge_runtime": { "enabled": false },
+  "analytics": { "enabled": false }
+}

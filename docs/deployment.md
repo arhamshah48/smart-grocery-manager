@@ -1,0 +1,59 @@
+# Deployment
+
+The app runs on Vercel with a hosted Supabase project. These steps haven't been carried out yet, so check each one as you go.
+
+## 1. Supabase
+
+Create a project in a Canadian region (`ca-central-1`), then connect this folder and apply the migrations:
+
+```bash
+npx supabase login
+```
+
+```bash
+npx supabase link --project-ref your-project-ref
+```
+
+```bash
+npx supabase db push
+```
+
+`db push` doesn't load `seed.sql`. Never load it into a hosted project: its passwords are public.
+
+Then, in the dashboard under Authentication:
+
+| Setting | Value |
+| --- | --- |
+| Site URL | Your app's address |
+| Redirect URLs | `https://your-app/**`, and one for Vercel previews if you use them |
+| Confirm email | On. Invitations depend on it. |
+| Enable phone confirmations | On, with phone sign-in off. Otherwise Supabase reveals who has an account to anyone who calls it directly. |
+| Minimum password length | 10 |
+| Leaked password protection | On, if your plan has it |
+| Email templates | Copy `supabase/templates/confirmation.html` and `recovery.html` |
+| SMTP | Your own email service. The built-in one is only for testing and sends very few emails. |
+
+Under API settings, expose only the `public` schema.
+
+## 2. Vercel
+
+Import the repository and set these for Production and Preview:
+
+| Variable | Value |
+| --- | --- |
+| `NEXT_PUBLIC_SUPABASE_URL` | Project URL |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Publishable key |
+| `SITE_URL` | Your address, if you use your own domain. Leave it out for previews. |
+
+Put the functions in the region closest to the database (`yul1` for Montréal). Use a separate Supabase project for previews, so tests never touch real households.
+
+## 3. Check it
+
+1. Create an account and confirm it from a real inbox.
+2. Create a household, invite a second address, and join from another device.
+3. Reset a password.
+4. Run `npx supabase db advisors --linked` and fix what it reports.
+
+## Later changes
+
+Apply migrations before deploying code that needs them. Write them so that the version already running keeps working: add first, and remove in a later release.

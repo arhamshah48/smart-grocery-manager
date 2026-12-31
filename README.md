@@ -1,0 +1,72 @@
+# Smart Grocery Manager
+
+A web app for the people who share a kitchen: what's at home, what's running out, what to buy, what it costs and what to cook.
+
+**What works today:** accounts, shared households, invitations, roles, activity history and settings, on phones and computers. Inventory, shopping, expenses, meal planning and the Kitchen Assistant are designed but not built. The app says so on their pages. See the [roadmap](docs/roadmap.md).
+
+## Run it on your computer
+
+You need [Node.js](https://nodejs.org) 22.12 or newer and [Docker](https://www.docker.com/products/docker-desktop/), which runs Supabase locally. No accounts or keys are needed.
+
+```bash
+npm install
+```
+
+```bash
+npm run db:start
+```
+
+```bash
+npm run env:local
+```
+
+```bash
+npm run dev
+```
+
+Open http://localhost:3000 and sign in as one of the demo people. The password is `demo-password`.
+
+| Email | Role in "Maple Street" |
+| --- | --- |
+| `avery@example.com` | Owner |
+| `priya@example.com` | Member |
+| `sam@example.com` | Viewer |
+
+Emails sent by the app arrive at http://127.0.0.1:54324. For the first ten seconds or so after `db:start` they use Supabase's default design instead of ours, so wait a moment before running the tests.
+
+## Environment variables
+
+| Name | Needed | What it is |
+| --- | --- | --- |
+| `NEXT_PUBLIC_SUPABASE_URL` | Yes | Supabase dashboard, Project Settings, API |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Yes | Same page. Safe in the browser. |
+| `SITE_URL` | Yes, except on Vercel | The app's address, used in emails and invitations |
+
+Without them the app shows a setup page.
+
+## Commands
+
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Runs the app and reloads as you edit |
+| `npm run build`, `npm start` | Builds and runs it as in production |
+| `npm run lint`, `npm run typecheck`, `npm run format` | Checks and formats the code |
+| `npm test` | Unit and component tests |
+| `npm run test:db` | Database rules and functions |
+| `npm run test:integration` | Access rules over HTTP, as an attacker would try them |
+| `npm run test:e2e` | Browser tests on desktop and phone, with accessibility checks |
+| `npm run db:reset` | Rebuilds the local database and demo data. Deletes what you added. |
+| `npm run db:types` | Updates the TypeScript types after a migration |
+
+The last three kinds of test need `npm run db:start`. The first time, the browser tests also need `npx playwright install chromium`. They create accounts, so they refuse to run against a hosted project.
+
+## Documents
+
+- [Architecture](docs/architecture.md): how it is put together, and why
+- [Database](docs/database.md): tables, rules and the design for later phases
+- [Design system](docs/design-system.md): colour, type, layout and wording
+- [Security](docs/security.md): what is protected, how it is tested, known limits
+- [Deployment](docs/deployment.md): Supabase and Vercel
+- [Roadmap](docs/roadmap.md): what is done and what is next
+
+The Mona Sans typeface is included under the [SIL Open Font License](src/app/fonts/LICENSE).

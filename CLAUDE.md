@@ -1,0 +1,40 @@
+# Working on Smart Grocery Manager
+
+A household grocery app: Next.js 16 (App Router), strict TypeScript, Tailwind 4, Supabase. Canada first, but nothing outside `src/constants/regions.ts` may assume it. Progress is in `docs/roadmap.md`.
+
+Next.js 16 differs from older versions: `proxy.ts` replaces middleware, and `params` and `searchParams` are promises. Read `node_modules/next/dist/docs` before using an unfamiliar convention.
+
+## Before saying something is done
+
+```bash
+npm run lint && npm run typecheck && npm test && npm run build
+```
+
+```bash
+npm run test:db && npm run test:integration && npm run test:e2e
+```
+
+The second line needs the local Supabase (`npm run db:start`). `test:e2e` reuses anything already on port 3000, so restart that after a build.
+
+## Rules
+
+- **Access is decided in Postgres.** Checks in the interface only hide buttons. Every new table gets Row Level Security, explicit grants and a test that another household is refused.
+- **Only `src/services` talks to Supabase or other APIs.** Components call server actions.
+- **Server actions** check the session, then parse input with Zod, then call a service. They return an `ActionResult`.
+- **Changes that must happen together** go in one database function. Quantities never go below zero.
+- **Errors**: raise a code from `src/lib/errors.ts` in SQL (`P0001`) and write its message there. Never show or log raw errors.
+- **Money and quantities** are decimals in Postgres. Don't do arithmetic on them as JavaScript numbers.
+- **Dates**: use the household's time zone. Expiry and best-before are different things. Never say food is safe.
+- **Allergies** are hard limits, checked in ordinary code and never left to the AI. The AI never writes to the database.
+- **No made-up data** in the app. If something isn't built, say so. Demo data belongs in `supabase/seed.sql`.
+- No `any`, no secrets in code, no new dependency without a reason.
+
+## Conventions
+
+- Migrations: `npx supabase migration new name`. Don't edit one that has reached a hosted project. Run `npm run db:types` afterwards.
+- `private` schema: `security definer` functions with `search_path = ''`. `public` schema: thin `security invoker` wrappers.
+- Forms: `useActionForm` with `Field`. Pages: `PageHeader`, `Shelf`, `RowList`.
+- Wording and colour: `docs/design-system.md`. Green, amber, orange and red only mean freshness.
+- When a module is built, remove `planned` from it in `src/constants/navigation.ts`.
+- Supabase CLI commands can wait for input. In scripts, add `</dev/null`.
+- `overrides` in `package.json` keeps `playwright-core` on the same version as `@playwright/test`. Change them together.

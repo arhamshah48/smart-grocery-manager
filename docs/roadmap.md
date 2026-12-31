@@ -1,0 +1,72 @@
+# Roadmap
+
+A phase is finished when its tests, type check, lint and build all pass and the documents are up to date. A page that only renders doesn't count.
+
+## Phase 0: planning
+
+- [x] Architecture, database, design and security documents
+- [x] README, CLAUDE.md, environment template
+
+## Phase 1: foundation
+
+- [x] Next.js, strict TypeScript, Tailwind, lint and formatting
+- [x] Design system in light and dark
+- [x] Sidebar on desktop, bottom bar on phones
+- [x] Sign-up with email confirmation, sign-in, sign-out, password reset
+- [x] Create, switch, edit, leave and delete households
+- [x] Invite people, change roles, remove people
+- [x] Dashboard with people and activity
+- [x] Migrations, Row Level Security and their tests
+- [x] Can be installed on a phone or computer
+- [ ] Connect a hosted Supabase project and deploy ([steps](deployment.md))
+
+## Phase 2: inventory
+
+- [ ] Categories and storage locations, including custom ones
+- [ ] Products, kept separate from batches
+- [ ] Add, edit, use, throw out, move and correct batches, each with its history
+- [ ] Search, filter, sort, low stock
+- [ ] Freshness from the household's own date, with days it can choose
+- [ ] Dashboard: totals, expiring soon, low stock
+
+## Phase 3: adding groceries quickly
+
+- [ ] Quick manual entry
+- [ ] Barcode scanning, with typing as the fallback
+- [ ] Open Food Facts lookup, with a step to confirm
+- [ ] Receipt upload to private storage
+- [ ] OCR behind an interface, and a review screen
+- [ ] No duplicates between receipts and lists
+
+## Phase 4: shopping and money
+
+- [ ] Shared lists with categories
+- [ ] Add from low stock and from earlier lists
+- [ ] Put purchases into the inventory
+- [ ] Purchases, expenses, budgets and trends
+- [ ] Choose who can see money
+
+## Phase 5: Kitchen Assistant
+
+- [ ] Curated recipes, and dietary and allergy settings
+- [ ] Matching in ordinary code: Make it now, Almost there, Use before expiry, Explore something new
+- [ ] AI for explanations and changes, with checked output
+- [ ] Chat that knows the household's groceries and can't change them
+- [ ] Missing ingredients to a shopping list
+
+## Phase 6: planning together
+
+- [ ] Weekly meal planner
+- [ ] Shopping from the plan, and ingredients used when a meal is cooked
+- [ ] Notifications
+- [ ] Live updates for lists and inventory
+
+## Phase 7: ready for the public
+
+- [ ] Automatic checks on every change
+- [ ] Offline page, and safe handling of changes made offline
+- [ ] Security review, address forwarding and CAPTCHA
+- [ ] Performance and accessibility review, including a screen reader
+- [ ] Monitoring and backups
+- [ ] Email for invitations
+- [ ] Deleting an account and exporting its data
