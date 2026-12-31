@@ -37,7 +37,7 @@ export default async function DashboardLayout({ children }: { children: ReactNod
             aria-label="Smart Grocery Manager, dashboard"
             className="rounded-control p-1"
           >
-            <LogoMark className="size-6.5" />
+            <LogoMark />
           </Link>
           <HouseholdSwitcher {...switcher} className="flex-1 justify-between px-1.5" />
         </div>

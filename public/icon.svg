@@ -1,6 +1,29 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <rect width="32" height="32" rx="7" fill="#5b2750"/>
-  <path d="M10 6.5h12a1.5 1.5 0 0 1 1.5 1.5v1.5h-15V8A1.5 1.5 0 0 1 10 6.5Z" fill="#fff"/>
-  <path d="M9.5 11h13a2.5 2.5 0 0 1 2.5 2.5V23a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 7 23v-9.5A2.5 2.5 0 0 1 9.5 11Z" fill="#fff"/>
-  <path d="M7 15.5h18V21H7z" fill="#e3a93c"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="104 109 1020 1020">
+  <defs>
+    <linearGradient id="roof" gradientUnits="userSpaceOnUse" x1="290" y1="460" x2="690" y2="215"><stop stop-color="#035234"/><stop offset=".33" stop-color="#04743c"/><stop offset=".6" stop-color="#2ba42e"/><stop offset="1" stop-color="#8bdc0f"/></linearGradient>
+    <linearGradient id="roof-under" gradientUnits="userSpaceOnUse" x1="780" y1="284" x2="727" y2="362"><stop stop-color="#25a82f" stop-opacity="0"/><stop offset="1" stop-color="#25a82f" stop-opacity=".85"/></linearGradient>
+    <linearGradient id="roof-foot" gradientUnits="userSpaceOnUse" x1="985" y1="455" x2="970" y2="560"><stop stop-color="#04813c" stop-opacity="0"/><stop offset="1" stop-color="#04813c"/></linearGradient>
+    <linearGradient id="right" gradientUnits="userSpaceOnUse" x1="590" y1="0" x2="740" y2="0"><stop stop-color="#000"/><stop offset="1" stop-color="#fff"/></linearGradient>
+    <mask id="right-side" maskUnits="userSpaceOnUse" x="250" y="190" width="790" height="390"><path fill="url(#right)" d="M250 190h790v390H250z"/></mask>
+    <linearGradient id="chimney" gradientUnits="userSpaceOnUse" x1="935" y1="255" x2="862" y2="335"><stop stop-color="#97e20c"/><stop offset=".55" stop-color="#2aa533"/><stop offset="1" stop-color="#016b3a"/></linearGradient>
+    <linearGradient id="cart" gradientUnits="userSpaceOnUse" x1="190" y1="510" x2="690" y2="1110"><stop stop-color="#058545"/><stop offset=".3" stop-color="#02633a"/><stop offset=".63" stop-color="#025436"/><stop offset=".81" stop-color="#024f33"/><stop offset="1" stop-color="#01352a"/></linearGradient>
+    <radialGradient id="basket" gradientUnits="userSpaceOnUse" cx="560" cy="600" r="330"><stop stop-color="#058a46" stop-opacity=".9"/><stop offset="1" stop-color="#058a46" stop-opacity="0"/></radialGradient>
+    <linearGradient id="dark" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#036b3d"/><stop offset="1" stop-color="#013629"/></linearGradient>
+    <linearGradient id="speed"><stop stop-color="#c3f50a"/><stop offset=".5" stop-color="#76d019"/><stop offset="1" stop-color="#18a035"/></linearGradient>
+  </defs>
+  <rect x="104" y="109" width="1020" height="1020" rx="220" fill="#fff"/>
+  <path fill="url(#chimney)" d="M832 319V271q0-23 23-23h67q23 0 23 23v127z"/>
+  <g>
+    <path fill="url(#roof)" d="M290 477h60q8 0 15-5l240-162q30-20 60 0l228 158q21 15 21 40v40q0 12 13 12h79q13 0 13-13v-79q0-21-19-34L690 223q-55-36-110 0L290 416q-25 18-25 39 2 22 25 22z"/>
+    <path fill="url(#roof-under)" mask="url(#right-side)" d="M290 477h60q8 0 15-5l240-162q30-20 60 0l228 158q21 15 21 40v40q0 12 13 12h79q13 0 13-13v-79q0-21-19-34L690 223q-55-36-110 0L290 416q-25 18-25 39 2 22 25 22z"/>
+    <path fill="url(#roof-foot)" mask="url(#right-side)" d="M893 468q21 15 21 40v40q0 12 13 12h79q13 0 13-13v-79q0-21-19-34l-58-39z"/>
+  </g>
+  <g fill="url(#dark)">
+    <rect x="569" y="381" width="61" height="56" rx="13"/><rect x="644" y="381" width="59" height="56" rx="13"/>
+    <rect x="569" y="449" width="61" height="56" rx="13"/><rect x="644" y="449" width="59" height="56" rx="13"/>
+    <circle cx="594" cy="977" r="57"/><circle cx="866" cy="977" r="57"/>
+  </g>
+  <path fill="url(#cart)" d="M204 509h196q41 0 58 40l102 243q12 28 40 28h290a18 18 0 0 0 0-36H607q-22 0-30-18l-22-51 371-2a19.5 19.5 0 0 0 0-39H556q-18 0-25-16l-27-61h540q29 0 29 29 0 8-4 16L965 856q-23 45-73 45H556q-43 0-60-41L385 597q-7-18-25-18H204a35 35 0 0 1 0-70z"/>
+  <path fill="url(#basket)" d="M504 597h540q29 0 29 29 0 8-4 16l-68 142H607q-22 0-30-18l-22-51 371-2a19.5 19.5 0 0 0 0-39H556q-18 0-25-16z"/>
+  <g fill="url(#speed)"><rect x="156" y="656" width="230" height="59" rx="29.5"/><rect x="206" y="738" width="220" height="59" rx="29.5"/></g>
 </svg>

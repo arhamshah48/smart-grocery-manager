@@ -6,7 +6,9 @@ The app should feel like a well-kept pantry: calm, labelled, everything in its p
 
 Everything sits on **shelves**. A page is a stack of rows divided by thin lines, with a label on the left and its contents on the right. Lists are one bordered block with lines between rows. There are no grids of floating cards.
 
-The one decorative element is the **labelled jar**: a container with a strip of date tape. It is the logo and the example on the sign-in pages. In the inventory the tape is the coloured strip at the start of a row that says how long is left. It only has colour when something needs attention, so a well-stocked kitchen looks calm. Keep everything around it plain.
+The logo is a green **house and cart** (`public/icon.svg`), always on a white tile. Run `node scripts/icons.mjs` after changing it. Its greens belong to the logo only, because green elsewhere means fresh.
+
+The one decorative element is the **labelled jar**: a container with a strip of date tape. It is the example on the sign-in pages. In the inventory the tape is the coloured strip at the start of a row that says how long is left. It only has colour when something needs attention, so a well-stocked kitchen looks calm. Keep everything around it plain.
 
 ## Colour
 

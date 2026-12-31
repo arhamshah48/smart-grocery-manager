@@ -18,7 +18,13 @@ export const metadata: Metadata = {
   description: "Keep track of your household's groceries, shopping, spending and meals.",
   applicationName: "Smart Grocery Manager",
   appleWebApp: { capable: true, title: "Groceries", statusBarStyle: "default" },
-  icons: { icon: "/icon.svg", apple: "/apple-touch-icon.png" },
+  icons: {
+    icon: [
+      { url: "/icon-192.png", type: "image/png", sizes: "192x192" },
+      { url: "/icon.svg", type: "image/svg+xml", sizes: "any" },
+    ],
+    apple: "/apple-touch-icon.png",
+  },
   // Every page is private to a household, or a way in to one.
   robots: { index: false, follow: false },
 };
