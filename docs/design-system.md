@@ -57,6 +57,7 @@ All in `src/components/ui`, built on Radix for keyboard and screen reader suppor
 - **DateLabel**, **ItemRow** (in `inventory`): one batch, everywhere it appears.
 - **ConfirmDialog**: for anything permanent. It stays open and explains if the action fails.
 - **toastWithUndo**: for everyday changes. They happen at once and can be taken back, so nobody has to answer "Are you sure?" for each egg. One message shows at a time, so they never cover the next button.
+- **TabNav** (in `layout`): pages that belong together, such as the three ways to add groceries.
 - **Shelf**, **RowList**, **PageHeader** (in `layout/page.tsx`): the structure of every page.
 
 ## Words
@@ -65,6 +66,7 @@ All in `src/components/ui`, built on Radix for keyboard and screen reader suppor
 - Use the same word all the way through: "Remove" leads to "Priya was removed".
 - Errors say what happened and what to do next. They don't apologise.
 - Empty screens say what to do first. Never show invented numbers.
+- When the app fills something in, say where it came from: "The same as last time. Check the package." Leave a box empty rather than guess at a date.
 - Don't write that food is safe to eat. Say what the date is and what kind of date it is.
 
 ## Movement

@@ -260,6 +260,7 @@ export type Database = {
           notes: string | null;
           price: number | null;
           product_id: string;
+          purchase_item_id: string | null;
           purchased_on: string | null;
           quantity: number;
           unit: Database["public"]["Enums"]["measurement_unit"];
@@ -279,6 +280,7 @@ export type Database = {
           notes?: string | null;
           price?: number | null;
           product_id: string;
+          purchase_item_id?: string | null;
           purchased_on?: string | null;
           quantity: number;
           unit: Database["public"]["Enums"]["measurement_unit"];
@@ -297,6 +299,7 @@ export type Database = {
           notes?: string | null;
           price?: number | null;
           product_id?: string;
+          purchase_item_id?: string | null;
           purchased_on?: string | null;
           quantity?: number;
           unit?: Database["public"]["Enums"]["measurement_unit"];
@@ -337,6 +340,13 @@ export type Database = {
             columns: ["household_id", "product_id"];
             isOneToOne: false;
             referencedRelation: "products";
+            referencedColumns: ["household_id", "id"];
+          },
+          {
+            foreignKeyName: "inventory_batches_purchase_item_fkey";
+            columns: ["household_id", "purchase_item_id"];
+            isOneToOne: true;
+            referencedRelation: "purchase_items";
             referencedColumns: ["household_id", "id"];
           },
         ];
@@ -442,6 +452,78 @@ export type Database = {
             columns: ["household_id", "undoes_id"];
             isOneToOne: true;
             referencedRelation: "inventory_movements";
+            referencedColumns: ["household_id", "id"];
+          },
+        ];
+      };
+      product_barcodes: {
+        Row: {
+          barcode: string;
+          brand: string | null;
+          created_at: string;
+          created_by: string | null;
+          household_id: string;
+          id: string;
+          pack_quantity: number;
+          pack_unit: Database["public"]["Enums"]["measurement_unit"];
+          product_id: string;
+          source: Database["public"]["Enums"]["barcode_source"];
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          barcode: string;
+          brand?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          household_id: string;
+          id?: string;
+          pack_quantity: number;
+          pack_unit: Database["public"]["Enums"]["measurement_unit"];
+          product_id: string;
+          source: Database["public"]["Enums"]["barcode_source"];
+          updated_at?: string;
+        };
+        Update: {
+          barcode?: string;
+          brand?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          household_id?: string;
+          id?: string;
+          pack_quantity?: number;
+          pack_unit?: Database["public"]["Enums"]["measurement_unit"];
+          product_id?: string;
+          source?: Database["public"]["Enums"]["barcode_source"];
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "product_barcodes_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "product_barcodes_household_id_fkey";
+            columns: ["household_id"];
+            isOneToOne: false;
+            referencedRelation: "households";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "product_barcodes_product_fkey";
+            columns: ["household_id", "product_id"];
+            isOneToOne: false;
+            referencedRelation: "product_stock";
+            referencedColumns: ["household_id", "id"];
+          },
+          {
+            foreignKeyName: "product_barcodes_product_fkey";
+            columns: ["household_id", "product_id"];
+            isOneToOne: false;
+            referencedRelation: "products";
             referencedColumns: ["household_id", "id"];
           },
         ];
@@ -568,6 +650,306 @@ export type Database = {
           updated_at?: string;
         };
         Relationships: [];
+      };
+      purchase_items: {
+        Row: {
+          created_at: string;
+          description: string;
+          household_id: string;
+          id: string;
+          line_total: number | null;
+          position: number;
+          product_id: string | null;
+          purchase_id: string;
+          quantity: number | null;
+          unit: Database["public"]["Enums"]["measurement_unit"] | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          description: string;
+          household_id: string;
+          id?: string;
+          line_total?: number | null;
+          position: number;
+          product_id?: string | null;
+          purchase_id: string;
+          quantity?: number | null;
+          unit?: Database["public"]["Enums"]["measurement_unit"] | null;
+        };
+        Update: {
+          created_at?: string;
+          description?: string;
+          household_id?: string;
+          id?: string;
+          line_total?: number | null;
+          position?: number;
+          product_id?: string | null;
+          purchase_id?: string;
+          quantity?: number | null;
+          unit?: Database["public"]["Enums"]["measurement_unit"] | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "purchase_items_household_id_fkey";
+            columns: ["household_id"];
+            isOneToOne: false;
+            referencedRelation: "households";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "purchase_items_product_fkey";
+            columns: ["household_id", "product_id"];
+            isOneToOne: false;
+            referencedRelation: "product_stock";
+            referencedColumns: ["household_id", "id"];
+          },
+          {
+            foreignKeyName: "purchase_items_product_fkey";
+            columns: ["household_id", "product_id"];
+            isOneToOne: false;
+            referencedRelation: "products";
+            referencedColumns: ["household_id", "id"];
+          },
+          {
+            foreignKeyName: "purchase_items_purchase_fkey";
+            columns: ["household_id", "purchase_id"];
+            isOneToOne: false;
+            referencedRelation: "purchases";
+            referencedColumns: ["household_id", "id"];
+          },
+        ];
+      };
+      purchases: {
+        Row: {
+          created_at: string;
+          created_by: string | null;
+          currency_code: string;
+          discount_total: number;
+          household_id: string;
+          id: string;
+          purchased_on: string;
+          store_name: string | null;
+          tax_total: number;
+          taxes: NonNullable<Json>;
+          total: number;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          created_by?: string | null;
+          currency_code: string;
+          discount_total?: number;
+          household_id: string;
+          id?: string;
+          purchased_on: string;
+          store_name?: string | null;
+          tax_total?: never;
+          taxes?: NonNullable<Json>;
+          total: number;
+          updated_at?: string;
+        };
+        Update: {
+          created_at?: string;
+          created_by?: string | null;
+          currency_code?: string;
+          discount_total?: number;
+          household_id?: string;
+          id?: string;
+          purchased_on?: string;
+          store_name?: string | null;
+          tax_total?: never;
+          taxes?: NonNullable<Json>;
+          total?: number;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "purchases_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "purchases_household_id_fkey";
+            columns: ["household_id"];
+            isOneToOne: false;
+            referencedRelation: "households";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      receipt_items: {
+        Row: {
+          created_at: string;
+          decision: Database["public"]["Enums"]["receipt_item_decision"];
+          household_id: string;
+          id: string;
+          is_charge: boolean;
+          is_uncertain: boolean;
+          line_total: number | null;
+          name: string;
+          position: number;
+          product_id: string | null;
+          quantity: number;
+          raw_text: string;
+          receipt_id: string;
+          unit: Database["public"]["Enums"]["measurement_unit"];
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          decision?: Database["public"]["Enums"]["receipt_item_decision"];
+          household_id: string;
+          id?: string;
+          is_charge: boolean;
+          is_uncertain: boolean;
+          line_total?: number | null;
+          name: string;
+          position: number;
+          product_id?: string | null;
+          quantity: number;
+          raw_text: string;
+          receipt_id: string;
+          unit: Database["public"]["Enums"]["measurement_unit"];
+        };
+        Update: {
+          created_at?: string;
+          decision?: Database["public"]["Enums"]["receipt_item_decision"];
+          household_id?: string;
+          id?: string;
+          is_charge?: boolean;
+          is_uncertain?: boolean;
+          line_total?: number | null;
+          name?: string;
+          position?: number;
+          product_id?: string | null;
+          quantity?: number;
+          raw_text?: string;
+          receipt_id?: string;
+          unit?: Database["public"]["Enums"]["measurement_unit"];
+        };
+        Relationships: [
+          {
+            foreignKeyName: "receipt_items_household_id_fkey";
+            columns: ["household_id"];
+            isOneToOne: false;
+            referencedRelation: "households";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "receipt_items_product_fkey";
+            columns: ["household_id", "product_id"];
+            isOneToOne: false;
+            referencedRelation: "product_stock";
+            referencedColumns: ["household_id", "id"];
+          },
+          {
+            foreignKeyName: "receipt_items_product_fkey";
+            columns: ["household_id", "product_id"];
+            isOneToOne: false;
+            referencedRelation: "products";
+            referencedColumns: ["household_id", "id"];
+          },
+          {
+            foreignKeyName: "receipt_items_receipt_fkey";
+            columns: ["household_id", "receipt_id"];
+            isOneToOne: false;
+            referencedRelation: "receipts";
+            referencedColumns: ["household_id", "id"];
+          },
+        ];
+      };
+      receipts: {
+        Row: {
+          content_hash: string;
+          created_at: string;
+          discount_total: number | null;
+          failure_reason: string | null;
+          file_path: string | null;
+          file_size: number;
+          file_type: string;
+          household_id: string;
+          id: string;
+          purchase_id: string | null;
+          purchased_on: string | null;
+          reading_id: string | null;
+          reading_started_at: string | null;
+          status: Database["public"]["Enums"]["receipt_status"];
+          store_name: string | null;
+          taxes: NonNullable<Json>;
+          total: number | null;
+          updated_at: string;
+          uploaded_by: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          content_hash: string;
+          created_at?: string;
+          discount_total?: number | null;
+          failure_reason?: string | null;
+          file_path?: never;
+          file_size: number;
+          file_type: string;
+          household_id: string;
+          id?: string;
+          purchase_id?: string | null;
+          purchased_on?: string | null;
+          reading_id?: string | null;
+          reading_started_at?: string | null;
+          status?: Database["public"]["Enums"]["receipt_status"];
+          store_name?: string | null;
+          taxes?: NonNullable<Json>;
+          total?: number | null;
+          updated_at?: string;
+          uploaded_by?: string | null;
+        };
+        Update: {
+          content_hash?: string;
+          created_at?: string;
+          discount_total?: number | null;
+          failure_reason?: string | null;
+          file_path?: never;
+          file_size?: number;
+          file_type?: string;
+          household_id?: string;
+          id?: string;
+          purchase_id?: string | null;
+          purchased_on?: string | null;
+          reading_id?: string | null;
+          reading_started_at?: string | null;
+          status?: Database["public"]["Enums"]["receipt_status"];
+          store_name?: string | null;
+          taxes?: NonNullable<Json>;
+          total?: number | null;
+          updated_at?: string;
+          uploaded_by?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "receipts_household_id_fkey";
+            columns: ["household_id"];
+            isOneToOne: false;
+            referencedRelation: "households";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "receipts_purchase_fkey";
+            columns: ["household_id", "purchase_id"];
+            isOneToOne: true;
+            referencedRelation: "purchases";
+            referencedColumns: ["household_id", "id"];
+          },
+          {
+            foreignKeyName: "receipts_uploaded_by_fkey";
+            columns: ["uploaded_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
       };
       storage_locations: {
         Row: {
@@ -707,12 +1089,15 @@ export type Database = {
       accept_household_invitation: { Args: { p_token: string }; Returns: string };
       add_inventory_batch: {
         Args: {
+          p_barcode?: string;
+          p_barcode_source?: Database["public"]["Enums"]["barcode_source"];
           p_brand?: string;
           p_category_id?: string;
           p_date_type?: Database["public"]["Enums"]["batch_date_type"];
           p_household_id: string;
           p_location_id: string;
           p_notes?: string;
+          p_pack_quantity?: number;
           p_price?: number;
           p_product_name: string;
           p_purchased_on?: string;
@@ -722,6 +1107,36 @@ export type Database = {
           p_use_by_date?: string;
         };
         Returns: string;
+      };
+      add_receipt: {
+        Args: { p_content_hash: string; p_file_size: number; p_file_type: string; p_household_id: string };
+        Returns: {
+          content_hash: string;
+          created_at: string;
+          discount_total: number | null;
+          failure_reason: string | null;
+          file_path: string | null;
+          file_size: number;
+          file_type: string;
+          household_id: string;
+          id: string;
+          purchase_id: string | null;
+          purchased_on: string | null;
+          reading_id: string | null;
+          reading_started_at: string | null;
+          status: Database["public"]["Enums"]["receipt_status"];
+          store_name: string | null;
+          taxes: NonNullable<Json>;
+          total: number | null;
+          updated_at: string;
+          uploaded_by: string | null;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "receipts";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
       };
       adjust_inventory_batch: {
         Args: {
@@ -735,6 +1150,19 @@ export type Database = {
       change_household_member_role: {
         Args: { p_member_id: string; p_role: Database["public"]["Enums"]["household_role"] };
         Returns: undefined;
+      };
+      confirm_receipt: {
+        Args: {
+          p_allow_duplicate?: boolean;
+          p_discount_total?: number;
+          p_items: Json;
+          p_purchased_on: string;
+          p_receipt_id: string;
+          p_store_name?: string;
+          p_taxes?: Json;
+          p_total: number;
+        };
+        Returns: string;
       };
       consume_inventory_batch: {
         Args: {
@@ -769,6 +1197,7 @@ export type Database = {
           token: string;
         }[];
       };
+      delete_receipt: { Args: { p_receipt_id: string }; Returns: undefined };
       discard_inventory_batch: {
         Args: {
           p_batch_id: string;
@@ -778,6 +1207,21 @@ export type Database = {
           p_unit: Database["public"]["Enums"]["measurement_unit"];
         };
         Returns: string;
+      };
+      fail_receipt_reading: {
+        Args: { p_reading_id: string; p_reason: string; p_receipt_id: string };
+        Returns: undefined;
+      };
+      find_barcode: {
+        Args: { p_barcode: string; p_household_id: string };
+        Returns: {
+          brand: string;
+          category_id: string;
+          default_unit: Database["public"]["Enums"]["measurement_unit"];
+          pack_quantity: number;
+          pack_unit: Database["public"]["Enums"]["measurement_unit"];
+          product_name: string;
+        }[];
       };
       preview_household_invitation: {
         Args: { p_token: string };
@@ -795,6 +1239,20 @@ export type Database = {
       remove_product_category: { Args: { p_category_id: string }; Returns: undefined };
       remove_storage_location: { Args: { p_location_id: string }; Returns: undefined };
       revoke_household_invitation: { Args: { p_invitation_id: string }; Returns: undefined };
+      save_receipt_reading: {
+        Args: {
+          p_discount_total?: number;
+          p_items: Json;
+          p_purchased_on?: string;
+          p_reading_id: string;
+          p_receipt_id: string;
+          p_store_name?: string;
+          p_taxes?: Json;
+          p_total?: number;
+        };
+        Returns: undefined;
+      };
+      start_receipt_reading: { Args: { p_receipt_id: string }; Returns: string };
       transfer_inventory_batch: {
         Args: {
           p_batch_id: string;
@@ -843,11 +1301,14 @@ export type Database = {
       };
     };
     Enums: {
+      barcode_source: "manual" | "open_food_facts";
       batch_date_type: "expiry" | "best_before" | "none";
       freshness: "expired" | "past_best_before" | "today" | "urgent" | "soon" | "fresh" | "undated";
       household_role: "viewer" | "member" | "administrator" | "owner";
       inventory_movement_kind: "added" | "consumed" | "discarded" | "adjusted" | "transferred";
       measurement_unit: "g" | "kg" | "oz" | "lb" | "ml" | "l" | "fl_oz" | "item";
+      receipt_item_decision: "pending" | "accepted" | "ignored";
+      receipt_status: "uploaded" | "processing" | "review_required" | "completed" | "failed";
     };
     CompositeTypes: {
       [_ in never]: never;
@@ -958,11 +1419,14 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      barcode_source: ["manual", "open_food_facts"],
       batch_date_type: ["expiry", "best_before", "none"],
       freshness: ["expired", "past_best_before", "today", "urgent", "soon", "fresh", "undated"],
       household_role: ["viewer", "member", "administrator", "owner"],
       inventory_movement_kind: ["added", "consumed", "discarded", "adjusted", "transferred"],
       measurement_unit: ["g", "kg", "oz", "lb", "ml", "l", "fl_oz", "item"],
+      receipt_item_decision: ["pending", "accepted", "ignored"],
+      receipt_status: ["uploaded", "processing", "review_required", "completed", "failed"],
     },
   },
 } as const;

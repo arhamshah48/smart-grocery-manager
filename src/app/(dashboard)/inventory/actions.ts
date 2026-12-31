@@ -8,6 +8,7 @@ import { idSchema } from "@/lib/validation/households";
 import {
   addGroceriesSchema,
   amountSchema,
+  barcodeLookupSchema,
   batchDetailsSchema,
   discardSchema,
   moveSchema,
@@ -16,6 +17,8 @@ import {
 } from "@/lib/validation/inventory";
 import { parseInput } from "@/lib/validation/parse";
 import { requireUser } from "@/services/auth/session";
+import { type BarcodeAnswer, lookUpBarcode } from "@/services/barcodes/barcode-service";
+import { requireHousehold } from "@/services/households/household-service";
 import * as changes from "@/services/inventory/inventory-changes";
 
 // The IDs come from the browser. The database checks that the caller may use them.
@@ -40,6 +43,13 @@ async function change<T extends z.ZodType>(
 
 export async function addGroceriesAction(request: unknown, input: unknown): Promise<Changed> {
   return change(request, addGroceriesSchema, input, changes.addGroceries);
+}
+
+export async function lookUpBarcodeAction(input: unknown): Promise<ActionResult<BarcodeAnswer>> {
+  const household = await requireHousehold();
+  const parsed = parseInput(barcodeLookupSchema, input);
+  if (!parsed.ok) return parsed;
+  return lookUpBarcode(household, parsed.data.barcode);
 }
 
 export async function consumeAction(request: unknown, input: unknown): Promise<Changed> {

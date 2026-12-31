@@ -9,6 +9,8 @@ export type GroceryList = "categories" | "places";
 export interface ListEntry {
   id: string;
   name: string;
+  /** Which of the ones every household starts with this is, whatever it is called now. */
+  key: string | null;
   /** "Other" always stays, so there is somewhere for everything. */
   isRequired: boolean;
 }
@@ -27,7 +29,7 @@ export async function listCategories(householdId: string): Promise<ListEntry[]> 
     .order("sort_order")
     .order("name");
   if (error) throw new LoadError("categories", error);
-  return data.map(({ id, key, name }) => ({ id, name, isRequired: key === "other" }));
+  return data.map(({ id, key, name }) => ({ id, key, name, isRequired: key === "other" }));
 }
 
 export async function listPlaces(householdId: string): Promise<Place[]> {
@@ -43,6 +45,7 @@ export async function listPlaces(householdId: string): Promise<Place[]> {
   if (error) throw new LoadError("places", error);
   return data.map(({ id, key, name, inventory_batches }) => ({
     id,
+    key,
     name,
     isRequired: key === "other",
     itemCount: inventory_batches[0]?.count ?? 0,

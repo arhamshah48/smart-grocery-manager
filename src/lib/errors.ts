@@ -37,6 +37,14 @@ const MESSAGES = {
   product_in_stock: "There is still some left. Use it up or remove it first.",
   required_default: "This one has to stay, so there's always somewhere to put things.",
   name_taken: "That name is already used. Choose another one.",
+
+  file_too_large: "That file is over 4 MB. Take a photo of the receipt instead.",
+  file_type: "That kind of file can't be read. Use a JPEG, PNG or WebP photo, or a PDF.",
+  file_unreadable: "That file is damaged or empty. Try another one.",
+  files_remain: "The photo couldn't be deleted, so the receipt was kept. Try again.",
+  receipt_not_waiting: "Someone else is already working on this receipt.",
+  receipt_lines_undecided: "Some lines still need an answer.",
+  duplicate_purchase: "You already saved a purchase with this date and total.",
 } as const;
 
 export type ErrorCode = keyof typeof MESSAGES;

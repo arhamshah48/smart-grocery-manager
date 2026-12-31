@@ -32,6 +32,17 @@ export function supabaseEnv() {
   };
 }
 
+/** Works without any settings. The user agent is how the catalogue can reach whoever runs this app. */
+export function openFoodFactsEnv() {
+  return {
+    url: z
+      .url()
+      .parse(process.env.OPEN_FOOD_FACTS_URL || "https://world.openfoodfacts.org")
+      .replace(/\/+$/, ""),
+    userAgent: process.env.OPEN_FOOD_FACTS_USER_AGENT || "grocery-inventory-app/1.0",
+  };
+}
+
 /**
  * The app's own address, for links in emails and invitations. It never comes from the
  * request's Host header, because whoever sends the request controls that.

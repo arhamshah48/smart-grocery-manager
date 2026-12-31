@@ -69,6 +69,13 @@ const DESCRIPTIONS: Record<string, (details: unknown, locale: string) => string>
   "inventory.edited": (details) => `edited the details of ${product(details)}`,
   "product.updated": (details) => `edited ${product(details)}`,
   "product.removed": (details) => `took ${product(details)} off the list`,
+  "receipt.saved": (details) => {
+    const { store_name, item_count } = z
+      .object({ store_name: z.string().optional(), item_count: z.number() })
+      .parse(details);
+    const items = item_count === 1 ? "1 item" : `${item_count} items`;
+    return `added ${items} from a receipt${store_name ? `, ${store_name}` : ""}`;
+  },
   "category.added": (details) => `added the category ${entry(details)}`,
   "category.renamed": renamed,
   "category.removed": (details) => `removed the category ${entry(details)}`,

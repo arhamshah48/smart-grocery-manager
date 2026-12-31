@@ -57,7 +57,7 @@ export default async function DashboardLayout({ children }: { children: ReactNod
         <main
           id="content"
           tabIndex={-1}
-          className="mx-auto max-w-5xl px-5 pt-7 pb-[calc(6rem+env(safe-area-inset-bottom))] outline-none lg:px-10 lg:pt-10 lg:pb-16"
+          className="mx-auto max-w-5xl px-5 pt-7 pb-[calc(10rem+env(safe-area-inset-bottom))] outline-none lg:px-10 lg:pt-10 lg:pb-16"
         >
           {children}
         </main>

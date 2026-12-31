@@ -1,6 +1,7 @@
 import "server-only";
 import { type ActionResult, failureFrom, success } from "@/lib/errors";
 import { createClient } from "@/lib/supabase/server";
+import { multiplyQuantity } from "@/constants/units";
 import type {
   Amount,
   BatchDetails,
@@ -33,9 +34,10 @@ function detailsArguments({ dateType, useByDate, purchasedOn, brand, price, note
   };
 }
 
+/** Here the request's `id` is the household. A barcode is remembered, so next time it fills in the form. */
 export async function addGroceries(
   { id: householdId, requestId }: BatchRequest,
-  groceries: NewGroceries,
+  { packs = 1, ...groceries }: NewGroceries,
 ): Promise<Changed> {
   const supabase = await createClient();
   return changed(
@@ -46,9 +48,12 @@ export async function addGroceries(
       p_product_name: groceries.productName,
       p_category_id: groceries.categoryId,
       p_location_id: groceries.locationId,
-      p_quantity: groceries.quantity,
+      p_quantity: multiplyQuantity(groceries.quantity, packs),
       p_unit: groceries.unit,
       ...detailsArguments(groceries),
+      p_barcode: groceries.barcode,
+      p_barcode_source: groceries.barcodeSource,
+      p_pack_quantity: groceries.quantity,
     }),
   );
 }

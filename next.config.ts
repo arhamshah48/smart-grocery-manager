@@ -17,7 +17,24 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   // CLAUDE.md covers this. Otherwise `next dev` writes its own instructions for AI tools to AGENTS.md.
   agentRules: false,
-  experimental: { agentUpgrade: false },
+  experimental: {
+    agentUpgrade: false,
+    // A receipt can be 4 MB, and the form around it adds a little. Vercel's own limit is 4.5 MB.
+    serverActions: { bodySizeLimit: "4.5mb" },
+  },
+  // It starts its own worker thread from a file, so it has to stay a file.
+  serverExternalPackages: ["tesseract.js"],
+  // Files it opens while running, which a deployment would otherwise leave out. The star stands
+  // for the page's [receiptId], because square brackets mean something else in these patterns.
+  outputFileTracingIncludes: {
+    "/inventory/receipts/*": [
+      "node_modules/tesseract.js/src/**",
+      "node_modules/tesseract.js-core/package.json",
+      "node_modules/tesseract.js-core/tesseract-core{,-simd,-relaxedsimd}{,-lstm}.{js,wasm}",
+      "node_modules/{bmp-js,is-url,regenerator-runtime,wasm-feature-detect}/**",
+      "node_modules/@tesseract.js-data/eng/4.0.0_best_int/**",
+    ],
+  },
   headers: async () => [{ source: "/(.*)", headers: securityHeaders }],
 };
 

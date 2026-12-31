@@ -83,19 +83,33 @@ They belong to each household instead of being shared built-in rows. That lets a
 
 Products belong to a household for a different reason: in a catalogue shared by everyone, one household's mistake would reach the others.
 
-## Phase 3: barcodes, receipts and purchases
+## Built in phase 3: barcodes, receipts and purchases
 
-**`product_barcodes`**: `household_id`, `product_id`, `barcode`, `brand`, `pack_quantity`, `pack_unit`, `source` (manual, open_food_facts). Each barcode is unique within a household. Brand and pack size belong to the barcode, because "Milk" is one product with many cartons. Details from Open Food Facts are copied in once someone confirms them.
+| Table | Holds | Notes |
+| --- | --- | --- |
+| `product_barcodes` | Barcode, product, brand, size of one package, source | One row per barcode per household. "Milk" is one product with many cartons, so brand and size belong to the barcode. |
+| `receipts` | File, status, store, date, taxes, discount, total | The file's place in storage is worked out from the row, so nobody can choose it |
+| `receipt_items` | Text as printed, what it was read as, `decision` | Pending until someone decides |
+| `purchases` | Store, date, taxes, discount, total, currency | What a person confirmed |
+| `purchase_items` | Description, amount, price, and the product if it was kept | |
 
-`inventory_batches` also gains `purchase_item_id`: set when it came from a receipt or a list, and unique, so nothing is added twice.
+`inventory_batches.purchase_item_id` says which line of a purchase a batch came from. It is unique, so one line can't fill two shelves.
 
-**`receipts`**: `storage_path`, `mime_type`, `size_bytes`, `content_hash`, `status` (uploaded, processing, review_required, completed, failed), `failure_reason`, `store_name`, `purchased_on`, `subtotal`, `tax_total`, `total`, `currency_code`, `purchase_id`, `uploaded_by`. `content_hash` is unique within a household, so the same photo can't be processed twice. Files go in a private bucket under the household's ID.
+**Barcodes** are stored as EAN-8 or EAN-13. A 12-digit UPC gets a zero in front, which is the same number, so both forms match. The database checks the last digit. `find_barcode` looks in the household's own list first; an outside catalogue is asked only when that finds nothing. Adding the groceries saves the barcode with whatever the person corrected.
 
-**`receipt_items`**: `receipt_id`, `line_number`, `raw_text`, `name`, `quantity`, `unit`, `line_total`, `confidence`, `product_id`, `decision` (pending, accepted, ignored). Nothing reaches the inventory while anything is pending.
+**A receipt** goes from `uploaded` to `processing`, then to `review_required` or `failed`, then to `completed`. `start_receipt_reading` gives one reader at a time a `reading_id`, and only that reader can save an answer. After two minutes another may take over, so a crash doesn't leave a receipt stuck.
 
-**`purchases`**: `store_name`, `purchased_on`, `subtotal`, `discount_total`, `tax_total`, `total`, `currency_code`, `payment_method`, `source` (manual, receipt, shopping_list), `notes`, `created_by`.
+**`confirm_receipt`** is the only way from a receipt to the inventory. In one transaction it saves the purchase and its lines, makes any new products, puts the chosen groceries on their shelves and records each decision. It refuses while any line is undecided. Calling it again returns the same purchase.
 
-**`purchase_items`**: `purchase_id`, `product_id`, `description`, `quantity`, `unit`, `unit_price`, `discount`, `tax`, `line_total`. `unit_price` is `numeric(12,4)`, because prices by weight need it.
+**Duplicates** are caught in three places. The same file is the same receipt, by its hash. Another photo of the same receipt has the same date and total, so the database stops with `duplicate_purchase` until someone says it really is a second purchase. And the screen points out groceries added by hand around the same day.
+
+**Files** are in the private `receipts` bucket. Only the person who added a receipt can store its file, once. Storage keeps files apart from the database, so a receipt or household can't be deleted while its file is there: the app removes the file first. Otherwise photos would be left behind that nobody could find.
+
+**Who can see them**: members and above. A receipt shows what a household spends, and sometimes part of a card number, so viewers don't see receipts or purchases.
+
+Others: `add_receipt`, `fail_receipt_reading`, `save_receipt_reading`, `delete_receipt` (the person who added it, or an administrator). Limits per person per hour: 40 receipts, 60 readings, 300 barcode lookups.
+
+Differences from the first design: taxes are a list with their names, because GST, QST and HST are separate lines. Payment method, notes and unit price were left out until something uses them. Phase 4 adds `source` when purchases can come from somewhere else.
 
 ## Phase 4: shopping and money
 
@@ -107,7 +121,7 @@ Products belong to a household for a different reason: in a catalogue shared by 
 
 **`budgets`**: `category` (empty for the whole budget), `starts_on`, `amount`, `currency_code`. A budget applies from its month until a later one replaces it.
 
-`household_preferences` also gains `expenses_min_role`, the lowest role that can see money. Policies on purchases, receipts, expenses, budgets and money-related activity all check it. Batch prices must follow it too: until then everyone in the household can see them.
+`household_preferences` also gains `expenses_min_role`, the lowest role that can see money. Policies on purchases, receipts, expenses, budgets and money-related activity all check it, in place of the fixed rule that viewers can't see purchases and receipts. Batch prices must follow it too: until then everyone in the household can see them.
 
 ## Phase 5: Kitchen Assistant
 

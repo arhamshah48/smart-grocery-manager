@@ -1,12 +1,19 @@
+import type { Route } from "next";
 import type { ReactNode } from "react";
 import { PageHeader } from "@/components/layout/page";
-import { SettingsNav } from "@/components/settings/settings-nav";
+import { TabNav } from "@/components/layout/tab-nav";
+
+const TABS: { href: Route; label: string }[] = [
+  { href: "/settings", label: "You" },
+  { href: "/settings/household", label: "Household" },
+  { href: "/settings/groceries", label: "Groceries" },
+];
 
 export default function SettingsLayout({ children }: { children: ReactNode }) {
   return (
     <>
       <PageHeader title="Settings" />
-      <SettingsNav />
+      <TabNav label="Settings" tabs={TABS} />
       {children}
     </>
   );

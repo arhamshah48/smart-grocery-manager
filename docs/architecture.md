@@ -8,8 +8,7 @@ How the app is put together, and why. The database has [its own document](databa
 flowchart LR
   Browser -->|pages, server actions| Next[Next.js on Vercel]
   Next -->|as the signed-in user| Supabase[Supabase: Auth, Postgres, Storage]
-  Next -.->|phase 3| OFF[Open Food Facts]
-  Next -.->|phase 3| OCR[OCR provider]
+  Next -->|barcode, nothing else| OFF[Open Food Facts]
   Next -.->|phase 5| LLM[AI provider]
 ```
 
@@ -47,7 +46,13 @@ ESLint stops components from importing Supabase or environment variables. Servic
 
 **Country-specific facts sit in one file.** `src/constants/regions.ts` holds currency, time zones, units and the first day of the week. Each household stores its own copy, so nothing else assumes Canada.
 
-**Outside services sit behind small interfaces.** Product lookup, OCR and AI each get an interface in `src/services`, with one file per provider. Changing provider means adding a file and changing an environment variable. The AI can suggest, but has no way to write to the database.
+**Outside services sit behind small interfaces.** Product lookup (`ProductLookup`) and reading receipts (`TextReader`) each have an interface in `src/services`, with one file per provider. To change provider, write another file and return it from the function next to the interface. The AI will work the same way in phase 5. It can suggest, but will have no way to write to the database.
+
+**Receipts are read on our own server.** The built-in reader is Tesseract, which is free, needs no account and sends nobody's shopping to another company. It does well on flat, sharp photos and worse on crumpled or faded ones. Because it only has to return lines of text, a paid service can replace it without touching the rest. PDFs from online orders usually contain their text, so that is copied exactly and no reader is needed.
+
+**Reading a receipt is ordinary code, not AI.** `parse-receipt.ts` turns lines into items with rules that can be tested, and marks what it isn't sure of. The words it looks for are in `src/constants/receipt-words.ts`, so another country or language is a change to a list.
+
+**The receipt picture comes through the app, not a storage link.** A signed link works for anyone who gets hold of it until it expires. This way every request checks who is asking.
 
 **No Cache Components.** The security policy needs a new random value in every page, and prerendered shells can't have one. Pages are different for each person, so there is little to gain from it.
 
@@ -60,6 +65,10 @@ ESLint stops components from importing Supabase or environment variables. Servic
 | Supabase is down or slow (8-second limit) | An error page with a retry button. Nobody is signed out. |
 | A change is refused | A message in the form or dialog, with their input kept |
 | The browser is offline | "We can't reach the server", with their input kept |
+| The product catalogue is down or slow (5-second limit) | It says so, and the form opens to type the details |
+| A receipt can't be read | The reason, a button to try again, and a link to type it in. The receipt is kept. |
+| Reading stops halfway | After two minutes the receipt can be read again |
+| The camera is refused, missing or busy | Which of those it is, and a box to type the number |
 | Environment variables are missing | A setup page that names them |
 
 ## Adding a module

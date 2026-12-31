@@ -10,7 +10,7 @@ interface PageHeaderProps {
 export function PageHeader({ title, description, action }: PageHeaderProps) {
   return (
     <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4 pb-7 lg:pb-9">
-      <div className="grid gap-1">
+      <div className="grid min-w-0 gap-1 wrap-anywhere">
         <h1 className="text-2xl">{title}</h1>
         {description && <p className="text-muted-foreground">{description}</p>}
       </div>

@@ -4,10 +4,11 @@ import { redirect } from "next/navigation";
 import { cache } from "react";
 import { DEFAULT_REGION, findRegion } from "@/constants/regions";
 import { type ActionResult, failure, failureFrom, LoadError, success } from "@/lib/errors";
-import type { HouseholdRole } from "@/lib/permissions/roles";
+import { canDeleteHousehold, type HouseholdRole } from "@/lib/permissions/roles";
 import { createClient } from "@/lib/supabase/server";
 import type { HouseholdSettings } from "@/lib/validation/households";
 import { requireUser } from "@/services/auth/session";
+import { deleteAllReceiptFiles } from "@/services/receipts/receipt-files";
 
 export interface Household {
   id: string;
@@ -118,6 +119,13 @@ export async function updateHousehold(id: string, settings: HouseholdSettings): 
 }
 
 export async function deleteHousehold(id: string): Promise<ActionResult> {
+  // Files can't be brought back, so this comes before touching them. The database checks it too.
+  const role = (await listMyHouseholds()).find((household) => household.id === id)?.role;
+  if (!role) return failure("not_found");
+  if (!canDeleteHousehold(role)) return failure("forbidden");
+  const files = await deleteAllReceiptFiles(id);
+  if (!files.ok) return files;
+
   const supabase = await createClient();
   // Without the right role nothing matches, which `single` reports as an error.
   const { error } = await supabase.from("households").delete().eq("id", id).select("id").single();

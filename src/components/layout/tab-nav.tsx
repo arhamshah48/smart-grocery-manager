@@ -5,18 +5,13 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utilities/cn";
 
-const TABS: { href: Route; label: string }[] = [
-  { href: "/settings", label: "You" },
-  { href: "/settings/household", label: "Household" },
-  { href: "/settings/groceries", label: "Groceries" },
-];
-
-export function SettingsNav() {
+/** A few pages that belong together, under one page header. */
+export function TabNav({ label, tabs }: { label: string; tabs: { href: Route; label: string }[] }) {
   const pathname = usePathname();
   return (
-    <nav aria-label="Settings" className="-mt-3 mb-px lg:-mt-5">
+    <nav aria-label={label} className="-mt-3 mb-px lg:-mt-5">
       <ul className="-mx-3 flex gap-1">
-        {TABS.map(({ href, label }) => {
+        {tabs.map(({ href, label: name }) => {
           const isActive = pathname === href;
           return (
             <li key={href}>
@@ -30,7 +25,7 @@ export function SettingsNav() {
                     : "border-transparent text-muted-foreground hover:text-foreground",
                 )}
               >
-                {label}
+                {name}
               </Link>
             </li>
           );

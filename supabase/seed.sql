@@ -77,12 +77,21 @@ begin
     perform set_config('request.jwt.claims', json_build_object('sub', u.id, 'role', 'authenticated')::text, true)
     from auth.users as u where u.email = v_row.person || '@example.com';
 
-    perform private.add_inventory_batch(
-      v_household, gen_random_uuid(), v_row.product,
-      (select id from public.product_categories where household_id = v_household and key = v_row.category),
-      (select id from public.storage_locations where household_id = v_household and key = v_row.location),
-      v_row.quantity, v_row.unit::public.measurement_unit, v_row.date_type::public.batch_date_type,
-      v_today + v_row.days, v_today + v_row.bought, v_row.brand, v_row.price, null
+    perform public.add_inventory_batch(
+      p_household_id => v_household,
+      p_request_id => gen_random_uuid(),
+      p_product_name => v_row.product,
+      p_category_id =>
+        (select id from public.product_categories where household_id = v_household and key = v_row.category),
+      p_location_id =>
+        (select id from public.storage_locations where household_id = v_household and key = v_row.location),
+      p_quantity => v_row.quantity,
+      p_unit => v_row.unit::public.measurement_unit,
+      p_date_type => v_row.date_type::public.batch_date_type,
+      p_use_by_date => v_today + v_row.days,
+      p_purchased_on => v_today + v_row.bought,
+      p_brand => v_row.brand,
+      p_price => v_row.price
     );
     -- Spread out, so the history doesn't look like everything happened at once.
     update public.activity_logs set created_at = now() - v_row.position * interval '50 minutes'

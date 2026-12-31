@@ -239,14 +239,18 @@ export interface KnownProduct {
   categoryId: string;
   defaultUnit: MeasurementUnit;
   quantity: number;
-  /** Where the last one was put. */
+  /** Where the last one is or was kept. */
   locationId?: string;
+  /** How much was added last time. */
+  lastAmount?: { quantity: number; unit: MeasurementUnit };
+  /** In the household's most recent thousand purchases. */
+  timesAdded: number;
 }
 
-/** What the add form suggests, so the same thing keeps one name, unit and usual place. */
+/** What the add forms suggest, so the same thing keeps one name, unit and usual place. */
 export async function listKnownProducts(householdId: string): Promise<KnownProduct[]> {
   const supabase = await createClient();
-  const [products, batches] = await Promise.all([
+  const [products, added] = await Promise.all([
     supabase
       .from("product_stock")
       .select("id, name, category_id, default_unit, quantity")
@@ -254,19 +258,27 @@ export async function listKnownProducts(householdId: string): Promise<KnownProdu
       .order("name")
       .limit(1000),
     supabase
-      .from("inventory_batches")
-      .select("product_id, location_id, storage_locations!inner (archived_at)")
+      .from("inventory_movements")
+      .select(
+        `quantity_change,
+        batch:inventory_batches!inner (product_id, location_id, unit, place:storage_locations!inner (archived_at))`,
+      )
       .eq("household_id", householdId)
-      .is("storage_locations.archived_at", null)
+      .eq("kind", "added")
+      .is("undoes_id", null)
       .order("created_at", { ascending: false })
       .limit(1000),
   ]);
   if (products.error) throw new LoadError("products", products.error);
-  if (batches.error) throw new LoadError("usual places", batches.error);
+  if (added.error) throw new LoadError("usual groceries", added.error);
 
-  const usualPlace = new Map<string, string>();
-  for (const { product_id, location_id } of batches.data) {
-    if (!usualPlace.has(product_id)) usualPlace.set(product_id, location_id);
+  const usual = new Map<string, Pick<KnownProduct, "locationId" | "lastAmount" | "timesAdded">>();
+  for (const { quantity_change, batch } of added.data) {
+    const known = usual.get(batch.product_id) ?? { timesAdded: 0 };
+    known.timesAdded += 1;
+    known.lastAmount ??= { quantity: quantity_change, unit: batch.unit };
+    if (!batch.place.archived_at) known.locationId ??= batch.location_id;
+    usual.set(batch.product_id, known);
   }
   return products.data.map((row) => ({
     id: row.id,
@@ -274,6 +286,16 @@ export async function listKnownProducts(householdId: string): Promise<KnownProdu
     categoryId: row.category_id,
     defaultUnit: row.default_unit,
     quantity: row.quantity ?? 0,
-    locationId: usualPlace.get(row.id),
+    ...(usual.get(row.id) ?? { timesAdded: 0 }),
   }));
+}
+
+const USUAL_COUNT = 6;
+
+/** Bought at least twice, and there is somewhere to put it. The most frequent ones first. */
+export function pickUsual(products: KnownProduct[]): KnownProduct[] {
+  return products
+    .filter(({ timesAdded, lastAmount, locationId }) => timesAdded >= 2 && lastAmount && locationId)
+    .sort((a, b) => b.timesAdded - a.timesAdded)
+    .slice(0, USUAL_COUNT);
 }

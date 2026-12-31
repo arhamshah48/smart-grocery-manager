@@ -32,20 +32,23 @@ A phase is finished when its tests, type check, lint and build all pass and the 
 
 ## Phase 3: adding groceries quickly
 
-- [ ] Quicker manual entry: several things at once, with what you usually buy
-- [ ] Barcode scanning, with typing as the fallback
-- [ ] Open Food Facts lookup, with a step to confirm
-- [ ] Receipt upload to private storage
-- [ ] OCR behind an interface, and a review screen
-- [ ] No duplicates between receipts and lists
+- [x] Usual groceries in one tap
+- [x] Barcode scanning, with typing as the fallback
+- [x] Open Food Facts lookup, with a step to confirm
+- [x] Receipt upload to private storage, as a photo or PDF
+- [x] Reading receipts behind an interface, and a screen to check the result
+- [x] No duplicates: the same file, the same purchase from another photo, and groceries already added by hand
+- [ ] Try it with real receipts and a real phone, and compare the built-in reader with a paid one
+
+Typing several things at once was planned here. Shopping lists in phase 4 do that better, because the list already says what was bought.
 
 ## Phase 4: shopping and money
 
 - [ ] Shared lists with categories
 - [ ] Add from low stock and from earlier lists
-- [ ] Put purchases into the inventory
+- [ ] Put purchases into the inventory, without repeating what a receipt already added
 - [ ] Purchases, expenses, budgets and trends
-- [ ] Choose who can see money, including the prices already on batches
+- [ ] Choose who can see money, including receipts and the prices already on batches
 
 ## Phase 5: Kitchen Assistant
 

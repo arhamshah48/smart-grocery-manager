@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { MEASUREMENT_UNITS } from "@/constants/units";
+import { BARCODE_PROBLEMS, parseBarcode } from "@/lib/utilities/barcode";
 
 /**
  * Forms hold what was typed. These turn it into what the database takes, and accept their own
@@ -22,18 +23,18 @@ function decimal({ decimals, example }: { decimals: number; example: string }) {
 }
 
 const amount = decimal({ decimals: 3, example: "1.5" });
-const quantity = amount
+export const quantity = amount
   .refine((text) => text !== "", { message: "Enter an amount.", abort: true })
   .transform(Number)
   .refine((value) => value > 0, "Enter an amount above zero.");
 const optionalQuantity = amount
   .transform((text) => (text === "" ? undefined : Number(text)))
   .refine((value) => value === undefined || value > 0, "Enter an amount above zero, or leave it empty.");
-const optionalPrice = decimal({ decimals: 2, example: "4.99" }).transform((text) =>
+export const optionalPrice = decimal({ decimals: 2, example: "4.99" }).transform((text) =>
   text === "" ? undefined : Number(text),
 );
 
-const optionalText = (max: number) =>
+export const optionalText = (max: number) =>
   z
     .string()
     .trim()
@@ -41,7 +42,7 @@ const optionalText = (max: number) =>
     .optional()
     .transform((text) => text || undefined);
 
-const optionalDate = z
+export const optionalDate = z
   .string()
   .optional()
   .transform((text) => text || undefined)
@@ -49,8 +50,8 @@ const optionalDate = z
     message: "Enter a full date.",
   });
 
-const unit = z.enum(MEASUREMENT_UNITS);
-const name = (what: string, max: number) =>
+export const unit = z.enum(MEASUREMENT_UNITS);
+export const name = (what: string, max: number) =>
   z.string().trim().min(1, `Enter ${what}.`).max(max, `Use ${max} characters or fewer.`);
 
 export const requestSchema = z.object({ id: z.uuid(), requestId: z.uuid() });
@@ -80,12 +81,30 @@ export const batchDetailsSchema = z.object({
   notes: optionalText(500),
 });
 
+const barcode = z.string().transform((text, context) => {
+  const parsed = parseBarcode(text);
+  if (parsed.ok) return parsed.barcode;
+  context.addIssue({ code: "custom", message: BARCODE_PROBLEMS[parsed.problem] });
+  return z.NEVER;
+});
+
+export const barcodeLookupSchema = z.object({ barcode });
+
 export const addGroceriesSchema = batchDetailsSchema.extend({
   productName: name("what it is", 80),
   quantity,
   unit,
   locationId: z.uuid("Choose a place."),
   categoryId: z.uuid("Choose a category."),
+  /** Set after scanning. Then the amount is what one package holds. */
+  barcode: barcode.optional(),
+  barcodeSource: z.enum(["manual", "open_food_facts"]).optional(),
+  packs: z.coerce
+    .number<number | string | undefined>("Enter how many.")
+    .int("Use whole packages.")
+    .min(1, "Enter at least 1.")
+    .max(99, "Enter 99 or fewer.")
+    .optional(),
 });
 
 export const productSchema = z.object({

@@ -5,6 +5,7 @@ import { useState, useTransition } from "react";
 import {
   type DefaultValues,
   type FieldValues,
+  get,
   type Path,
   type RegisterOptions,
   useForm,
@@ -72,7 +73,7 @@ export function useActionForm<TInput extends FieldValues, TOutput, TData>({
   // their first option, until the script has loaded.
   const register = (field: Path<TInput>, options?: RegisterOptions<TInput>) => ({
     ...form.register(field, options),
-    defaultValue: (defaultValues as Record<string, string | number | undefined>)[field],
+    defaultValue: get(defaultValues, field) as string | number | undefined,
   });
 
   return { form, register, onSubmit, isPending, failure, fieldError };

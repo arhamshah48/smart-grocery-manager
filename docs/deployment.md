@@ -33,7 +33,7 @@ Then, in the dashboard under Authentication:
 | Email templates | Copy `supabase/templates/confirmation.html` and `recovery.html` |
 | SMTP | Your own email service. The built-in one is only for testing and sends very few emails. |
 
-Under API settings, expose only the `public` schema.
+Under API settings, expose only the `public` schema. The migrations create the private `receipts` bucket and its rules, so there is nothing to set up under Storage.
 
 ## 2. Vercel
 
@@ -44,15 +44,19 @@ Import the repository and set these for Production and Preview:
 | `NEXT_PUBLIC_SUPABASE_URL` | Project URL |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Publishable key |
 | `SITE_URL` | Your address, if you use your own domain. Leave it out for previews. |
+| `OPEN_FOOD_FACTS_USER_AGENT` | A name and contact address, such as `MyApp/1.0 (me@example.com)`. The catalogue asks for this and may block apps that don't send it. |
 
 Put the functions in the region closest to the database (`yul1` for Montréal). Use a separate Supabase project for previews, so tests never touch real households.
+
+Reading a receipt takes a second or two of processor time and up to 60 seconds at the worst, which `maxDuration` on that page allows. Its files add about 75 MB to that page's function, under Vercel's limit of 250 MB.
 
 ## 3. Check it
 
 1. Create an account and confirm it from a real inbox.
 2. Create a household, invite a second address, and join from another device.
 3. Reset a password.
-4. Run `npx supabase db advisors --linked` and fix what it reports.
+4. On a phone, scan a barcode and photograph a receipt. The first receipt after a while is slower, because the reader has to start.
+5. Run `npx supabase db advisors --linked` and fix what it reports.
 
 ## Later changes
 

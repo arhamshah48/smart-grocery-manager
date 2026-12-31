@@ -22,14 +22,18 @@ const SIGNED_IN = [
   "/inventory?show=low",
   "/inventory?q=nothing-like-this",
   "/inventory/new",
+  "/inventory/scan",
+  "/inventory/receipts",
   "/households/new",
 ];
 
 /** One of everything a row can show, so every colour is checked. */
 async function stockTheKitchen(person: TestPerson, householdId: string) {
-  const long = "Supercalifragilisticexpialidocious-brand seven-grain sprouted sourdough sandwich loaf";
+  const long = "Supercalifragilisticexpialidocious-brand sourdough loaf with chocolate milk bits";
+  // Twice, so it is also one of the usual groceries.
+  await addGroceries(person, householdId, long, { place: "Kitchen cabinet" });
   const [first] = await Promise.all([
-    addGroceries(person, householdId, long.slice(0, 80), { daysLeft: 2, place: "Kitchen cabinet" }),
+    addGroceries(person, householdId, long, { daysLeft: 2, place: "Kitchen cabinet" }),
     addGroceries(person, householdId, "Formula", { daysLeft: -3, dateType: "expiry", place: "Pantry" }),
     addGroceries(person, householdId, "Yogurt", { daysLeft: -1, quantity: 750.125, unit: "g" }),
     addGroceries(person, householdId, "Spinach", { daysLeft: 0 }),
@@ -52,8 +56,17 @@ async function expectAccessible(page: Page, where: string, { except = [] as stri
 }
 
 async function expectNoSidewaysScroll(page: Page, where: string) {
-  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-  expect.soft(overflow, `${where} scrolls sideways`).toBeLessThanOrEqual(0);
+  // The size of the screen, not window.innerWidth: phones zoom out to fit a page that is too wide.
+  const { width } = page.viewportSize()!;
+  const tooWide = await page.evaluate((screenWidth) => {
+    if (document.documentElement.scrollWidth <= screenWidth && window.innerWidth <= screenWidth) return [];
+    return [...document.querySelectorAll("main *")]
+      .filter((element) => element.getBoundingClientRect().right > screenWidth)
+      .map(
+        (element) => `${element.tagName} ${element.getAttribute("name") ?? element.textContent.slice(0, 40)}`,
+      );
+  }, width);
+  expect.soft(tooWide, `${where} scrolls sideways`).toEqual([]);
 }
 
 for (const colorScheme of ["light", "dark"] as const) {
@@ -91,6 +104,34 @@ for (const colorScheme of ["light", "dark"] as const) {
     await page.getByRole("menuitem", { name: "Edit details" }).click();
     await expect(page.getByRole("dialog")).toBeVisible();
     await expectAccessible(page, "the dialog for editing an item");
+
+    await page.goto("/inventory/scan");
+    await page.getByLabel("Or type the number").fill("0068700011825");
+    await page.getByLabel("Or type the number").press("Enter");
+    await expect(page.getByLabel("What is it?")).toHaveValue("2% milk");
+    await expect(page.getByRole("button", { name: /^Supercali/ })).toBeVisible();
+    await expectAccessible(page, "a scanned product");
+    await expectNoSidewaysScroll(page, "a scanned product");
+
+    await page.goto("/inventory/receipts");
+    const chooser = page.waitForEvent("filechooser");
+    await page.getByRole("button", { name: "Choose a photo or PDF" }).click();
+    await (await chooser).setFiles("tests/fixtures/receipt-photo.jpg");
+    await expect(page.getByRole("heading", { name: "Check the receipt" })).toBeVisible({ timeout: 25_000 });
+    await expectNoSidewaysScroll(page, "checking a receipt");
+    await page.getByRole("button", { name: "Edit Cheddar old" }).click();
+    await page.getByRole("button", { name: /^Save and add/ }).click();
+    await expect(page.getByText("Choose a place.").first()).toBeVisible();
+    // Otherwise something scrolled halfway under the top bar counts as too small to tap.
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await expectAccessible(page, "checking a receipt");
+    await expectNoSidewaysScroll(page, "checking a receipt, with mistakes");
+
+    await page.getByLabel(/^Put the \d+ items without a place in/).selectOption({ label: "Pantry" });
+    await page.getByRole("button", { name: /^Save and add/ }).click();
+    await expect(page.getByText("Not in the inventory").first()).toBeVisible();
+    await expectAccessible(page, "a saved receipt");
+    await expectNoSidewaysScroll(page, "a saved receipt");
   });
 }
 

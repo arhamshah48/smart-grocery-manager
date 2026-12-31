@@ -45,7 +45,7 @@ export default async function GrocerySettingsPage() {
         <EditableList
           list="places"
           householdId={id}
-          entries={places.map(({ id: placeId, name, isRequired }) => ({ id: placeId, name, isRequired }))}
+          entries={places}
           noun="place"
           removeDescription="Only a place with nothing in it can be removed. Its name stays in the history."
         />

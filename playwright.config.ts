@@ -15,10 +15,19 @@ export default defineConfig({
     { name: "desktop", use: { ...devices["Desktop Chrome"] } },
     { name: "phone", use: { ...devices["Pixel 7"] } },
   ],
-  webServer: {
-    command: "npm run build && npm run start",
-    url: "http://localhost:3000/login",
-    reuseExistingServer: !process.env.CI,
-    timeout: 180_000,
-  },
+  webServer: [
+    {
+      command: "node tests/support/product-catalogue.mjs",
+      port: 4010,
+      reuseExistingServer: !process.env.CI,
+    },
+    {
+      command: "npm run build && npm run start",
+      url: "http://localhost:3000/login",
+      // Tests never ask the real catalogue. A server that is already running needs this too.
+      env: { OPEN_FOOD_FACTS_URL: "http://localhost:4010" },
+      reuseExistingServer: !process.env.CI,
+      timeout: 180_000,
+    },
+  ],
 });

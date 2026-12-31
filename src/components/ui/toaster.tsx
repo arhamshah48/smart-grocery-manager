@@ -11,7 +11,7 @@ export function Toaster() {
       position="bottom-right"
       // One at a time, so a stack of them never covers the button someone is reaching for.
       visibleToasts={1}
-      // Clear of the bottom navigation on phones.
+      // Clear of the bottom navigation on phones. Pages end with enough room to scroll past it too.
       mobileOffset={{ bottom: "calc(5rem + env(safe-area-inset-bottom))" }}
       toastOptions={{
         style: {

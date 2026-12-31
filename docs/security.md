@@ -11,11 +11,16 @@
 | Injected scripts | Content Security Policy with a new nonce for each page | `quality.spec.ts` |
 | Being sent to a look-alike site after signing in | Only paths inside the app are followed | `paths.test.ts`, `account.spec.ts` |
 | Finding out who has an account | Sign-in, sign-up and password reset give the same answer either way | `accounts.test.ts`, `account.spec.ts` |
+| A file that isn't what it says it is | Decided by its contents. Photos are drawn again as a new JPEG, which drops the location and anything hidden. Up to 4 MB and 60 million pixels. | `read-receipt.test.ts` |
+| Someone else opening a receipt | Private bucket. The picture is served by the app, which checks the person each time and forbids caching. PDFs only download, and never open inside the app. | `receipts_test.sql`, `receipts.test.ts`, `receipts.spec.ts` |
+| Adding the same groceries twice | One line of a purchase makes one batch. Repeated requests return the first answer. | `receipts_test.sql`, `receipts.test.ts` |
 | Personal details in logs | Only the error's name, code and status are logged | `errors.test.ts` |
 | Secrets in the browser | The app has no secret keys today. Services can't be imported by browser code. | The build |
 | Links in emails pointing somewhere else | They use `SITE_URL`, never the address in the request | `env.test.ts` |
 
-Signing in, signing up and emails are limited by Supabase Auth. Creating households, using invitations and changing the inventory are limited in the database, per person.
+Signing in, signing up and emails are limited by Supabase Auth. Creating households, using invitations, changing the inventory, looking up barcodes and adding or reading receipts are limited in the database, per person.
+
+Open Food Facts gets a barcode and the name in `OPEN_FOOD_FACTS_USER_AGENT`. It never learns who is asking, because the request comes from the app's server. Receipts aren't sent to anyone.
 
 ## Rules when adding things
 
@@ -31,10 +36,11 @@ Signing in, signing up and emails are limited by Supabase Auth. Creating househo
 - **Removing someone** stops their access to the household at once. Signing out other devices takes up to an hour to finish, because access tokens last that long.
 - **Styles** may be inline, because the menus and dialogs need it. Scripts may not.
 - **Two-step sign-in** isn't built.
+- **PDFs and photos are opened inside the app's own server process.** The libraries are kept up to date and have limits on size, pages and time, but a flaw in one would run with the app's access. It has no secret keys, so that would mean the data of whoever is using it at that moment. Moving this to a separate worker is worth considering in phase 7.
+- **A receipt can show part of a card number.** The photo is kept as it was taken, and members of the household can see it. It can be deleted, and the purchase stays.
 
 ## Coming with later phases
 
-- **Receipts (3)**: private storage, links that expire, limits on size and type, and checking what a file really is rather than trusting its name.
-- **Money (4)**: a household decides which roles can see it. Until then, everyone in a household sees the prices on its groceries.
+- **Money (4)**: a household decides which roles can see it. Until then, viewers can't see receipts or purchases, but everyone in a household sees the prices on its groceries.
 - **AI (5)**: it sees only the open household, its answers are checked against a schema, it can't write to the database, and text from receipts and recipes is treated as data, not instructions. Requests are limited per person.
 - **Before launch (7)**: a full review against the OWASP list.
