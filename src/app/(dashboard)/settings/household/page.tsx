@@ -2,8 +2,14 @@ import type { Metadata } from "next";
 import { HouseholdForm } from "@/components/household/household-form";
 import { Shelf } from "@/components/layout/page";
 import { DeleteHousehold } from "@/components/settings/delete-household";
+import { MoneyVisibilityForm } from "@/components/settings/money-visibility-form";
 import { findRegion } from "@/constants/regions";
-import { canDeleteHousehold, canManageHousehold } from "@/lib/permissions/roles";
+import {
+  canChooseWhoSeesMoney,
+  canDeleteHousehold,
+  canManageHousehold,
+  MONEY_GROUPS,
+} from "@/lib/permissions/roles";
 import { weekdayNames } from "@/lib/utilities/dates";
 import { requireHousehold } from "@/services/households/household-service";
 
@@ -13,6 +19,7 @@ export default async function HouseholdSettingsPage() {
   const household = await requireHousehold();
   const { id, name, role, countryCode, timezone, measurementSystem, weekStartsOn, locale, currencyCode } =
     household;
+  const { moneyMinRole } = household;
   const region = findRegion(countryCode);
 
   if (!canManageHousehold(role)) {
@@ -23,6 +30,7 @@ export default async function HouseholdSettingsPage() {
       ["Time zone", region?.timezones.find(({ value }) => value === timezone)?.label ?? timezone],
       ["Units", measurementSystem === "metric" ? "Metric" : "Imperial"],
       ["Week starts on", weekdayNames(locale)[weekStartsOn]],
+      ["Who can see money", MONEY_GROUPS[moneyMinRole]],
     ];
     return (
       <Shelf title="Details" description="An administrator can change these.">
@@ -46,6 +54,15 @@ export default async function HouseholdSettingsPage() {
           household={{ id, name, countryCode, timezone, measurementSystem, weekStartsOn }}
         />
       </Shelf>
+      {canChooseWhoSeesMoney(role) ? (
+        <Shelf title="Money">
+          <MoneyVisibilityForm key={`${id} ${moneyMinRole}`} householdId={id} moneyMinRole={moneyMinRole} />
+        </Shelf>
+      ) : (
+        <Shelf title="Money" description="An owner can change this.">
+          <p>{MONEY_GROUPS[moneyMinRole]} can see what things cost.</p>
+        </Shelf>
+      )}
       {canDeleteHousehold(role) && (
         <Shelf title="Delete household" description="Permanent, for everyone in it.">
           <DeleteHousehold householdId={id} name={name} />

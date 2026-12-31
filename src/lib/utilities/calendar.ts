@@ -31,6 +31,33 @@ export function formatCalendarDate(date: string, { locale, today }: { locale: st
   }).format(day);
 }
 
+export function addDays(date: string, count: number): string {
+  return new Date(Date.parse(`${date}T00:00:00Z`) + count * DAY_MS).toISOString().slice(0, 10);
+}
+
+/** Months are written as their first day, "2026-12-01", as the database groups them. */
+export const monthOf = (date: string) => `${date.slice(0, 7)}-01`;
+
+export function addMonths(month: string, count: number): string {
+  const [year, number] = month.split("-").map(Number);
+  return new Date(Date.UTC(year!, number! - 1 + count, 1)).toISOString().slice(0, 10);
+}
+
+/** "December 2026", or "Dec" where there is little room. */
+export function formatMonth(month: string, locale: string, style: "full" | "short" = "full"): string {
+  return new Intl.DateTimeFormat(locale, {
+    month: style === "full" ? "long" : "short",
+    year: style === "full" ? "numeric" : undefined,
+    timeZone: "UTC",
+  }).format(Date.parse(`${month}T00:00:00Z`));
+}
+
+/** How many days of its month come after this one. */
+export function daysLeftInMonth(today: string): number {
+  const last = Date.parse(`${addMonths(monthOf(today), 1)}T00:00:00Z`) - DAY_MS;
+  return Math.round((last - Date.parse(`${today}T00:00:00Z`)) / DAY_MS);
+}
+
 /** Short enough for a label: "Tomorrow", "9 days", "3 months", "2 days ago". */
 export function describeDaysLeft(days: number): string {
   if (days === 0) return "Today";

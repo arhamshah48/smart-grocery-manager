@@ -38,6 +38,20 @@ export const canChangeGroceries = (role: HouseholdRole) => hasRole(role, "member
 export const canManageHousehold = (role: HouseholdRole) => hasRole(role, "administrator");
 export const canDeleteHousehold = (role: HouseholdRole) => role === "owner";
 
+/** Money is prices, purchases, receipts, expenses and the budget. The owners choose who sees it. */
+export const canSeeMoney = ({ role, moneyMinRole }: { role: HouseholdRole; moneyMinRole: HouseholdRole }) =>
+  hasRole(role, moneyMinRole);
+export const MONEY_GROUPS: Record<HouseholdRole, string> = {
+  viewer: "Everyone",
+  member: "Everyone but viewers",
+  administrator: "Owners and administrators",
+  owner: "Owners",
+};
+/** Said next to anything with money in it, so nobody has to guess who reads along. */
+export const whoSeesMoney = ({ moneyMinRole }: { moneyMinRole: HouseholdRole }) =>
+  `${MONEY_GROUPS[moneyMinRole]} can see these.`;
+export const canChooseWhoSeesMoney = (role: HouseholdRole) => role === "owner";
+
 /** Owners manage everyone. Administrators manage members and viewers. */
 export function canManageRole(caller: HouseholdRole, target: HouseholdRole): boolean {
   return caller === "owner" || (caller === "administrator" && !hasRole(target, "administrator"));

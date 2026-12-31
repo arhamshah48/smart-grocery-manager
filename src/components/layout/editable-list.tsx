@@ -2,11 +2,6 @@
 
 import { useState } from "react";
 import { toast } from "sonner";
-import {
-  addListEntryAction,
-  removeListEntryAction,
-  renameListEntryAction,
-} from "@/app/(dashboard)/settings/groceries/actions";
 import { RowList } from "@/components/layout/page";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
@@ -14,54 +9,59 @@ import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
 import { Field, FormError } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { useActionForm } from "@/hooks/use-action-form";
+import type { ActionResult } from "@/lib/errors";
 import { listNameSchema } from "@/lib/validation/inventory";
-import type { GroceryList, ListEntry } from "@/services/inventory/grocery-settings-service";
+
+type Named = { name: string };
 
 interface EditableListProps {
-  list: GroceryList;
-  householdId: string;
-  entries: ListEntry[];
-  /** What the entries are called: "category" or "place". */
+  entries: { id: string; name: string; isRequired?: boolean }[];
+  /** What the entries are called: "category", "place" or "list". */
   noun: string;
   removeDescription: string;
+  add: (values: Named) => Promise<ActionResult>;
+  rename: (id: string, values: Named) => Promise<ActionResult>;
+  remove: (id: string) => Promise<ActionResult>;
 }
 
-/** Categories and places: the same list with different words. */
-export function EditableList({ list, householdId, entries, noun, removeDescription }: EditableListProps) {
+/** Categories, places and shopping lists: names that can be added, changed and removed. */
+export function EditableList({ entries, noun, removeDescription, add, rename, remove }: EditableListProps) {
   return (
     <div className="grid gap-5">
-      <RowList>
-        {entries.map(({ id, name, isRequired }) => (
-          <li key={id} className="flex items-center gap-1 py-1 pr-1.5 pl-4">
-            <span className="min-w-0 flex-1 py-1 break-words">{name}</span>
-            <RenameDialog key={name} list={list} id={id} name={name} noun={noun} />
-            {!isRequired && (
-              <ConfirmDialog
-                trigger={
-                  <Button variant="ghost" aria-label={`Remove ${name}`}>
-                    Remove
-                  </Button>
-                }
-                title={`Remove ${name}?`}
-                description={removeDescription}
-                confirmLabel="Remove"
-                onConfirm={() => removeListEntryAction({ list, id })}
-                onDone={() => toast.success(`${name} was removed`)}
-              />
-            )}
-          </li>
-        ))}
-      </RowList>
-      <AddEntry list={list} householdId={householdId} noun={noun} />
+      {entries.length > 0 && (
+        <RowList>
+          {entries.map(({ id, name, isRequired }) => (
+            <li key={id} className="flex items-center gap-1 py-1 pr-1.5 pl-4">
+              <span className="min-w-0 flex-1 py-1 break-words">{name}</span>
+              <RenameDialog key={name} name={name} noun={noun} rename={(values) => rename(id, values)} />
+              {!isRequired && (
+                <ConfirmDialog
+                  trigger={
+                    <Button variant="ghost" aria-label={`Remove ${name}`}>
+                      Remove
+                    </Button>
+                  }
+                  title={`Remove ${name}?`}
+                  description={removeDescription}
+                  confirmLabel="Remove"
+                  onConfirm={() => remove(id)}
+                  onDone={() => toast.success(`${name} was removed`)}
+                />
+              )}
+            </li>
+          ))}
+        </RowList>
+      )}
+      <AddEntry noun={noun} add={add} />
     </div>
   );
 }
 
-function AddEntry({ list, householdId, noun }: Pick<EditableListProps, "list" | "householdId" | "noun">) {
+function AddEntry({ noun, add }: Pick<EditableListProps, "noun" | "add">) {
   const { form, register, onSubmit, isPending, failure, fieldError } = useActionForm({
     schema: listNameSchema,
     defaultValues: { name: "" },
-    action: (values) => addListEntryAction({ list, id: householdId }, values),
+    action: add,
     onSuccess: (_, { name }) => {
       form.reset();
       toast.success(`${name} was added`);
@@ -83,12 +83,12 @@ function AddEntry({ list, householdId, noun }: Pick<EditableListProps, "list" | 
   );
 }
 
-function RenameDialog({
-  list,
-  id,
-  name,
-  noun,
-}: Pick<EditableListProps, "list" | "noun"> & { id: string; name: string }) {
+interface RenameProps extends Named {
+  noun: string;
+  rename: (values: Named) => Promise<ActionResult>;
+}
+
+function RenameDialog({ name, noun, rename }: RenameProps) {
   const [isOpen, setIsOpen] = useState(false);
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
@@ -98,27 +98,17 @@ function RenameDialog({
         </Button>
       </DialogTrigger>
       <DialogContent title={`Rename ${name}`} description={`Everything in this ${noun} stays in it.`}>
-        <RenameForm list={list} id={id} name={name} onDone={() => setIsOpen(false)} />
+        <RenameForm name={name} rename={rename} onDone={() => setIsOpen(false)} />
       </DialogContent>
     </Dialog>
   );
 }
 
-function RenameForm({
-  list,
-  id,
-  name,
-  onDone,
-}: {
-  list: GroceryList;
-  id: string;
-  name: string;
-  onDone: () => void;
-}) {
+function RenameForm({ name, rename, onDone }: Omit<RenameProps, "noun"> & { onDone: () => void }) {
   const { register, onSubmit, isPending, failure, fieldError } = useActionForm({
     schema: listNameSchema,
     defaultValues: { name },
-    action: (values) => renameListEntryAction({ list, id }, values),
+    action: rename,
     onSuccess: (_, values) => {
       toast.success(`${name} is now ${values.name}`);
       onDone();

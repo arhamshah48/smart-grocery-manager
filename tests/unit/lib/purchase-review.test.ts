@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { compareWithTotal, wasAddedByHand } from "@/lib/utilities/receipt-review";
-import { receiptReviewSchema } from "@/lib/validation/receipts";
+import { comesOffList, compareWithTotal, sumOfParts, wasAddedAlready } from "@/lib/utilities/purchase-review";
+import { purchaseSchema, putAwaySchema, receiptReviewSchema } from "@/lib/validation/purchases";
 
 describe("compareWithTotal", () => {
   it("adds up in cents", () => {
@@ -18,14 +18,44 @@ describe("compareWithTotal", () => {
   });
 });
 
-describe("wasAddedByHand", () => {
+describe("wasAddedAlready", () => {
   const added = [{ productId: "milk", purchasedOn: "2026-12-28" }];
   it("allows a day either side", () => {
-    expect(wasAddedByHand("milk", "2026-12-29", added)).toBe(true);
-    expect(wasAddedByHand("milk", "2026-12-30", added)).toBe(false);
-    expect(wasAddedByHand("eggs", "2026-12-28", added)).toBe(false);
-    expect(wasAddedByHand(undefined, "2026-12-28", added)).toBe(false);
-    expect(wasAddedByHand("milk", "", added)).toBe(false);
+    expect(wasAddedAlready("milk", "2026-12-29", added)).toBe(true);
+    expect(wasAddedAlready("milk", "2026-12-30", added)).toBe(false);
+    expect(wasAddedAlready("eggs", "2026-12-28", added)).toBe(false);
+    expect(wasAddedAlready(undefined, "2026-12-28", added)).toBe(false);
+    expect(wasAddedAlready("milk", "", added)).toBe(false);
+  });
+});
+
+describe("sumOfParts", () => {
+  it("suggests what the total could be", () => {
+    expect(sumOfParts({ lines: [0.1, 0.2, 5], taxes: [0.65], discount: 1 })).toBe(4.95);
+  });
+});
+
+describe("comesOffList", () => {
+  const item = { name: "Milk", productId: "milk", addedOn: "2026-12-26", boughtOn: null };
+  const line = { name: "Milk 2%", productId: "milk" };
+
+  it("goes by the product, and by the name of something that isn't one", () => {
+    expect(comesOffList(line, "2026-12-28", [item])).toBe(true);
+    expect(comesOffList({ name: "Eggs", productId: "eggs" }, "2026-12-28", [item])).toBe(false);
+    const soap = { ...item, name: "Dish soap", productId: null };
+    expect(comesOffList({ name: "dish soap ", productId: undefined }, "2026-12-28", [soap])).toBe(true);
+    expect(comesOffList({ name: "Sponge", productId: undefined }, "2026-12-28", [soap])).toBe(false);
+  });
+
+  it("leaves what was written down after an old receipt", () => {
+    expect(comesOffList(line, "2026-12-20", [item])).toBe(false);
+    expect(comesOffList(line, undefined, [item])).toBe(false);
+  });
+
+  it("goes by the day it was ticked off, once it was", () => {
+    const ticked = { ...item, boughtOn: "2026-12-28" };
+    expect(comesOffList(line, "2026-12-29", [ticked])).toBe(true);
+    expect(comesOffList(line, "2026-12-31", [ticked])).toBe(false);
   });
 });
 
@@ -100,5 +130,26 @@ describe("receiptReviewSchema", () => {
       "purchasedOn",
       "total",
     ]);
+  });
+
+  it("takes how it was paid, or nothing", () => {
+    expect(receiptReviewSchema.parse({ ...review, paymentMethod: "" }).paymentMethod).toBeUndefined();
+    expect(receiptReviewSchema.parse({ ...review, paymentMethod: "debit" }).paymentMethod).toBe("debit");
+    expect(Object.keys(errorsIn({ ...review, paymentMethod: "gold" }))).toEqual(["paymentMethod"]);
+  });
+
+  it("lets a purchase be only a total, and a shopping list have none", () => {
+    expect(purchaseSchema.safeParse({ ...review, lines: [] }).success).toBe(true);
+    expect(purchaseSchema.safeParse({ ...review, total: "" }).success).toBe(false);
+    const groceries = { ...review, taxes: [], total: "" };
+    expect(putAwaySchema.parse(groceries).total).toBeUndefined();
+  });
+
+  it("doesn't drop what someone filled in about the payment", () => {
+    const groceries = { ...review, taxes: [], total: "" };
+    for (const detail of [{ storeName: "Maple Market" }, { paymentMethod: "cash" }, { discountTotal: "2" }]) {
+      const { error } = putAwaySchema.safeParse({ ...groceries, ...detail });
+      expect(error?.issues[0]).toMatchObject({ path: ["total"] });
+    }
   });
 });

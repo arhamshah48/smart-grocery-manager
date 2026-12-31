@@ -9,22 +9,31 @@ import { parseInput } from "@/lib/validation/parse";
 import { requireUser } from "@/services/auth/session";
 import * as settings from "@/services/inventory/grocery-settings-service";
 
-const targetSchema = z.object({ list: z.enum(["categories", "places"]), id: z.uuid() });
+const listSchema = z.enum(["categories", "places"]);
 
-/** `target.id` is the household here, and the entry in the two actions below. */
-export async function addListEntryAction(target: unknown, input: unknown): Promise<ActionResult> {
-  return withName(target, input, settings.addListEntry);
+export async function addListEntryAction(
+  list: unknown,
+  householdId: unknown,
+  input: unknown,
+): Promise<ActionResult> {
+  return withName(list, householdId, input, settings.addListEntry);
 }
 
-export async function renameListEntryAction(target: unknown, input: unknown): Promise<ActionResult> {
-  return withName(target, input, settings.renameListEntry);
+export async function renameListEntryAction(
+  list: unknown,
+  entryId: unknown,
+  input: unknown,
+): Promise<ActionResult> {
+  return withName(list, entryId, input, settings.renameListEntry);
 }
 
-export async function removeListEntryAction(target: unknown): Promise<ActionResult> {
+export async function removeListEntryAction(list: unknown, entryId: unknown): Promise<ActionResult> {
   await requireUser();
-  const parsed = parseInput(targetSchema, target);
-  if (!parsed.ok) return parsed;
-  return refreshed(await settings.removeListEntry(parsed.data.list, parsed.data.id));
+  const from = parseInput(listSchema, list);
+  if (!from.ok) return from;
+  const id = parseInput(idSchema, entryId);
+  if (!id.ok) return id;
+  return refreshed(await settings.removeListEntry(from.data, id.data));
 }
 
 export async function updateDateWarningsAction(householdId: unknown, input: unknown): Promise<ActionResult> {
@@ -37,16 +46,19 @@ export async function updateDateWarningsAction(householdId: unknown, input: unkn
 }
 
 async function withName(
+  list: unknown,
   target: unknown,
   input: unknown,
   apply: (list: settings.GroceryList, id: string, name: string) => Promise<ActionResult>,
 ): Promise<ActionResult> {
   await requireUser();
-  const to = parseInput(targetSchema, target);
+  const to = parseInput(listSchema, list);
   if (!to.ok) return to;
+  const id = parseInput(idSchema, target);
+  if (!id.ok) return id;
   const parsed = parseInput(listNameSchema, input);
   if (!parsed.ok) return parsed;
-  const result = await apply(to.data.list, to.data.id, parsed.data.name);
+  const result = await apply(to.data, id.data, parsed.data.name);
   if (!result.ok && result.code === "name_taken") {
     return { ...result, fieldErrors: { name: "That name is already on the list." } };
   }

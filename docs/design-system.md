@@ -17,10 +17,18 @@ The one decorative element is the **labelled jar**: a container with a strip of 
 | `foreground` | `#251d24` | `#efebee` | Text |
 | `muted-foreground` | `#655d64` | `#aca4ab` | Secondary text |
 | `primary` | `#5b2750` | `#dfaed3` | The main action, links, the current page |
+| `chart` | `#8a4a7c` | `#b9629f` | Bars and the budget meter |
+| `chart-track` | `#ecdfe9` | `#46343f` | The unused part of the meter |
 
 The accent is aubergine because green, amber, orange and red already have a job: **fresh**, **soon**, **urgent** and **expired**. Don't use those four for decoration, and always put words next to them, because not everyone can tell them apart.
 
+Going over the budget is said in words. It isn't red.
+
 Red is only for a passed **expiry** date. A passed best-before date is orange, because it is about quality.
+
+## Charts
+
+One measure, one colour, and bars from zero. Bars are at most 24px thick, with 4px corners at the end only. Grid lines are thin and solid. Print the amounts next to horizontal bars. For bars over time, show the amount on hover and focus, and put the same numbers in a table below.
 
 ## Type
 
@@ -57,7 +65,8 @@ All in `src/components/ui`, built on Radix for keyboard and screen reader suppor
 - **DateLabel**, **ItemRow** (in `inventory`): one batch, everywhere it appears.
 - **ConfirmDialog**: for anything permanent. It stays open and explains if the action fails.
 - **toastWithUndo**: for everyday changes. They happen at once and can be taken back, so nobody has to answer "Are you sure?" for each egg. One message shows at a time, so they never cover the next button.
-- **TabNav** (in `layout`): pages that belong together, such as the three ways to add groceries.
+- **TabNav** (in `layout`): pages that belong together, such as the ways to add groceries or the shopping lists. Scrolls sideways when they don't fit.
+- **EditableList** (in `layout`): add, rename and remove short lists of names, such as places and shopping lists.
 - **Shelf**, **RowList**, **PageHeader** (in `layout/page.tsx`): the structure of every page.
 
 ## Words

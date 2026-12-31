@@ -45,6 +45,12 @@ const MESSAGES = {
   receipt_not_waiting: "Someone else is already working on this receipt.",
   receipt_lines_undecided: "Some lines still need an answer.",
   duplicate_purchase: "You already saved a purchase with this date and total.",
+  receipt_remains: "The receipt for this has to be deleted first.",
+
+  money_hidden: "Your household keeps what things cost to fewer people. An owner decides who can see it.",
+  too_many_lists: "Twenty lists is the most a household can have. Remove one first.",
+  list_full: "There are 300 things on this list, which is the most. Take some off first.",
+  already_put_away: "Someone has changed the list since you opened this. Go back to it to see what's left.",
 } as const;
 
 export type ErrorCode = keyof typeof MESSAGES;

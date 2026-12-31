@@ -27,7 +27,7 @@ export const quantity = amount
   .refine((text) => text !== "", { message: "Enter an amount.", abort: true })
   .transform(Number)
   .refine((value) => value > 0, "Enter an amount above zero.");
-const optionalQuantity = amount
+export const optionalQuantity = amount
   .transform((text) => (text === "" ? undefined : Number(text)))
   .refine((value) => value === undefined || value > 0, "Enter an amount above zero, or leave it empty.");
 export const optionalPrice = decimal({ decimals: 2, example: "4.99" }).transform((text) =>

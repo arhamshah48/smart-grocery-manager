@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { AddGroceriesHeader } from "@/components/inventory/add-groceries-header";
 import { InventoryProvider } from "@/components/inventory/inventory-context";
+import { inventorySettings } from "@/components/inventory/inventory-settings";
 import { ScanGroceries } from "@/components/inventory/scan-groceries";
 import { canChangeGroceries } from "@/lib/permissions/roles";
 import { todayIn } from "@/lib/utilities/calendar";
@@ -12,11 +13,10 @@ export const metadata: Metadata = { title: "Scan a barcode" };
 
 export default async function ScanPage() {
   const household = await requireHousehold();
-  const canChange = canChangeGroceries(household.role);
   const header = (
-    <AddGroceriesHeader canChange={canChange} description="Scan it, check it, and on to the next one." />
+    <AddGroceriesHeader household={household} description="Scan it, check it, and on to the next one." />
   );
-  if (!canChange) return header;
+  if (!canChangeGroceries(household.role)) return header;
 
   const [categories, places, products] = await Promise.all([
     listCategories(household.id),
@@ -26,13 +26,7 @@ export default async function ScanPage() {
   return (
     <>
       {header}
-      <InventoryProvider
-        places={places.map(({ id, name }) => ({ id, name }))}
-        locale={household.locale}
-        measurementSystem={household.measurementSystem}
-        currencyCode={household.currencyCode}
-        canChange
-      >
+      <InventoryProvider {...inventorySettings(household, places)}>
         <ScanGroceries
           householdId={household.id}
           categories={categories}

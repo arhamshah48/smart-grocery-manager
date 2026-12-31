@@ -41,6 +41,10 @@ export const memberRoleSchema = z.object({
   role: z.enum(["viewer", "member", "administrator", "owner"]),
 });
 
+export const moneyVisibilitySchema = z.object({
+  moneyMinRole: z.enum(["viewer", "member", "administrator", "owner"]),
+});
+
 export const idSchema = z.uuid();
 export const invitationTokenSchema = z.string().regex(/^[0-9a-f]{64}$/);
 

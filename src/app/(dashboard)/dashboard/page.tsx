@@ -1,23 +1,28 @@
 import { ChevronRight } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { BudgetMeter } from "@/components/expenses/budget-meter";
 import { ActivityList } from "@/components/household/activity-list";
 import { InviteDialog } from "@/components/household/invite-dialog";
 import { InventoryProvider } from "@/components/inventory/inventory-context";
+import { inventorySettings } from "@/components/inventory/inventory-settings";
 import { ItemRow } from "@/components/inventory/item-row";
 import { ProductRow } from "@/components/inventory/product-row";
 import { PageHeader, RowList, Shelf } from "@/components/layout/page";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { PLANNED_MODULES } from "@/constants/navigation";
-import { canChangeGroceries, canManageHousehold, ROLE_LABELS } from "@/lib/permissions/roles";
-import { todayIn } from "@/lib/utilities/calendar";
+import { canChangeGroceries, canManageHousehold, canSeeMoney, ROLE_LABELS } from "@/lib/permissions/roles";
+import { daysLeftInMonth, monthOf, todayIn } from "@/lib/utilities/calendar";
 import { formatDay } from "@/lib/utilities/dates";
+import { formatMoney } from "@/lib/utilities/money";
 import { listActivity } from "@/services/activity/activity-service";
-import { requireHousehold } from "@/services/households/household-service";
+import { type Household, requireHousehold } from "@/services/households/household-service";
 import { listMembers } from "@/services/households/member-service";
 import { listPlaces } from "@/services/inventory/grocery-settings-service";
 import { listItemsToUse, listStock } from "@/services/inventory/inventory-service";
+import { getMonthTotal } from "@/services/purchases/spending-service";
+import { listShoppingLists, listWanted, type ShoppingList } from "@/services/shopping/shopping-service";
 
 export const metadata: Metadata = { title: "Dashboard" };
 
@@ -25,17 +30,20 @@ const ROWS = 5;
 
 export default async function DashboardPage() {
   const household = await requireHousehold();
-  const [members, activity, places, toUse, low] = await Promise.all([
+  const [members, activity, places, toUse, low, lists, wanted] = await Promise.all([
     listMembers(household.id),
     listActivity(household, { limit: ROWS }),
     listPlaces(household.id),
     listItemsToUse(household.id, ROWS),
     listStock(household.id, { only: "low", limit: ROWS }),
+    listShoppingLists(household.id),
+    listWanted(household),
   ]);
   const isAlone = members.length === 1;
   const inStock = places.reduce((total, { itemCount }) => total + itemCount, 0);
   const canChange = canChangeGroceries(household.role);
   const now = new Date();
+  const today = todayIn(household.timezone, now);
 
   return (
     <>
@@ -59,13 +67,7 @@ export default async function DashboardPage() {
           </p>
         </Shelf>
       ) : (
-        <InventoryProvider
-          places={places.map(({ id, name }) => ({ id, name }))}
-          locale={household.locale}
-          measurementSystem={household.measurementSystem}
-          currencyCode={household.currencyCode}
-          canChange={canChange}
-        >
+        <InventoryProvider {...inventorySettings(household, places)}>
           <Shelf
             title="Use soon"
             action={toUse.total > ROWS && <SeeAll href="/inventory?show=soon" total={toUse.total} />}
@@ -73,13 +75,7 @@ export default async function DashboardPage() {
             {toUse.items.length > 0 ? (
               <RowList>
                 {toUse.items.map((item) => (
-                  <ItemRow
-                    key={item.id}
-                    item={item}
-                    locale={household.locale}
-                    today={todayIn(household.timezone, now)}
-                    showPlace
-                  />
+                  <ItemRow key={item.id} item={item} locale={household.locale} today={today} showPlace />
                 ))}
               </RowList>
             ) : (
@@ -100,6 +96,8 @@ export default async function DashboardPage() {
                     product={product}
                     locale={household.locale}
                     canChange={canChange}
+                    lists={lists}
+                    wanted={wanted}
                   />
                 ))}
               </RowList>
@@ -125,6 +123,10 @@ export default async function DashboardPage() {
           </Shelf>
         </InventoryProvider>
       )}
+      <Shelf title="Shopping lists">
+        <ShoppingSummary lists={lists} wanted={wanted} canChange={canChange} />
+      </Shelf>
+      {canSeeMoney(household) && <SpendingShelf household={household} today={today} />}
       <Shelf
         title="Recent activity"
         action={
@@ -183,6 +185,87 @@ export default async function DashboardPage() {
         </RowList>
       </Shelf>
     </>
+  );
+}
+
+/** The lists with something left to buy, and the first few things on each. */
+function ShoppingSummary({
+  lists,
+  wanted,
+  canChange,
+}: {
+  lists: ShoppingList[];
+  wanted: { listId: string; name: string; boughtOn: string | null }[];
+  canChange: boolean;
+}) {
+  const inUse = lists.filter(({ toBuy, inBasket }) => toBuy + inBasket > 0);
+  if (inUse.length === 0) {
+    return (
+      <p className="max-w-prose text-muted-foreground">
+        Nothing to buy.{" "}
+        {canChange && (
+          <Link href="/shopping" className="text-primary underline underline-offset-4">
+            Write a list
+          </Link>
+        )}
+      </p>
+    );
+  }
+  return (
+    <RowList>
+      {inUse.map(({ id, name, toBuy, inBasket }) => {
+        const names = wanted.filter((item) => item.listId === id && !item.boughtOn).map((item) => item.name);
+        const more = names.length - 4;
+        return (
+          <li
+            key={id}
+            className="relative flex items-center justify-between gap-6 px-4 py-3 hover:bg-muted/50"
+          >
+            <div className="min-w-0">
+              <Link href={`/shopping/${id}`} className="font-medium break-words after:absolute after:inset-0">
+                {name}
+              </Link>
+              <p className="text-sm break-words text-muted-foreground">
+                {names.length === 0
+                  ? "Everything is in the basket"
+                  : `${names.slice(0, 4).join(", ")}${more > 0 ? ` and ${more} more` : ""}`}
+              </p>
+            </div>
+            <p className="shrink-0 text-sm text-muted-foreground figures">
+              {toBuy > 0 ? `${toBuy} to buy` : `${inBasket} to put away`}
+            </p>
+          </li>
+        );
+      })}
+    </RowList>
+  );
+}
+
+async function SpendingShelf({ household, today }: { household: Household; today: string }) {
+  const { spent, budget } = await getMonthTotal(household, monthOf(today));
+  const { currencyCode, locale } = household;
+  return (
+    <Shelf
+      title="Spent this month"
+      action={
+        <Button asChild variant="link" size="inline">
+          <Link href="/expenses">See expenses</Link>
+        </Button>
+      }
+    >
+      <div className="grid gap-3">
+        <p className="text-xl font-semibold figures">{formatMoney(spent, currencyCode, locale)}</p>
+        {budget !== null && (
+          <BudgetMeter
+            spent={spent}
+            budget={budget}
+            currencyCode={currencyCode}
+            locale={locale}
+            daysLeft={daysLeftInMonth(today)}
+          />
+        )}
+      </div>
+    </Shelf>
   );
 }
 

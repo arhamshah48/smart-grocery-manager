@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import sharp, { type Create } from "sharp";
 import { describe, expect, it } from "vitest";
-import { MAX_RECEIPT_BYTES } from "@/lib/validation/receipts";
+import { MAX_RECEIPT_BYTES } from "@/lib/validation/purchases";
 import { parseReceipt, type TextLine } from "@/services/receipts/parse-receipt";
 import { readPdf } from "@/services/receipts/read-pdf";
 import { prepareReceiptFile } from "@/services/receipts/receipt-file";

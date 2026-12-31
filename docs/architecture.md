@@ -54,6 +54,12 @@ ESLint stops components from importing Supabase or environment variables. Servic
 
 **The receipt picture comes through the app, not a storage link.** A signed link works for anyone who gets hold of it until it expires. This way every request checks who is asking.
 
+**Spending is a view, not a table.** Every figure is added up from the purchases, so there is nothing to keep in step and nothing to count twice.
+
+**A shopping list is written in one field.** `shopping-text.ts` reads "milk, 2 kg apples" with ordinary rules. The words for units are a list, so another language can add its own.
+
+**Charts use Recharts**, only on the expenses page, so other pages don't load it. The same numbers are in a table under the chart.
+
 **No Cache Components.** The security policy needs a new random value in every page, and prerendered shells can't have one. Pages are different for each person, so there is little to gain from it.
 
 **TypeScript 6 rather than 7.** `typescript-eslint` and Next.js's lint rules don't support 7 yet.

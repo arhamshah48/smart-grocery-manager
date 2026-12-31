@@ -8,7 +8,7 @@ import { addReceiptAction } from "@/app/(dashboard)/inventory/receipts/actions";
 import { Button } from "@/components/ui/button";
 import { FormError } from "@/components/ui/field";
 import { shrinkPhoto } from "@/lib/utilities/shrink-photo";
-import { MAX_RECEIPT_BYTES } from "@/lib/validation/receipts";
+import { MAX_RECEIPT_BYTES } from "@/lib/validation/purchases";
 
 export function UploadReceipt() {
   const router = useRouter();

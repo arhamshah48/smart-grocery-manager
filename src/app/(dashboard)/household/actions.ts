@@ -9,6 +9,7 @@ import {
   inviteSchema,
   invitationTokenSchema,
   memberRoleSchema,
+  moneyVisibilitySchema,
 } from "@/lib/validation/households";
 import { parseInput } from "@/lib/validation/parse";
 import { requireUser } from "@/services/auth/session";
@@ -35,6 +36,15 @@ export async function updateHouseholdAction(householdId: unknown, input: unknown
   const parsed = parseInput(householdSettingsSchema, input);
   if (!parsed.ok) return parsed;
   return refreshed(await households.updateHousehold(id.data, parsed.data));
+}
+
+export async function setMoneyVisibilityAction(householdId: unknown, input: unknown): Promise<ActionResult> {
+  await requireUser();
+  const id = parseInput(idSchema, householdId);
+  if (!id.ok) return id;
+  const parsed = parseInput(moneyVisibilitySchema, input);
+  if (!parsed.ok) return parsed;
+  return refreshed(await households.setMoneyVisibility(id.data, parsed.data.moneyMinRole));
 }
 
 export async function deleteHouseholdAction(householdId: unknown): Promise<ActionResult | void> {

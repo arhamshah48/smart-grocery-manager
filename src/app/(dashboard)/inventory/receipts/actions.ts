@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { type ActionResult, failure } from "@/lib/errors";
 import { idSchema } from "@/lib/validation/households";
 import { parseInput } from "@/lib/validation/parse";
-import { receiptReviewSchema } from "@/lib/validation/receipts";
+import { receiptReviewSchema } from "@/lib/validation/purchases";
 import { requireHousehold } from "@/services/households/household-service";
 import * as receipts from "@/services/receipts/receipt-service";
 

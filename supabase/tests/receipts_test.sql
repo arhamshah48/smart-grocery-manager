@@ -222,7 +222,7 @@ select results_eq(
   $$values ('Milk', 4.000::numeric, 6.49::numeric, true), ('Bag', null::numeric, 0.10::numeric, false)$$, 'with the lines that were items'
 );
 select results_eq(
-  $$select quantity, unit::text, use_by_date::text, purchased_on::text, price, location_id from public.inventory_batches$$,
+  $$select quantity, unit::text, use_by_date::text, purchased_on::text, price, location_id from public.inventory_items$$,
   $$select 4.000::numeric, 'l', '2027-01-09', '2026-12-28', 6.49::numeric, pg_temp.place('refrigerator')$$, 'and only what was chosen is in the inventory'
 );
 select results_eq(
@@ -291,7 +291,7 @@ select throws_ok($$select public.add_receipt('22222222-0000-4000-8000-0000000000
 select throws_ok($$select public.start_receipt_reading(pg_temp.the('receipt'))$$, 'P0001', 'not_found', 'cannot have one read');
 select throws_ok($$select public.delete_receipt(pg_temp.the('reborn'))$$, 'P0001', 'not_found', 'and cannot delete one');
 select throws_ok(
-  $$insert into public.purchases (household_id, purchased_on, total, currency_code) values ('22222222-0000-4000-8000-000000000009', current_date, 1, 'CAD')$$,
+  $$insert into public.purchases (household_id, source, purchased_on, total, currency_code) values ('22222222-0000-4000-8000-000000000009', 'manual', current_date, 1, 'CAD')$$,
   '42501', null, 'nobody writes a purchase directly'
 );
 reset role;

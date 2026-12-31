@@ -28,7 +28,8 @@ const suggest = (changes: Partial<ReadLine> = {}, help: Partial<Parameters<typeo
     {
       products: [milk],
       remembered: new Map(),
-      addedByHand: [],
+      rememberedCategories: new Map(),
+      addedAlready: [],
       purchasedOn: "2026-12-28",
       otherCategoryId: "other",
       ...help,
@@ -61,13 +62,16 @@ describe("suggestLine", () => {
   });
 
   it("leaves the choice open when it may already be on the shelf", () => {
-    const addedByHand = [{ productId: "milk", purchasedOn: "2026-12-28" }];
-    expect(suggest({}, { addedByHand }).action).toBe("");
-    expect(suggest({}, { addedByHand, purchasedOn: "2026-12-20" }).action).toBe("add");
+    const addedAlready = [{ productId: "milk", purchasedOn: "2026-12-28" }];
+    expect(suggest({}, { addedAlready }).action).toBe("");
+    expect(suggest({}, { addedAlready, purchasedOn: "2026-12-20" }).action).toBe("add");
   });
 
-  it("only keeps the price of a deposit", () => {
-    expect(suggest({ name: "Deposit", isCharge: true }).action).toBe("keep");
+  it("only keeps the price of a deposit, without guessing a category", () => {
+    const deposit = { name: "Deposit", isCharge: true };
+    expect(suggest(deposit)).toMatchObject({ action: "keep", categoryId: "" });
+    const rememberedCategories = new Map([["Deposit", "beverages"]]);
+    expect(suggest(deposit, { rememberedCategories }).categoryId).toBe("beverages");
   });
 
   it("remembers what the same words meant last time", () => {

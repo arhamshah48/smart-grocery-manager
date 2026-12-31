@@ -109,7 +109,7 @@ select lives_ok(
   ))$$, 'price, brand and notes are optional extras'
 );
 select results_eq(
-  $$select price, currency_code, brand, notes from public.inventory_batches where id = pg_temp.the('priced')$$,
+  $$select price, currency_code, brand, notes from public.inventory_items where id = pg_temp.the('priced')$$,
   $$values (17.99::numeric, 'CAD', 'Kicking Horse', null::text)$$, 'the price gets the household''s currency, and blanks are dropped'
 );
 

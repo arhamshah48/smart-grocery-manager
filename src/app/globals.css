@@ -34,6 +34,8 @@
   --accent: #f4ecf2;
   --accent-foreground: #4a1f41;
   --ring: #8a4a7c;
+  --chart: #8a4a7c;
+  --chart-track: #ecdfe9;
   --destructive: #a5282f;
   --destructive-hover: #892026;
   --destructive-foreground: #ffffff;
@@ -65,6 +67,8 @@
   --accent: #3a2936;
   --accent-foreground: #f0d5e9;
   --ring: #c98bba;
+  --chart: #b9629f;
+  --chart-track: #46343f;
   --destructive: #f0a0a2;
   --destructive-hover: #f6b8b9;
   --destructive-foreground: #450d11;
@@ -96,6 +100,8 @@
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-ring: var(--ring);
+  --color-chart: var(--chart);
+  --color-chart-track: var(--chart-track);
   --color-destructive: var(--destructive);
   --color-destructive-hover: var(--destructive-hover);
   --color-destructive-foreground: var(--destructive-foreground);
@@ -203,6 +209,11 @@
 }
 
 /* The arrow for our Select. The browser draws the menu itself. */
+/* For a row of tabs, where a scrollbar would cover the names. */
+@utility scrollbar-none {
+  scrollbar-width: none;
+}
+
 @utility select-chevron {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23887f87' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   background-position: right 0.625rem center;

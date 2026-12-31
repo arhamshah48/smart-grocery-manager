@@ -24,6 +24,13 @@ describe("describeActivity", () => {
     ],
     ["inventory.used", { product_name: "Eggs", quantity: 1, unit: "item" }, "used 1\u00a0item of Eggs"],
     ["inventory.undone", { product_name: "Eggs", kind: "consumed" }, "undid the last change to Eggs"],
+    [
+      "shopping.finished",
+      { list_name: "Groceries", item_count: 2 },
+      "bought 2 items from the shopping list Groceries",
+    ],
+    ["shopping.updated", { list_name: "Groceries" }, "updated the shopping list Groceries"],
+    ["budget.changed", {}, "changed the monthly budget"],
     ["location.renamed", { from: "Other", to: "Garage" }, "renamed Other to Garage"],
   ])("describes %s", (action, details, expected) => {
     expect(describeActivity(action, details, "en-CA")).toBe(expected);

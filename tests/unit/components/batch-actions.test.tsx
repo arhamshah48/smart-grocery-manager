@@ -48,6 +48,7 @@ function show(canChange = true) {
       locale="en-CA"
       measurementSystem="metric"
       currencyCode="CAD"
+      canSeeMoney
       canChange={canChange}
     >
       <BatchActions item={paneer} />

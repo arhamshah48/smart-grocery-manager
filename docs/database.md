@@ -20,6 +20,8 @@ Postgres 17 on Supabase. The files in `supabase/migrations` are the source of tr
 | See the household | Yes | Yes | Yes | Yes |
 | Change groceries, lists and plans | | Yes | Yes | Yes |
 | Change settings, invite, manage members and viewers | | | Yes | Yes |
+| Set the budget (if they can see money) | | | Yes | Yes |
+| Choose who can see money | | | | Yes |
 | Manage administrators and owners, delete the household | | | | Yes |
 
 Policies ask one function, `private.my_household_ids(min_role)`, for the households the caller belongs to. A household always has at least one owner.
@@ -52,7 +54,7 @@ Functions: `create_household`, `update_household_settings`, `create_household_in
 
 Two views add things up: `inventory_items` (what is in stock, with its freshness) and `product_stock` (each product's total in its own unit). Both run with the caller's own access.
 
-**A batch** has a `quantity`, a `unit`, a `location_id`, and optionally `purchased_on`, `brand`, `price` with `currency_code`, and `notes`. Its date is two columns: `date_type` (expiry, best_before, none) and `use_by_date`, because the two kinds mean different things.
+**A batch** has a `quantity`, a `unit`, a `location_id`, and optionally `purchased_on`, `brand` and `notes`. Its price is in `inventory_batch_prices`. Its date is two columns: `date_type` (expiry, best_before, none) and `use_by_date`, because the two kinds mean different things.
 
 **Freshness** is worked out each time from today's date in the household's time zone and isn't stored: `expired`, `past_best_before`, `today`, `urgent`, `soon`, `fresh` or `undated`. Something past its best-before date is never called expired.
 
@@ -105,23 +107,38 @@ Products belong to a household for a different reason: in a catalogue shared by 
 
 **Files** are in the private `receipts` bucket. Only the person who added a receipt can store its file, once. Storage keeps files apart from the database, so a receipt or household can't be deleted while its file is there: the app removes the file first. Otherwise photos would be left behind that nobody could find.
 
-**Who can see them**: members and above. A receipt shows what a household spends, and sometimes part of a card number, so viewers don't see receipts or purchases.
+**Who can see them**: members and above, if the household lets them see money (see phase 4). Viewers never see receipts, which can show part of a card number.
 
 Others: `add_receipt`, `fail_receipt_reading`, `save_receipt_reading`, `delete_receipt` (the person who added it, or an administrator). Limits per person per hour: 40 receipts, 60 readings, 300 barcode lookups.
 
-Differences from the first design: taxes are a list with their names, because GST, QST and HST are separate lines. Payment method, notes and unit price were left out until something uses them. Phase 4 adds `source` when purchases can come from somewhere else.
+Differences from the first design: taxes are a list with their names, because GST, QST and HST are separate lines. Notes and unit price are left out until something uses them.
 
-## Phase 4: shopping and money
+## Built in phase 4: shopping and money
 
-**`shopping_lists`**: `name`, `archived_at`, `created_by`.
+| Table | Holds | Notes |
+| --- | --- | --- |
+| `shopping_lists` | Name, `archived_at` | A new household starts with "Groceries" |
+| `shopping_items` | Name, amount, note, and the product if there is one | Kept after the shopping is done, so the list can suggest what is usually bought |
+| `purchases` | Now also `source` (receipt, shopping_list, manual) and `payment_method` | |
+| `purchase_items` | Now also `category_id`, for lines that aren't a product | |
+| `budgets` | First month, amount, currency | Holds until the next row. An empty amount means there is none any more. |
+| `inventory_batch_prices` | Price and currency of a batch | Moved out of `inventory_batches`, because policies hide rows and not columns |
 
-**`shopping_items`**: `list_id`, `product_id`, `category_id`, `name`, `quantity`, `unit`, `note`, `source` (manual, low_stock, recipe, meal_plan, previous_list), `purchased_at`, `purchased_by`, `purchase_item_id`. The last one marks an item as already put away, so a receipt and a list can't both add it.
+**An item** is open until it is dealt with. Ticking it sets `purchased_at`: it is in the basket. `finished_at` takes it off the list, when the shopping is put away or a receipt shows it was bought. Everything that leaves together shares a `trip_id`. The same name can be on a list once.
 
-**`expenses`**: `purchase_id` (unique, optional), `category`, `description`, `spent_on`, `amount`, `currency_code`, `paid_by`. Each purchase creates one expense, and other spending is added directly. Reports read only this table, so nothing is counted twice. Using up food never creates an expense.
+**`finish_shopping`** puts a basket away. In one transaction it adds the chosen groceries to their shelves, takes the items off the list, and records a purchase if someone gave a total. If two people do it at once, one succeeds. Things that weren't on the list can be added along the way.
 
-**`budgets`**: `category` (empty for the whole budget), `starts_on`, `amount`, `currency_code`. A budget applies from its month until a later one replaces it.
+**No duplicates between a list and a receipt.** Putting shopping away and then scanning its receipt points out what is already on the shelf and asks, and so does the other order. A receipt also takes what it bought off the lists. The same date and total stops with `duplicate_purchase`, whichever way each one was recorded.
 
-`household_preferences` also gains `expenses_min_role`, the lowest role that can see money. Policies on purchases, receipts, expenses, budgets and money-related activity all check it, in place of the fixed rule that viewers can't see purchases and receipts. Batch prices must follow it too: until then everyone in the household can see them.
+**Spending** is always added up from `purchases`, through views that run with the reader's own access: `expenses` (each purchase split into categories, tax, money off and what isn't sorted), `monthly_spending`, `monthly_category_spending` and `monthly_store_spending`. The parts always add up to the total. Using up food never touches them. Totals in different currencies are kept apart.
+
+**Correcting a purchase** (`update_purchase`) changes the money. A new price follows to the batch, unless someone changed that price by hand. The groceries themselves stay as they are. `delete_purchase` is for the person who recorded it or an administrator, and also leaves the groceries.
+
+**Who can see money**: `household_preferences.money_min_role` is the lowest role that can, and only owners change it. It starts at member. `private.my_money_household_ids` checks it in the policies of purchases, receipts and their files, budgets, prices, and the history's entries about purchases and the budget. Receipts also need at least a member, because they can show part of a card number. Entries about groceries stay visible to everyone, including the one that says a receipt was added and from which store.
+
+Others: `create_shopping_list`, `rename_shopping_list`, `remove_shopping_list`, `add_shopping_items`, `update_shopping_item`, `set_shopping_item_bought`, `remove_shopping_item`, `record_purchase`, `set_budget`, `set_money_visibility`.
+
+Differences from the first design: `expenses` is a view and not a table, so there is no second copy of a purchase to keep in step, and moving a product to another category corrects earlier months too. The budget is for the whole month and not per category. Items don't store where the idea came from, because nothing used it.
 
 ## Phase 5: Kitchen Assistant
 

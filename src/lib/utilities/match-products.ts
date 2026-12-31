@@ -23,6 +23,12 @@ function singular(word: string): string {
   return word.endsWith("s") ? word.slice(0, -1) : word;
 }
 
+/** The product with exactly this name, which is what the database looks for when saving. */
+export function findByName<T extends Named>(name: string, products: readonly T[]): T | undefined {
+  const typed = name.trim().replace(/\s+/g, " ").toLowerCase();
+  return products.find((product) => product.name.toLowerCase() === typed);
+}
+
 /** A product whose name says the same thing: "BANANAS 1KG" is Banana. "Coconut milk" isn't Milk. */
 export function findSameProduct<T extends Named>(name: string, products: readonly T[]): T | undefined {
   const words = wordsOf(name);

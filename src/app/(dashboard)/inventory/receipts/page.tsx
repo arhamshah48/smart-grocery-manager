@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { AddGroceriesHeader } from "@/components/inventory/add-groceries-header";
 import { RowList, Shelf } from "@/components/layout/page";
+import { MoneyHidden } from "@/components/household/money-hidden";
 import { UploadReceipt } from "@/components/receipts/upload-receipt";
-import { canChangeGroceries } from "@/lib/permissions/roles";
+import { canChangeGroceries, canSeeMoney, whoSeesMoney } from "@/lib/permissions/roles";
 import { formatCalendarDate, todayIn } from "@/lib/utilities/calendar";
 import { formatDateTime, formatRelative } from "@/lib/utilities/dates";
 import { formatMoney } from "@/lib/utilities/money";
@@ -24,11 +25,11 @@ const STATUSES: Record<ReceiptStatus, string> = {
 
 export default async function ReceiptsPage() {
   const household = await requireHousehold();
-  const canChange = canChangeGroceries(household.role);
   const header = (
-    <AddGroceriesHeader canChange={canChange} description="Everything you bought, from one photo." />
+    <AddGroceriesHeader household={household} description="Everything you bought, from one photo." />
   );
-  if (!canChange) return header;
+  if (!canChangeGroceries(household.role)) return header;
+  if (!canSeeMoney(household)) return <MoneyHidden title="Receipts" household={household} />;
 
   const receipts = await listReceipts(household.id, LIMIT);
   const { locale, timezone } = household;
@@ -40,7 +41,7 @@ export default async function ReceiptsPage() {
       <Shelf title="New receipt">
         <UploadReceipt />
       </Shelf>
-      <Shelf title="Receipts" count={receipts.length || undefined} description="Viewers can't see these.">
+      <Shelf title="Receipts" count={receipts.length || undefined} description={whoSeesMoney(household)}>
         {receipts.length === 0 ? (
           <p className="text-muted-foreground">
             Receipts you add show up here, so you can check them now or later.

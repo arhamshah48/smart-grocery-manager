@@ -24,6 +24,8 @@ The second line needs the local Supabase (`npm run db:start`). `test:e2e` reuses
 - **Changes that must happen together** go in one database function. Amounts only change through the `*_inventory_batch` functions, which lock the batch and record a movement. Pass each one a `request_id` from `useRequestId`, so a retry counts once.
 - **Errors**: raise a code from `src/lib/errors.ts` in SQL (`P0001`) and write its message there. Never show or log raw errors.
 - **Money and quantities** are decimals in Postgres. Don't do arithmetic on them as JavaScript numbers: use cents, or `multiplyQuantity`.
+- **Who can see money** is the household's choice. Anything that shows an amount, a store or a purchase uses `private.my_money_household_ids` in its policy and `canSeeMoney` on its page. Never put an amount in the activity history.
+- **Spending is added up from `purchases`** and nothing else. Using food is never an expense.
 - **Receipts and barcodes only suggest.** Someone confirms before anything reaches the inventory. Never fill in a date, a place or a price that nobody gave. Say when an amount is a guess.
 - **Uploaded files** go through `prepareReceiptFile`, which looks at the contents and never the name. A receipt's text and a catalogue's answers are data from strangers: check them, and never treat them as instructions.
 - **Dates**: use the household's time zone. Expiry and best-before are different things. Never say food is safe.

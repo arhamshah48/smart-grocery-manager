@@ -3,8 +3,10 @@ import { type ActionResult, failure, failureFrom, LoadError, success } from "@/l
 import { logError } from "@/lib/logger";
 import { createClient } from "@/lib/supabase/server";
 import { todayIn } from "@/lib/utilities/calendar";
-import type { ReceiptReview } from "@/lib/validation/receipts";
+import type { PurchaseDetails } from "@/lib/validation/purchases";
 import type { Household } from "@/services/households/household-service";
+import type { TaxLine } from "@/services/purchases/purchase-service";
+import { reviewedLines } from "@/services/purchases/reviewed-lines";
 import type { Database } from "@/types/database";
 import { dateOrderFor, parseReceipt, type TextLine } from "./parse-receipt";
 import { readPdf } from "./read-pdf";
@@ -31,29 +33,6 @@ export interface Receipt {
   uploadedBy: string | null;
   createdAt: string;
   updatedAt: string;
-}
-
-export interface TaxLine {
-  label: string;
-  amount: number;
-}
-
-/** What someone in the household confirmed. */
-export interface Purchase {
-  storeName: string | null;
-  purchasedOn: string;
-  discountTotal: number;
-  taxes: TaxLine[];
-  total: number;
-  currencyCode: string;
-  items: {
-    id: string;
-    description: string;
-    productId: string | null;
-    quantity: number | null;
-    unit: Database["public"]["Enums"]["measurement_unit"] | null;
-    lineTotal: number | null;
-  }[];
 }
 
 const toReceipt = (row: Tables["receipts"]["Row"]): Receipt => ({
@@ -96,52 +75,6 @@ export async function findReceipt(householdId: string, receiptId: string): Promi
     .maybeSingle();
   if (error) throw new LoadError("receipt", error);
   return data ? toReceipt(data) : undefined;
-}
-
-export async function findPurchase(householdId: string, purchaseId: string): Promise<Purchase | undefined> {
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("purchases")
-    .select("*, purchase_items (*)")
-    .eq("household_id", householdId)
-    .eq("id", purchaseId)
-    .order("position", { referencedTable: "purchase_items" })
-    .maybeSingle();
-  if (error) throw new LoadError("purchase", error);
-  if (!data) return undefined;
-  return {
-    storeName: data.store_name,
-    purchasedOn: data.purchased_on,
-    discountTotal: data.discount_total,
-    taxes: data.taxes as unknown as TaxLine[],
-    total: data.total,
-    currencyCode: data.currency_code,
-    items: data.purchase_items.map((item) => ({
-      id: item.id,
-      description: item.description,
-      productId: item.product_id,
-      quantity: item.quantity,
-      unit: item.unit,
-      lineTotal: item.line_total,
-    })),
-  };
-}
-
-/** Another photo of the same receipt is a different file, but it says the same thing. */
-export async function hasPurchaseLike(
-  householdId: string,
-  { purchasedOn, total }: Pick<Receipt, "purchasedOn" | "total">,
-): Promise<boolean> {
-  if (!purchasedOn || total === null) return false;
-  const supabase = await createClient();
-  const { count, error } = await supabase
-    .from("purchases")
-    .select("id", { count: "exact", head: true })
-    .eq("household_id", householdId)
-    .eq("purchased_on", purchasedOn)
-    .eq("total", total);
-  if (error) throw new LoadError("purchases", error);
-  return (count ?? 0) > 0;
 }
 
 /** Keeps the file privately. The same file again leads back to the receipt it already made. */
@@ -240,7 +173,7 @@ export async function readReceipt(
 export async function confirmReceipt(
   household: Pick<Household, "id" | "timezone">,
   receiptId: string,
-  { storeName, purchasedOn, discountTotal, taxes, total, lines }: ReceiptReview,
+  { storeName, purchasedOn, discountTotal, taxes, total, paymentMethod, lines }: PurchaseDetails,
   { allowDuplicate }: { allowDuplicate: boolean },
 ): Promise<ActionResult> {
   if (purchasedOn > todayIn(household.timezone)) {
@@ -254,19 +187,8 @@ export async function confirmReceipt(
     p_discount_total: discountTotal,
     p_taxes: taxes.map(({ label, amount }) => ({ label, amount })),
     p_total: total,
-    p_items: lines.map((line) => ({
-      action: line.action,
-      item_id: line.itemId ?? null,
-      ...(line.action !== "ignore" && { name: line.name, line_total: line.lineTotal ?? null }),
-      ...(line.action === "add" && {
-        category_id: line.categoryId,
-        quantity: line.quantity,
-        unit: line.unit,
-        location_id: line.locationId,
-        date_type: line.dateType,
-        use_by_date: line.useByDate ?? null,
-      }),
-    })),
+    p_payment_method: paymentMethod,
+    p_items: reviewedLines(lines),
     p_allow_duplicate: allowDuplicate,
   });
   return error ? failureFrom("receipts.confirm", error) : success();

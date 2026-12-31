@@ -24,20 +24,7 @@ export interface Module {
 export const MODULES = {
   dashboard: { href: "/dashboard", label: "Dashboard", shortLabel: "Home", icon: House },
   inventory: { href: "/inventory", label: "Inventory", shortLabel: "Inventory", icon: Refrigerator },
-  shopping: {
-    href: "/shopping",
-    label: "Shopping lists",
-    shortLabel: "Shopping",
-    icon: ShoppingBasket,
-    planned: {
-      summary: "Lists the whole household can add to and tick off",
-      features: [
-        "Share several lists, grouped by category",
-        "Add what is running low in one step",
-        "Put what you bought straight into the inventory",
-      ],
-    },
-  },
+  shopping: { href: "/shopping", label: "Shopping lists", shortLabel: "Shopping", icon: ShoppingBasket },
   kitchenAssistant: {
     href: "/kitchen-assistant",
     label: "Kitchen Assistant",
@@ -66,20 +53,7 @@ export const MODULES = {
       ],
     },
   },
-  expenses: {
-    href: "/expenses",
-    label: "Expenses",
-    shortLabel: "Expenses",
-    icon: Wallet,
-    planned: {
-      summary: "What the household spends on groceries, against a monthly budget",
-      features: [
-        "Record purchases with taxes and discounts",
-        "Compare spending by store, category and month",
-        "Set a monthly budget and see what is left",
-      ],
-    },
-  },
+  expenses: { href: "/expenses", label: "Expenses", shortLabel: "Expenses", icon: Wallet },
   household: { href: "/household", label: "Household", shortLabel: "Household", icon: Users },
   settings: { href: "/settings", label: "Settings", shortLabel: "Settings", icon: Settings },
 } as const satisfies Record<string, Module>;

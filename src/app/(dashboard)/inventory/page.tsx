@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { InventoryProvider } from "@/components/inventory/inventory-context";
+import { inventorySettings } from "@/components/inventory/inventory-settings";
 import { InventoryFilters } from "@/components/inventory/inventory-filters";
 import { ItemRow } from "@/components/inventory/item-row";
 import { ProductRow } from "@/components/inventory/product-row";
@@ -17,7 +18,9 @@ import {
   type InventoryItem,
   listItems,
   listStock,
+  type ProductStock,
 } from "@/services/inventory/inventory-service";
+import { listShoppingLists, listWanted } from "@/services/shopping/shopping-service";
 
 export const metadata: Metadata = { title: "Inventory" };
 
@@ -46,13 +49,7 @@ export default async function InventoryPage({ searchParams }: PageProps<"/invent
         categories={categories.map(({ id, name }) => ({ id, name }))}
         places={places.map(({ id, name }) => ({ id, name }))}
       />
-      <InventoryProvider
-        places={places.map(({ id, name }) => ({ id, name }))}
-        locale={household.locale}
-        measurementSystem={household.measurementSystem}
-        currencyCode={household.currencyCode}
-        canChange={canChange}
-      >
+      <InventoryProvider {...inventorySettings(household, places)}>
         {filters.show === "low" || filters.show === "out" ? (
           <ProductShelf household={household} filters={filters} only={filters.show} />
         ) : (
@@ -123,14 +120,7 @@ async function PlaceShelves({
       {usedUp && usedUp.products.length > 0 && (
         <Shelf title="None left" description="Used up, but still on your list.">
           <RowList>
-            {usedUp.products.map((product) => (
-              <ProductRow
-                key={product.id}
-                product={product}
-                locale={household.locale}
-                canChange={canChange}
-              />
-            ))}
+            <ProductRows household={household} products={usedUp.products} />
           </RowList>
         </Shelf>
       )}
@@ -162,17 +152,24 @@ async function ProductShelf({
   return (
     <Shelf title={only === "low" ? "Running low" : "None left"} count={products.length}>
       <RowList>
-        {products.map((product) => (
-          <ProductRow
-            key={product.id}
-            product={product}
-            locale={household.locale}
-            canChange={canChangeGroceries(household.role)}
-          />
-        ))}
+        <ProductRows household={household} products={products} />
       </RowList>
     </Shelf>
   );
+}
+
+async function ProductRows({ household, products }: { household: Household; products: ProductStock[] }) {
+  const [lists, wanted] = await Promise.all([listShoppingLists(household.id), listWanted(household)]);
+  return products.map((product) => (
+    <ProductRow
+      key={product.id}
+      product={product}
+      locale={household.locale}
+      canChange={canChangeGroceries(household.role)}
+      lists={lists}
+      wanted={wanted}
+    />
+  ));
 }
 
 function Pages({ filters, total }: { filters: Filters; total: number }) {

@@ -1,9 +1,11 @@
+import { randomUUID } from "node:crypto";
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 import {
   addGroceries,
   createHousehold,
   createPerson,
+  dateIn,
   invite,
   newEmail,
   type TestPerson,
@@ -24,6 +26,11 @@ const SIGNED_IN = [
   "/inventory/new",
   "/inventory/scan",
   "/inventory/receipts",
+  "/shopping",
+  "/shopping/lists",
+  "/expenses",
+  "/expenses?month=2020-01",
+  "/expenses/new",
   "/households/new",
 ];
 
@@ -42,6 +49,39 @@ async function stockTheKitchen(person: TestPerson, householdId: string) {
     addGroceries(person, householdId, "Salt", { quantity: 99999.999, unit: "fl_oz" }),
   ]);
   return first;
+}
+
+/** A list with something in the basket, and money spent in two months. */
+async function goShopping({ client }: TestPerson, householdId: string) {
+  const long = "Supercalifragilisticexpialidocious-brand dishwasher tablets";
+  const list = await client.from("shopping_lists").select("id").eq("household_id", householdId).single();
+  if (list.error) throw list.error;
+  const [inBasket, toBuy] = [randomUUID(), randomUUID()];
+  const purchase = (daysAgo: number, storeName: string) =>
+    client.rpc("record_purchase", {
+      p_household_id: householdId,
+      p_request_id: randomUUID(),
+      p_purchased_on: dateIn(-daysAgo),
+      p_total: 123456.78,
+      p_store_name: storeName,
+      p_taxes: [{ label: "HST", amount: 6.78 }],
+      p_items: [{ name: long, line_total: 123450 }, { name: "Spinach" }],
+    });
+  const results = [
+    await client.rpc("add_shopping_items", {
+      p_list_id: list.data.id,
+      p_items: [
+        { id: inBasket, name: long, note: long },
+        { id: toBuy, name: "Spinach", quantity: 12.5, unit: "kg" },
+      ],
+    }),
+    await client.rpc("set_shopping_item_bought", { p_item_id: inBasket, p_is_bought: true }),
+    await client.rpc("set_budget", { p_household_id: householdId, p_amount: 100 }),
+    await purchase(35, "Old Store"),
+    await purchase(0, long),
+  ];
+  for (const { error } of results) if (error) throw error;
+  return { listId: list.data.id, purchaseId: results.at(-1)!.data as string };
 }
 
 async function expectAccessible(page: Page, where: string, { except = [] as string[] } = {}) {
@@ -83,8 +123,15 @@ for (const colorScheme of ["light", "dark"] as const) {
     const householdId = await createHousehold(person, "The Featherstonehaugh-Wrigglesworth Family Household");
     await invite(person, householdId, newEmail("someone-with-a-very-long-address"), "administrator");
     const { productId } = await stockTheKitchen(person, householdId);
+    const { listId, purchaseId } = await goShopping(person, householdId);
     await signIn(page, person);
-    for (const path of [...SIGNED_IN, `/inventory/${productId}`]) {
+    for (const path of [
+      ...SIGNED_IN,
+      `/inventory/${productId}`,
+      `/shopping/${listId}/put-away`,
+      `/expenses/${purchaseId}`,
+      `/expenses/${purchaseId}/edit`,
+    ]) {
       await page.goto(path);
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       await expectAccessible(page, path);
@@ -104,6 +151,16 @@ for (const colorScheme of ["light", "dark"] as const) {
     await page.getByRole("menuitem", { name: "Edit details" }).click();
     await expect(page.getByRole("dialog")).toBeVisible();
     await expectAccessible(page, "the dialog for editing an item");
+
+    await page.goto("/shopping");
+    await page.getByRole("button", { name: "Edit Spinach" }).click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await expectAccessible(page, "the dialog for something on a list");
+
+    await page.goto("/expenses");
+    await page.getByRole("button", { name: "Change budget" }).click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await expectAccessible(page, "the dialog for the budget");
 
     await page.goto("/inventory/scan");
     await page.getByLabel("Or type the number").fill("0068700011825");

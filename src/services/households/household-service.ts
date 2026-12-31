@@ -25,6 +25,8 @@ export interface Household {
   /** How many days before its date something counts as urgent, and as soon. */
   urgentDays: number;
   soonDays: number;
+  /** The lowest role that can see what things cost. */
+  moneyMinRole: HouseholdRole;
 }
 
 /** Remembers which household is open on this device. Always checked against real membership. */
@@ -38,7 +40,9 @@ export const listMyHouseholds = cache(async (): Promise<Household[]> => {
     .select(
       `id, role, household:households!inner (
         id, name, country_code, currency_code, locale, timezone,
-        preferences:household_preferences!inner (measurement_system, week_starts_on, urgent_days, soon_days)
+        preferences:household_preferences!inner (
+          measurement_system, week_starts_on, urgent_days, soon_days, money_min_role
+        )
       )`,
     )
     .eq("user_id", user.id)
@@ -58,6 +62,7 @@ export const listMyHouseholds = cache(async (): Promise<Household[]> => {
     weekStartsOn: household.preferences.week_starts_on,
     urgentDays: household.preferences.urgent_days,
     soonDays: household.preferences.soon_days,
+    moneyMinRole: household.preferences.money_min_role,
   }));
 });
 
@@ -116,6 +121,15 @@ export async function updateHousehold(id: string, settings: HouseholdSettings): 
     ...settingsArguments(settings),
   });
   return error ? failureFrom("households.update", error) : success();
+}
+
+export async function setMoneyVisibility(id: string, minimumRole: HouseholdRole): Promise<ActionResult> {
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("set_money_visibility", {
+    p_household_id: id,
+    p_minimum_role: minimumRole,
+  });
+  return error ? failureFrom("households.moneyVisibility", error) : success();
 }
 
 export async function deleteHousehold(id: string): Promise<ActionResult> {

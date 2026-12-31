@@ -14,6 +14,7 @@
 | A file that isn't what it says it is | Decided by its contents. Photos are drawn again as a new JPEG, which drops the location and anything hidden. Up to 4 MB and 60 million pixels. | `read-receipt.test.ts` |
 | Someone else opening a receipt | Private bucket. The picture is served by the app, which checks the person each time and forbids caching. PDFs only download, and never open inside the app. | `receipts_test.sql`, `receipts.test.ts`, `receipts.spec.ts` |
 | Adding the same groceries twice | One line of a purchase makes one batch. Repeated requests return the first answer. | `receipts_test.sql`, `receipts.test.ts` |
+| Money shown to people it isn't meant for | An owner picks the lowest role. Policies on purchases, receipts, files, prices, budgets and the history check it. | `money_test.sql`, `shopping-and-money.test.ts`, `expenses.spec.ts` |
 | Personal details in logs | Only the error's name, code and status are logged | `errors.test.ts` |
 | Secrets in the browser | The app has no secret keys today. Services can't be imported by browser code. | The build |
 | Links in emails pointing somewhere else | They use `SITE_URL`, never the address in the request | `env.test.ts` |
@@ -41,6 +42,5 @@ Open Food Facts gets a barcode and the name in `OPEN_FOOD_FACTS_USER_AGENT`. It 
 
 ## Coming with later phases
 
-- **Money (4)**: a household decides which roles can see it. Until then, viewers can't see receipts or purchases, but everyone in a household sees the prices on its groceries.
 - **AI (5)**: it sees only the open household, its answers are checked against a schema, it can't write to the database, and text from receipts and recipes is treated as data, not instructions. Requests are limited per person.
 - **Before launch (7)**: a full review against the OWASP list.

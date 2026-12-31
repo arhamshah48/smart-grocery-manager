@@ -2,7 +2,7 @@ import "server-only";
 import { createHash } from "node:crypto";
 import sharp from "sharp";
 import { failure } from "@/lib/errors";
-import { MAX_RECEIPT_BYTES } from "@/lib/validation/receipts";
+import { MAX_RECEIPT_BYTES } from "@/lib/validation/purchases";
 
 export interface ReceiptFile {
   type: "image/jpeg" | "application/pdf";

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { InventoryProvider } from "@/components/inventory/inventory-context";
+import { inventorySettings } from "@/components/inventory/inventory-settings";
 import { ItemRow } from "@/components/inventory/item-row";
 import { ProductForm } from "@/components/inventory/product-form";
 import { RemoveProduct } from "@/components/inventory/remove-product";
@@ -45,13 +46,7 @@ export default async function ProductPage({ params, searchParams }: PageProps<"/
     `${product.isLow ? "Running low: under" : "Low below"} ${formatQuantity(product.lowStockQuantity, product.defaultUnit, locale)}`;
 
   return (
-    <InventoryProvider
-      places={places.map(({ id, name }) => ({ id, name }))}
-      locale={locale}
-      measurementSystem={household.measurementSystem}
-      currencyCode={household.currencyCode}
-      canChange={canChange}
-    >
+    <InventoryProvider {...inventorySettings(household, places)}>
       <PageHeader
         title={product.name}
         description={[

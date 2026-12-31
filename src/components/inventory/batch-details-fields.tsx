@@ -5,6 +5,7 @@ import type { z } from "zod";
 import { Field } from "@/components/ui/field";
 import { Input, Select, TextArea } from "@/components/ui/input";
 import type { batchDetailsSchema } from "@/lib/validation/inventory";
+import { useInventory } from "./inventory-context";
 
 export type BatchDetailsInput = z.input<typeof batchDetailsSchema>;
 
@@ -41,6 +42,7 @@ export function PurchaseFields({
   fieldError,
   currencyCode,
 }: FieldsProps & { currencyCode: string }) {
+  const { canSeeMoney } = useInventory();
   return (
     <>
       <div className="grid gap-5 sm:grid-cols-2">
@@ -51,9 +53,23 @@ export function PurchaseFields({
           {(control) => <Input {...control} type="date" {...register("purchasedOn")} />}
         </Field>
       </div>
-      <Field label={`Price in ${currencyCode}`} error={fieldError("price")} className="sm:w-1/2 sm:pr-2.5">
-        {(control) => <Input {...control} inputMode="decimal" autoComplete="off" {...register("price")} />}
-      </Field>
+      {canSeeMoney && (
+        <Field
+          label={`Price in ${currencyCode}`}
+          hint="Kept with this one. To count it as spending, save the receipt or record the purchase."
+          error={fieldError("price")}
+        >
+          {(control) => (
+            <Input
+              {...control}
+              inputMode="decimal"
+              autoComplete="off"
+              className="sm:w-1/2"
+              {...register("price")}
+            />
+          )}
+        </Field>
+      )}
       <Field label="Notes" error={fieldError("notes")}>
         {(control) => <TextArea {...control} {...register("notes")} />}
       </Field>

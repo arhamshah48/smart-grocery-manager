@@ -2,6 +2,7 @@ import "server-only";
 import type { MeasurementUnit } from "@/constants/units";
 import { LoadError } from "@/lib/errors";
 import { createClient } from "@/lib/supabase/server";
+import type { AddedAlready } from "@/lib/utilities/purchase-review";
 import type { InventoryFilters } from "@/lib/validation/inventory";
 import type { Database } from "@/types/database";
 
@@ -288,6 +289,31 @@ export async function listKnownProducts(householdId: string): Promise<KnownProdu
     quantity: row.quantity ?? 0,
     ...(usual.get(row.id) ?? { timesAdded: 0 }),
   }));
+}
+
+/**
+ * What is on the shelves already, so a receipt or a shopping list doesn't add it again. Two
+ * receipts are two purchases, so while checking one, what came from another doesn't count.
+ */
+export async function listAddedAlready(
+  householdId: string,
+  { ignoreReceipts = false }: { ignoreReceipts?: boolean } = {},
+): Promise<AddedAlready[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("inventory_batches")
+    .select("product_id, purchased_on, line:purchase_items (purchase:purchases (source))")
+    .eq("household_id", householdId)
+    .gt("quantity", 0)
+    .not("purchased_on", "is", null)
+    .order("purchased_on", { ascending: false })
+    .limit(500);
+  if (error) throw new LoadError("recent groceries", error);
+  return data.flatMap(({ product_id, purchased_on, line }) =>
+    !purchased_on || (ignoreReceipts && line?.purchase.source === "receipt")
+      ? []
+      : [{ productId: product_id, purchasedOn: purchased_on }],
+  );
 }
 
 const USUAL_COUNT = 6;

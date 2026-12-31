@@ -44,11 +44,14 @@ Typing several things at once was planned here. Shopping lists in phase 4 do tha
 
 ## Phase 4: shopping and money
 
-- [ ] Shared lists with categories
-- [ ] Add from low stock and from earlier lists
-- [ ] Put purchases into the inventory, without repeating what a receipt already added
-- [ ] Purchases, expenses, budgets and trends
-- [ ] Choose who can see money, including receipts and the prices already on batches
+- [x] Several shared lists, sorted by category, with several things typed at once
+- [x] Add from low stock, from what ran out and from earlier shopping
+- [x] Put shopping into the inventory after checking it, without repeating what a receipt already added
+- [x] Purchases from receipts, from lists and by hand
+- [x] Spending by month, category and store, a monthly budget and a chart
+- [x] Choose who can see money, including receipts, prices on groceries and money in the history
+
+Adding from recipes and meal plans comes with those, in phases 5 and 6. Until live updates in phase 6, a list refreshes when someone comes back to it.
 
 ## Phase 5: Kitchen Assistant
 

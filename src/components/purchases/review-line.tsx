@@ -1,64 +1,98 @@
 "use client";
 
 import { useState } from "react";
-import { type UseFormReturn, useWatch } from "react-hook-form";
+import { useWatch } from "react-hook-form";
 import { AmountFields } from "@/components/inventory/amount-fields";
 import { useInventory } from "@/components/inventory/inventory-context";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { Input, Select } from "@/components/ui/input";
 import { areUnitsAlike, formatQuantity, type MeasurementUnit } from "@/constants/units";
-import type { useActionForm } from "@/hooks/use-action-form";
-import { suggestProducts } from "@/lib/utilities/match-products";
+import type { PurchaseFormParts } from "@/hooks/use-purchase-form";
+import { cn } from "@/lib/utilities/cn";
+import { findByName, suggestProducts } from "@/lib/utilities/match-products";
 import { formatMoney } from "@/lib/utilities/money";
-import { type AddedByHand, wasAddedByHand } from "@/lib/utilities/receipt-review";
+import {
+  type AddedAlready,
+  comesOffList,
+  type SuggestedLine,
+  type WantedAlready,
+  wasAddedAlready,
+} from "@/lib/utilities/purchase-review";
 import { suggestAmount } from "@/lib/utilities/suggest-amount";
-import type { ReceiptReview, ReceiptReviewInput } from "@/lib/validation/receipts";
 import type { KnownProduct } from "@/services/inventory/inventory-service";
-import type { SuggestedLine } from "@/services/receipts/prepare-review";
 
-type ReviewForm = ReturnType<typeof useActionForm<ReceiptReviewInput, ReceiptReview, undefined>>;
-
-interface ReviewLineProps {
-  index: number;
-  /** What was read. Missing for a line someone added. */
-  read?: SuggestedLine;
-  form: UseFormReturn<ReceiptReviewInput, unknown, ReceiptReview>;
-  register: ReviewForm["register"];
-  fieldError: ReviewForm["fieldError"];
+export interface ReviewLineHelp {
+  /** Where the lines come from, which decides the words. */
+  kind: "receipt" | "shopping_list";
   products: KnownProduct[];
   categories: { id: string; name: string }[];
-  addedByHand: AddedByHand[];
+  addedAlready: AddedAlready[];
+  /** What is on the shopping lists, for lines that will take something off. */
+  wanted?: WantedAlready[];
   /** The list of names to choose from, shared by every line. */
   suggestionsId: string;
+}
+
+interface ReviewLineProps extends ReviewLineHelp {
+  index: number;
+  /** Missing for a line that someone added. */
+  suggested?: SuggestedLine;
+  parts: PurchaseFormParts;
   onRemove: () => void;
 }
+
+const WORDS = {
+  receipt: {
+    keep: "Only keep the price",
+    ignore: "Not an item",
+    guess: "The receipt doesn't say how much this was. The amount is from last time.",
+  },
+  shopping_list: {
+    keep: "Just take it off the list",
+    ignore: "Put it back on the list",
+    guess: "The list doesn't say how much. The amount is from last time.",
+  },
+};
 
 const HIDDEN_FIELDS = ["name", "quantity", "unit", "lineTotal", "categoryId", "dateType"] as const;
 
 export function ReviewLine({
+  kind,
   index,
-  read,
-  form,
-  register,
-  fieldError,
+  suggested,
+  parts: { form, register, fieldError },
   products,
   categories,
-  addedByHand,
+  addedAlready,
+  wanted = [],
   suggestionsId,
   onRemove,
 }: ReviewLineProps) {
-  const { places, locale, currencyCode } = useInventory();
-  const [isEditing, setIsEditing] = useState(!read || read.isUncertain || read.quantity === "");
+  const { places, locale, currencyCode, canSeeMoney } = useInventory();
+  const [isEditing, setIsEditing] = useState(
+    !suggested || suggested.isUncertain || suggested.quantity === "",
+  );
   const line = useWatch({ control: form.control, name: `lines.${index}` });
   const purchasedOn = useWatch({ control: form.control, name: "purchasedOn" });
   if (!line) return null;
 
   const { action, name } = line;
   const known = findByName(name, products);
+  const words = WORDS[kind];
+  // Something that wasn't on the list can't come off it, or go back on.
+  const isUnlisted = kind === "shopping_list" && !suggested;
+  const actions = [
+    { value: "add", label: "Add to inventory" },
+    ...(isUnlisted && !canSeeMoney
+      ? []
+      : [{ value: "keep", label: isUnlisted ? WORDS.receipt.keep : words.keep }]),
+    ...(isUnlisted ? [] : [{ value: "ignore", label: words.ignore }]),
+  ];
+  // Without a price to enter, there is nothing to say about something that is only ticked off.
+  const hasDetails = action === "add" || action === "" || (action === "keep" && canSeeMoney);
   const isOpen =
-    action !== "ignore" &&
-    (isEditing || HIDDEN_FIELDS.some((field) => fieldError(`lines.${index}.${field}`)));
+    hasDetails && (isEditing || HIDDEN_FIELDS.some((field) => fieldError(`lines.${index}.${field}`)));
   const similar = action === "add" && !known ? suggestProducts(name, products, 2) : [];
 
   const recognise = (typed: string) => {
@@ -86,21 +120,15 @@ export function ReviewLine({
     <li className="grid gap-4 px-4 py-4">
       <div className="flex items-start justify-between gap-4">
         <div className="grid min-w-0 gap-0.5">
-          <h3
-            className={
-              action === "ignore"
-                ? "font-medium break-words text-muted-foreground"
-                : "font-medium break-words"
-            }
-          >
+          <h3 className={cn("font-medium break-words", action === "ignore" && "text-muted-foreground")}>
             {title}
           </h3>
           {summary.length > 0 && <p className="text-sm figures">{summary.join(", ")}</p>}
-          {read && (
-            <p className="text-sm break-words text-muted-foreground">On the receipt: {read.rawText}</p>
+          {suggested?.rawText && (
+            <p className="text-sm break-words text-muted-foreground">On the receipt: {suggested.rawText}</p>
           )}
         </div>
-        {action !== "ignore" && (
+        {hasDetails && (
           <Button
             variant="ghost"
             aria-expanded={isOpen}
@@ -113,19 +141,20 @@ export function ReviewLine({
         )}
       </div>
 
-      {read?.isUncertain && (
+      {suggested?.isUncertain && (
         <p className="text-sm">This line was hard to read. Check it against the receipt.</p>
       )}
-      {action === "add" && read?.isGuess && line.quantity === read.quantity && (
+      {action === "add" && suggested?.isGuess && line.quantity === suggested.quantity && (
+        <p className="text-sm">{words.guess}</p>
+      )}
+      {action !== "ignore" && known && wasAddedAlready(known.id, purchasedOn, addedAlready) && (
         <p className="text-sm">
-          The receipt doesn&apos;t say how much this was. The amount is from last time.
+          {known.name} was already added to the inventory around this day. If it&apos;s the same one, choose “
+          {isUnlisted ? WORDS.receipt.keep : words.keep}”.
         </p>
       )}
-      {action !== "ignore" && wasAddedByHand(known?.id, purchasedOn, addedByHand) && (
-        <p className="text-sm">
-          {known!.name} was already added by hand around this day. If it&apos;s the same one, choose “Only
-          keep the price”.
-        </p>
+      {action !== "ignore" && comesOffList({ name, productId: known?.id }, purchasedOn, wanted) && (
+        <p className="text-sm">This is on your shopping list. Saving takes it off.</p>
       )}
 
       {isOpen && (
@@ -150,16 +179,18 @@ export function ReviewLine({
             />
           )}
           <div className="grid grid-cols-2 items-start gap-3">
-            <Field label={`Price in ${currencyCode}`} error={fieldError(`lines.${index}.lineTotal`)}>
-              {(control) => (
-                <Input
-                  {...control}
-                  inputMode="decimal"
-                  autoComplete="off"
-                  {...register(`lines.${index}.lineTotal`)}
-                />
-              )}
-            </Field>
+            {canSeeMoney && (
+              <Field label={`Price in ${currencyCode}`} error={fieldError(`lines.${index}.lineTotal`)}>
+                {(control) => (
+                  <Input
+                    {...control}
+                    inputMode="decimal"
+                    autoComplete="off"
+                    {...register(`lines.${index}.lineTotal`)}
+                  />
+                )}
+              </Field>
+            )}
             {action !== "keep" && (
               <Field label="Kind of date">
                 {(control) => (
@@ -171,10 +202,17 @@ export function ReviewLine({
               </Field>
             )}
           </div>
-          {action !== "keep" && !known && (
+          {!known && (
             <Field label="Category" error={fieldError(`lines.${index}.categoryId`)}>
               {(control) => (
                 <Select {...control} {...register(`lines.${index}.categoryId`)}>
+                  {action === "keep" ? (
+                    <option value="">None</option>
+                  ) : (
+                    <option value="" disabled>
+                      Choose
+                    </option>
+                  )}
                   {categories.map(({ id, name: category }) => (
                     <option key={id} value={id}>
                       {category}
@@ -219,9 +257,11 @@ export function ReviewLine({
               <option value="" disabled>
                 Choose
               </option>
-              <option value="add">Add to inventory</option>
-              <option value="keep">Only keep the price</option>
-              <option value="ignore">Not an item</option>
+              {actions.map(({ value, label }) => (
+                <option key={value} value={value}>
+                  {label}
+                </option>
+              ))}
             </Select>
           )}
         </Field>
@@ -247,16 +287,11 @@ export function ReviewLine({
           </>
         )}
       </div>
-      {!read && (
+      {!suggested && (
         <Button variant="secondary" className="justify-self-start" onClick={onRemove}>
           Remove this line
         </Button>
       )}
     </li>
   );
-}
-
-function findByName(name: string, products: KnownProduct[]): KnownProduct | undefined {
-  const typed = name.trim().replace(/\s+/g, " ").toLowerCase();
-  return products.find((product) => product.name.toLowerCase() === typed);
 }

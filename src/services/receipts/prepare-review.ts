@@ -3,28 +3,10 @@ import type { MeasurementUnit } from "@/constants/units";
 import { LoadError } from "@/lib/errors";
 import { createClient } from "@/lib/supabase/server";
 import { findSameProduct } from "@/lib/utilities/match-products";
-import { type AddedByHand, wasAddedByHand } from "@/lib/utilities/receipt-review";
+import { type AddedAlready, type SuggestedLine, wasAddedAlready } from "@/lib/utilities/purchase-review";
 import { suggestAmount } from "@/lib/utilities/suggest-amount";
 import type { KnownProduct } from "@/services/inventory/inventory-service";
 import type { Receipt } from "./receipt-service";
-
-/** A line of a receipt with the form's starting values. */
-export interface SuggestedLine {
-  itemId: string;
-  rawText: string;
-  isUncertain: boolean;
-  /** Empty when someone has to choose. Nothing doubtful is decided for them. */
-  action: "add" | "keep" | "";
-  name: string;
-  quantity: number | "";
-  unit: MeasurementUnit;
-  /** The receipt doesn't say how much, so the amount is the same as last time. */
-  isGuess?: true;
-  lineTotal: number | "";
-  /** Empty unless the household has kept this product somewhere before. */
-  locationId: string;
-  categoryId: string;
-}
 
 export interface ReadLine {
   id: string;
@@ -41,7 +23,9 @@ interface ReviewHelp {
   products: KnownProduct[];
   /** What the same words turned out to be last time. Null means it isn't kept in the inventory. */
   remembered: Map<string, string | null>;
-  addedByHand: AddedByHand[];
+  /** The category that the same words were given last time, for things that aren't kept. */
+  rememberedCategories: Map<string, string>;
+  addedAlready: AddedAlready[];
   purchasedOn: string | null;
   otherCategoryId: string;
 }
@@ -55,7 +39,7 @@ export function suggestLine(line: ReadLine, help: ReviewHelp): SuggestedLine {
       : (help.products.find(({ id }) => id === rememberedId) ?? findSameProduct(line.name, help.products));
 
   const isKept = line.isCharge || (isRemembered && rememberedId === null);
-  const needsChoice = line.isUncertain || wasAddedByHand(product?.id, help.purchasedOn, help.addedByHand);
+  const needsChoice = line.isUncertain || wasAddedAlready(product?.id, help.purchasedOn, help.addedAlready);
   return {
     itemId: line.id,
     rawText: line.rawText,
@@ -65,15 +49,19 @@ export function suggestLine(line: ReadLine, help: ReviewHelp): SuggestedLine {
     ...suggestAmount(line, product),
     lineTotal: line.lineTotal ?? "",
     locationId: product?.locationId ?? "",
-    categoryId: product?.categoryId ?? help.otherCategoryId,
+    categoryId:
+      product?.categoryId ??
+      help.rememberedCategories.get(line.name) ??
+      // A deposit or a bag has no category until someone gives it one.
+      (line.isCharge ? "" : help.otherCategoryId),
   };
 }
 
 export async function prepareReview(
   householdId: string,
   receipt: Receipt,
-  { products, otherCategoryId }: { products: KnownProduct[]; otherCategoryId: string },
-): Promise<{ lines: SuggestedLine[]; addedByHand: AddedByHand[] }> {
+  help: Pick<ReviewHelp, "products" | "addedAlready" | "otherCategoryId">,
+): Promise<SuggestedLine[]> {
   const supabase = await createClient();
   const { data: rows, error } = await supabase
     .from("receipt_items")
@@ -83,53 +71,51 @@ export async function prepareReview(
     .order("position");
   if (error) throw new LoadError("receipt lines", error);
 
-  const [earlier, byHand] = await Promise.all([
+  const names = [...new Set(rows.map(({ name }) => name))];
+  const [earlier, sorted] = await Promise.all([
     supabase
       .from("receipt_items")
       .select("name, product_id")
       .eq("household_id", householdId)
       .eq("decision", "accepted")
-      .in("name", [...new Set(rows.map(({ name }) => name))])
+      .in("name", names)
       .order("created_at", { ascending: false })
       .limit(1000),
     supabase
-      .from("inventory_batches")
-      .select("product_id, purchased_on")
+      .from("purchase_items")
+      .select("description, category_id, purchases!inner (created_at)")
       .eq("household_id", householdId)
-      .is("purchase_item_id", null)
-      .gt("quantity", 0)
-      .not("purchased_on", "is", null)
-      .order("purchased_on", { ascending: false })
-      .limit(500),
+      .not("category_id", "is", null)
+      .in("description", names)
+      .order("created_at", { referencedTable: "purchases", ascending: false })
+      .limit(1000),
   ]);
   if (earlier.error) throw new LoadError("earlier receipt lines", earlier.error);
-  if (byHand.error) throw new LoadError("recent groceries", byHand.error);
+  if (sorted.error) throw new LoadError("earlier purchases", sorted.error);
 
   const remembered = new Map<string, string | null>();
   for (const { name, product_id } of earlier.data) {
     if (!remembered.has(name)) remembered.set(name, product_id);
   }
-  const addedByHand = byHand.data.map(({ product_id, purchased_on }) => ({
-    productId: product_id,
-    purchasedOn: purchased_on!,
-  }));
-  const help = { products, remembered, addedByHand, purchasedOn: receipt.purchasedOn, otherCategoryId };
-  return {
-    lines: rows.map((row) =>
-      suggestLine(
-        {
-          id: row.id,
-          rawText: row.raw_text,
-          name: row.name,
-          quantity: row.quantity,
-          unit: row.unit,
-          lineTotal: row.line_total,
-          isUncertain: row.is_uncertain,
-          isCharge: row.is_charge,
-        },
-        help,
-      ),
+  const rememberedCategories = new Map<string, string>();
+  for (const { description, category_id } of sorted.data) {
+    if (category_id && !rememberedCategories.has(description)) {
+      rememberedCategories.set(description, category_id);
+    }
+  }
+  return rows.map((row) =>
+    suggestLine(
+      {
+        id: row.id,
+        rawText: row.raw_text,
+        name: row.name,
+        quantity: row.quantity,
+        unit: row.unit,
+        lineTotal: row.line_total,
+        isUncertain: row.is_uncertain,
+        isCharge: row.is_charge,
+      },
+      { ...help, remembered, rememberedCategories, purchasedOn: receipt.purchasedOn },
     ),
-    addedByHand,
-  };
+  );
 }

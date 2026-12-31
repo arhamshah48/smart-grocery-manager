@@ -2,28 +2,26 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { InventoryProvider } from "@/components/inventory/inventory-context";
+import { inventorySettings } from "@/components/inventory/inventory-settings";
 import { PageHeader, Shelf } from "@/components/layout/page";
 import { DeleteReceipt } from "@/components/receipts/delete-receipt";
 import { FailedReceipt } from "@/components/receipts/failed-receipt";
-import { PurchaseSummary } from "@/components/receipts/purchase-summary";
+import { PurchaseSummary } from "@/components/purchases/purchase-summary";
 import { ReadReceipt } from "@/components/receipts/read-receipt";
 import { ReceiptPicture } from "@/components/receipts/receipt-picture";
 import { ReviewReceipt } from "@/components/receipts/review-receipt";
 import { Button } from "@/components/ui/button";
-import { canManageHousehold } from "@/lib/permissions/roles";
+import { canChangeGroceries, canManageHousehold } from "@/lib/permissions/roles";
 import { formatCalendarDate, todayIn } from "@/lib/utilities/calendar";
 import { idSchema } from "@/lib/validation/households";
 import { requireUser } from "@/services/auth/session";
 import { type Household, requireHousehold } from "@/services/households/household-service";
 import { listCategories, listPlaces } from "@/services/inventory/grocery-settings-service";
-import { listKnownProducts } from "@/services/inventory/inventory-service";
+import { listAddedAlready, listKnownProducts } from "@/services/inventory/inventory-service";
+import { findPurchase, hasPurchaseLike, listStoreNames } from "@/services/purchases/purchase-service";
 import { prepareReview } from "@/services/receipts/prepare-review";
-import {
-  findPurchase,
-  findReceipt,
-  hasPurchaseLike,
-  type Receipt,
-} from "@/services/receipts/receipt-service";
+import { findReceipt, type Receipt } from "@/services/receipts/receipt-service";
+import { listWanted } from "@/services/shopping/shopping-service";
 
 export const metadata: Metadata = { title: "Receipt" };
 
@@ -34,11 +32,14 @@ export default async function ReceiptPage({ params }: PageProps<"/inventory/rece
   const receiptId = idSchema.safeParse((await params).receiptId);
   if (!receiptId.success) notFound();
   const [user, household] = await Promise.all([requireUser(), requireHousehold()]);
-  // Viewers get the same answer as for a receipt that doesn't exist.
+  // The database hides receipts from people who can't see money. They get the same answer as for
+  // one that doesn't exist.
   const receipt = await findReceipt(household.id, receiptId.data);
   if (!receipt) notFound();
 
-  const canDelete = receipt.uploadedBy === user.id || canManageHousehold(household.role);
+  const canDelete =
+    canChangeGroceries(household.role) &&
+    (receipt.uploadedBy === user.id || canManageHousehold(household.role));
   return (
     <>
       <ReceiptBody receipt={receipt} household={household} />
@@ -102,14 +103,18 @@ interface SectionProps {
 }
 
 async function Review({ receipt, household, picture }: SectionProps) {
-  const [categories, places, products, isLikelyDuplicate] = await Promise.all([
+  const [categories, places, products, addedAlready, wanted, stores, isLikelyDuplicate] = await Promise.all([
     listCategories(household.id),
     listPlaces(household.id),
     listKnownProducts(household.id),
+    listAddedAlready(household.id, { ignoreReceipts: true }),
+    listWanted(household),
+    listStoreNames(household.id),
     hasPurchaseLike(household.id, receipt),
   ]);
-  const { lines, addedByHand } = await prepareReview(household.id, receipt, {
+  const lines = await prepareReview(household.id, receipt, {
     products,
+    addedAlready,
     otherCategoryId: categories.find(({ isRequired }) => isRequired)?.id ?? "",
   });
   return (
@@ -124,20 +129,16 @@ async function Review({ receipt, household, picture }: SectionProps) {
           delete it at the bottom of the page.
         </p>
       )}
-      <InventoryProvider
-        places={places.map(({ id, name }) => ({ id, name }))}
-        locale={household.locale}
-        measurementSystem={household.measurementSystem}
-        currencyCode={household.currencyCode}
-        canChange
-      >
+      <InventoryProvider {...inventorySettings(household, places)}>
         <ReviewReceipt
           receipt={receipt}
           lines={lines}
           picture={picture}
           products={products}
           categories={categories}
-          addedByHand={addedByHand}
+          stores={stores}
+          addedAlready={addedAlready}
+          wanted={wanted}
         />
       </InventoryProvider>
     </>
@@ -157,12 +158,21 @@ async function Saved({ receipt, household, picture }: SectionProps) {
         title={purchase.storeName ?? "Receipt"}
         description={`Bought ${day}`}
         action={
-          <Button asChild>
-            <Link href="/inventory/receipts">Add another receipt</Link>
-          </Button>
+          canChangeGroceries(household.role) && (
+            <Button asChild>
+              <Link href="/inventory/receipts">Add another receipt</Link>
+            </Button>
+          )
         }
       />
-      <Shelf title="Purchase">
+      <Shelf
+        title="Purchase"
+        action={
+          <Button asChild variant="link" size="inline">
+            <Link href={`/expenses/${purchase.id}`}>See it in expenses</Link>
+          </Button>
+        }
+      >
         <PurchaseSummary purchase={purchase} locale={household.locale} />
       </Shelf>
       <Shelf title="Receipt">

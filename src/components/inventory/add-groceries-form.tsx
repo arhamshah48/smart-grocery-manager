@@ -10,7 +10,7 @@ import { Input, Select } from "@/components/ui/input";
 import { formatQuantity, multiplyQuantity } from "@/constants/units";
 import { useActionForm } from "@/hooks/use-action-form";
 import { useRequestId } from "@/hooks/use-request-id";
-import { findSameProduct, suggestProducts } from "@/lib/utilities/match-products";
+import { findByName, findSameProduct, suggestProducts } from "@/lib/utilities/match-products";
 import { suggestAmount } from "@/lib/utilities/suggest-amount";
 import { addGroceriesSchema, type NewGroceries } from "@/lib/validation/inventory";
 import type { BarcodeAnswer } from "@/services/barcodes/barcode-service";
@@ -119,10 +119,7 @@ export function AddGroceriesForm({
     if (match?.locationId) form.setValue("locationId", match.locationId);
   };
   const productName = register("productName", {
-    onChange: (event: { target: { value: string } }) => {
-      const typed = event.target.value.trim().replace(/\s+/g, " ").toLowerCase();
-      recognise(products.find(({ name }) => name.toLowerCase() === typed));
-    },
+    onChange: (event: { target: { value: string } }) => recognise(findByName(event.target.value, products)),
   });
 
   // Only when the name came from outside. Someone typing already sees the list of names.

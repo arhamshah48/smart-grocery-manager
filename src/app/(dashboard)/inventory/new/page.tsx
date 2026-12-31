@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { AddGroceriesForm } from "@/components/inventory/add-groceries-form";
 import { AddGroceriesHeader } from "@/components/inventory/add-groceries-header";
 import { InventoryProvider } from "@/components/inventory/inventory-context";
+import { inventorySettings } from "@/components/inventory/inventory-settings";
 import { UsualGroceries } from "@/components/inventory/usual-groceries";
 import { canChangeGroceries } from "@/lib/permissions/roles";
 import { todayIn } from "@/lib/utilities/calendar";
@@ -13,14 +14,13 @@ export const metadata: Metadata = { title: "Add groceries" };
 
 export default async function AddGroceriesPage({ searchParams }: PageProps<"/inventory/new">) {
   const household = await requireHousehold();
-  const canChange = canChangeGroceries(household.role);
   const header = (
     <AddGroceriesHeader
-      canChange={canChange}
+      household={household}
       description="One purchase at a time, so each keeps its own date."
     />
   );
-  if (!canChange) return header;
+  if (!canChangeGroceries(household.role)) return header;
 
   const [{ product: productId }, categories, places, products] = await Promise.all([
     searchParams,
@@ -35,13 +35,7 @@ export default async function AddGroceriesPage({ searchParams }: PageProps<"/inv
   return (
     <>
       {header}
-      <InventoryProvider
-        places={places.map(({ id, name }) => ({ id, name }))}
-        locale={household.locale}
-        measurementSystem={household.measurementSystem}
-        currencyCode={household.currencyCode}
-        canChange
-      >
+      <InventoryProvider {...inventorySettings(household, places)}>
         {usual.length > 0 && <UsualGroceries householdId={household.id} products={usual} today={today} />}
         <AddGroceriesForm
           key={String(productId)}
