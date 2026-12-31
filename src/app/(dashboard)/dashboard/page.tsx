@@ -3,29 +3,140 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ActivityList } from "@/components/household/activity-list";
 import { InviteDialog } from "@/components/household/invite-dialog";
+import { InventoryProvider } from "@/components/inventory/inventory-context";
+import { ItemRow } from "@/components/inventory/item-row";
+import { ProductRow } from "@/components/inventory/product-row";
 import { PageHeader, RowList, Shelf } from "@/components/layout/page";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { PLANNED_MODULES } from "@/constants/navigation";
-import { canManageHousehold, ROLE_LABELS } from "@/lib/permissions/roles";
+import { canChangeGroceries, canManageHousehold, ROLE_LABELS } from "@/lib/permissions/roles";
+import { todayIn } from "@/lib/utilities/calendar";
 import { formatDay } from "@/lib/utilities/dates";
 import { listActivity } from "@/services/activity/activity-service";
 import { requireHousehold } from "@/services/households/household-service";
 import { listMembers } from "@/services/households/member-service";
+import { listPlaces } from "@/services/inventory/grocery-settings-service";
+import { listItemsToUse, listStock } from "@/services/inventory/inventory-service";
 
 export const metadata: Metadata = { title: "Dashboard" };
 
+const ROWS = 5;
+
 export default async function DashboardPage() {
   const household = await requireHousehold();
-  const [members, activity] = await Promise.all([
+  const [members, activity, places, toUse, low] = await Promise.all([
     listMembers(household.id),
-    listActivity(household.id, { limit: 5 }),
+    listActivity(household, { limit: ROWS }),
+    listPlaces(household.id),
+    listItemsToUse(household.id, ROWS),
+    listStock(household.id, { only: "low", limit: ROWS }),
   ]);
   const isAlone = members.length === 1;
+  const inStock = places.reduce((total, { itemCount }) => total + itemCount, 0);
+  const canChange = canChangeGroceries(household.role);
+  const now = new Date();
 
   return (
     <>
-      <PageHeader title={formatDay(new Date(), household)} description={household.name} />
+      <PageHeader
+        title={formatDay(now, household)}
+        description={household.name}
+        action={
+          canChange && (
+            <Button asChild>
+              <Link href="/inventory/new">Add groceries</Link>
+            </Button>
+          )
+        }
+      />
+      {inStock === 0 && low.total === 0 ? (
+        <Shelf title="Inventory">
+          <p className="max-w-prose text-muted-foreground">
+            {canChange
+              ? "Nothing here yet. Add what's in the fridge first, and you'll see what to use next."
+              : "Nothing here yet. When someone adds groceries, you'll see what to use next."}
+          </p>
+        </Shelf>
+      ) : (
+        <InventoryProvider
+          places={places.map(({ id, name }) => ({ id, name }))}
+          locale={household.locale}
+          measurementSystem={household.measurementSystem}
+          currencyCode={household.currencyCode}
+          canChange={canChange}
+        >
+          <Shelf
+            title="Use soon"
+            action={toUse.total > ROWS && <SeeAll href="/inventory?show=soon" total={toUse.total} />}
+          >
+            {toUse.items.length > 0 ? (
+              <RowList>
+                {toUse.items.map((item) => (
+                  <ItemRow
+                    key={item.id}
+                    item={item}
+                    locale={household.locale}
+                    today={todayIn(household.timezone, now)}
+                    showPlace
+                  />
+                ))}
+              </RowList>
+            ) : (
+              <p className="text-muted-foreground">
+                Nothing has a date in the next {household.soonDays} days.
+              </p>
+            )}
+          </Shelf>
+          <Shelf
+            title="Running low"
+            action={low.total > ROWS && <SeeAll href="/inventory?show=low" total={low.total} />}
+          >
+            {low.products.length > 0 ? (
+              <RowList>
+                {low.products.map((product) => (
+                  <ProductRow
+                    key={product.id}
+                    product={product}
+                    locale={household.locale}
+                    canChange={canChange}
+                  />
+                ))}
+              </RowList>
+            ) : (
+              <p className="max-w-prose text-muted-foreground">
+                Nothing is under the amount you set for it. Open a product to choose one.
+              </p>
+            )}
+          </Shelf>
+          <Shelf title="In stock" count={inStock}>
+            <ul className="flex flex-wrap gap-x-8 gap-y-3">
+              {places
+                .filter(({ itemCount }) => itemCount > 0)
+                .map(({ id, name, itemCount }) => (
+                  <li key={id}>
+                    <Link href={`/inventory?place=${id}`} className="group flex items-baseline gap-2">
+                      <span className="text-lg font-semibold figures">{itemCount}</span>
+                      <span className="group-hover:underline group-hover:underline-offset-4">{name}</span>
+                    </Link>
+                  </li>
+                ))}
+            </ul>
+          </Shelf>
+        </InventoryProvider>
+      )}
+      <Shelf
+        title="Recent activity"
+        action={
+          activity.hasMore && (
+            <Button asChild variant="link" size="inline">
+              <Link href="/household/activity">See all activity</Link>
+            </Button>
+          )
+        }
+      >
+        <ActivityList entries={activity.entries} regional={household} />
+      </Shelf>
       <Shelf
         title="People"
         action={
@@ -52,18 +163,6 @@ export default async function DashboardPage() {
           </div>
         )}
       </Shelf>
-      <Shelf
-        title="Recent activity"
-        action={
-          activity.hasMore && (
-            <Button asChild variant="link" size="inline">
-              <Link href="/household/activity">See all activity</Link>
-            </Button>
-          )
-        }
-      >
-        <ActivityList entries={activity.entries} regional={household} />
-      </Shelf>
       <Shelf title="Coming next" description="These parts aren't built yet.">
         <RowList>
           {PLANNED_MODULES.map(({ href, label, icon: Icon, planned }) => (
@@ -84,5 +183,13 @@ export default async function DashboardPage() {
         </RowList>
       </Shelf>
     </>
+  );
+}
+
+function SeeAll({ href, total }: { href: "/inventory?show=soon" | "/inventory?show=low"; total: number }) {
+  return (
+    <Button asChild variant="link" size="inline">
+      <Link href={href}>See all {total}</Link>
+    </Button>
   );
 }

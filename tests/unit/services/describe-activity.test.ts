@@ -16,13 +16,22 @@ describe("describeActivity", () => {
       { member_name: "Sam", from: "viewer", to: "member" },
       "changed Sam from viewer to member",
     ],
+    ["household.updated", { fields: ["soon_days", "urgent_days"] }, "changed the household's date warnings"],
+    [
+      "inventory.added",
+      { product_name: "Milk", quantity: 2, unit: "l", location_name: "Refrigerator" },
+      "added 2\u00a0L of Milk to Refrigerator",
+    ],
+    ["inventory.used", { product_name: "Eggs", quantity: 1, unit: "item" }, "used 1\u00a0item of Eggs"],
+    ["inventory.undone", { product_name: "Eggs", kind: "consumed" }, "undid the last change to Eggs"],
+    ["location.renamed", { from: "Other", to: "Garage" }, "renamed Other to Garage"],
   ])("describes %s", (action, details, expected) => {
-    expect(describeActivity(action, details)).toBe(expected);
+    expect(describeActivity(action, details, "en-CA")).toBe(expected);
   });
 
   it("copes with entries it doesn't recognise", () => {
-    expect(describeActivity("inventory.added", {})).toBe("made a change");
-    expect(describeActivity("member.removed", null)).toBe("made a change");
-    expect(describeActivity("toString", {})).toBe("made a change");
+    expect(describeActivity("inventory.added", {}, "en-CA")).toBe("made a change");
+    expect(describeActivity("member.removed", null, "en-CA")).toBe("made a change");
+    expect(describeActivity("toString", {}, "en-CA")).toBe("made a change");
   });
 });

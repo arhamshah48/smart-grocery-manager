@@ -24,13 +24,13 @@ Postgres 17 on Supabase. The files in `supabase/migrations` are the source of tr
 
 Policies ask one function, `private.my_household_ids(min_role)`, for the households the caller belongs to. A household always has at least one owner.
 
-## Built (phase 1)
+## Built in phase 1: people and households
 
 | Table | Holds | Notes |
 | --- | --- | --- |
 | `profiles` | Display name | Created with the account. Visible to people in the same household. No email address. |
 | `households` | Name, country, currency, locale, time zone | |
-| `household_preferences` | Units, first day of the week | One row per household |
+| `household_preferences` | Units, first day of the week, `urgent_days` (2) and `soon_days` (7) | One row per household |
 | `household_members` | Person, role | One row per person per household |
 | `household_invitations` | Email, role, hash of the token, expiry | The token itself is never stored. The hash can't be read through the API. |
 | `activity_logs` | Who did what | Can only be added to, and only by the database |
@@ -40,40 +40,54 @@ Functions: `create_household`, `update_household_settings`, `create_household_in
 
 `household_invitations` isn't in the original list of 24 tables. Inviting people needs somewhere to keep what is pending.
 
-## Phase 2: inventory
+## Built in phase 2: inventory
 
-**`product_categories`**: `household_id` (empty for the 13 built-in ones), `name`, `sort_order`. Names are unique within a household.
-
-**`storage_locations`**: `household_id`, `name`, `kind` (refrigerator, freezer, pantry, cabinet, other), `sort_order`. Each household gets its own five to start with, so it can rename them or add a second freezer.
-
-**`products`**: `household_id`, `category_id`, `name`, `brand`, `default_unit`, `low_stock_quantity`, `source` (manual, open_food_facts), `archived_at`, `created_by`. A product is the kind of thing, not the carton in the fridge.
-
-Products belong to a household. A lookup in Open Food Facts copies the details in once someone confirms them. A catalogue shared by all households would let one household's mistake reach the others.
-
-**`product_barcodes`**: `household_id`, `product_id`, `barcode`. Each barcode is unique within a household.
-
-**`inventory_batches`**: one row for each purchase of a product.
-
-| Column | Type | Notes |
+| Table | Holds | Notes |
 | --- | --- | --- |
-| `product_id`, `location_id` | uuid | In the same household |
-| `quantity` | numeric(12,3) | Never below 0 |
-| `unit` | measurement_unit | Same group as the product's default unit |
-| `purchased_on` | date | |
-| `date_type` | expiry, best_before, none | The two mean different things, so the interface never swaps them |
-| `use_by_date` | date | Required unless `date_type` is none |
-| `price`, `currency_code` | numeric(12,2), text | What this batch cost |
-| `brand`, `barcode`, `notes` | text | |
-| `purchase_item_id` | uuid | Set when it came from a receipt or a list. Unique, so nothing is added twice. |
-| `created_by` | uuid | |
+| `product_categories` | Name, order | A new household gets its own 13, and can rename, remove and add to them |
+| `storage_locations` | Name, order, `archived_at` | A new household gets its own 5. Removing one keeps its name in the history. |
+| `products` | Name, category, `default_unit`, `low_stock_quantity`, `archived_at` | The kind of thing, not the carton in the fridge |
+| `inventory_batches` | One row for each purchase of a product | See below |
+| `inventory_movements` | Every change to a batch, and who made it | Can only be added to, and only by the database |
 
-**`inventory_movements`**: `batch_id`, `kind` (added, consumed, discarded, adjusted, transferred), `quantity_change`, `quantity_after`, `from_location_id`, `to_location_id`, `reason`, `request_id`, `created_by`, `created_at`. Can only be added to.
+Two views add things up: `inventory_items` (what is in stock, with its freshness) and `product_stock` (each product's total in its own unit). Both run with the caller's own access.
 
-Functions: `add_inventory_batch`, `consume_inventory_batch`, `discard_inventory_batch`, `adjust_inventory_batch`, `transfer_inventory_batch`. Each one locks the batch, checks the quantity, changes it and records the movement in one transaction. `request_id` is unique, so a tap repeated on a bad connection counts once. A batch's movements always add up to its quantity, and a test will check that.
+**A batch** has a `quantity`, a `unit`, a `location_id`, and optionally `purchased_on`, `brand`, `price` with `currency_code`, and `notes`. Its date is two columns: `date_type` (expiry, best_before, none) and `use_by_date`, because the two kinds mean different things.
 
-`household_preferences` also gains `urgent_days` (2) and `soon_days` (7). Freshness is worked out from today's date in the household's time zone and isn't stored.
+**Freshness** is worked out each time from today's date in the household's time zone and isn't stored: `expired`, `past_best_before`, `today`, `urgent`, `soon`, `fresh` or `undated`. Something past its best-before date is never called expired.
 
-## Phase 3: receipts and purchases
+**Units** are g, kg, oz, lb, mL, L, US fl oz and items. A batch's unit must be in the same group as its product's. Cups and spoons come with recipes.
+
+### Changing an amount
+
+Amounts can't be written directly, not even by the owner. These functions are the only way: `add_inventory_batch`, `consume_inventory_batch`, `discard_inventory_batch`, `adjust_inventory_batch`, `transfer_inventory_batch`, `remove_inventory_batch` and `undo_inventory_movement`. Each one:
+
+1. checks the caller's role,
+2. locks the batch, so two people can't both use the last of something,
+3. converts the unit and refuses to go below zero,
+4. changes the amount and records the movement in the same transaction.
+
+Every call carries a `request_id`. Repeating it returns the first answer instead of making the change again, so a tap repeated on a bad connection counts once. A batch's movements always add up to its amount, and a test checks that for every batch in the database.
+
+- **Moving part of a batch** splits it. The new batch keeps the date, and the price stays with the first.
+- **Undo** adds the opposite movement. It works on a batch's latest change only, and not on a split.
+- **Remove** is for something added by mistake. Throwing food away is a discard, with a reason, so waste can be counted later.
+- **Products** are archived, never deleted. Adding the same name again brings the old one back with its history.
+- **Low stock** means less than `low_stock_quantity`, not equal to it.
+
+Others: `update_inventory_batch`, `update_product`, `remove_product`, `remove_product_category`, `remove_storage_location`. One person can make 1,000 inventory changes an hour.
+
+### Why categories and places are copied
+
+They belong to each household instead of being shared built-in rows. That lets a household rename or remove any of them, and leaves one kind of row to write rules for. `key` marks the original ones. "Other" can be renamed but not removed, because products need somewhere to go when their category is removed.
+
+Products belong to a household for a different reason: in a catalogue shared by everyone, one household's mistake would reach the others.
+
+## Phase 3: barcodes, receipts and purchases
+
+**`product_barcodes`**: `household_id`, `product_id`, `barcode`, `brand`, `pack_quantity`, `pack_unit`, `source` (manual, open_food_facts). Each barcode is unique within a household. Brand and pack size belong to the barcode, because "Milk" is one product with many cartons. Details from Open Food Facts are copied in once someone confirms them.
+
+`inventory_batches` also gains `purchase_item_id`: set when it came from a receipt or a list, and unique, so nothing is added twice.
 
 **`receipts`**: `storage_path`, `mime_type`, `size_bytes`, `content_hash`, `status` (uploaded, processing, review_required, completed, failed), `failure_reason`, `store_name`, `purchased_on`, `subtotal`, `tax_total`, `total`, `currency_code`, `purchase_id`, `uploaded_by`. `content_hash` is unique within a household, so the same photo can't be processed twice. Files go in a private bucket under the household's ID.
 
@@ -93,7 +107,7 @@ Functions: `add_inventory_batch`, `consume_inventory_batch`, `discard_inventory_
 
 **`budgets`**: `category` (empty for the whole budget), `starts_on`, `amount`, `currency_code`. A budget applies from its month until a later one replaces it.
 
-`household_preferences` also gains `expenses_min_role`, the lowest role that can see money. Policies on purchases, receipts, expenses, budgets and money-related activity all check it.
+`household_preferences` also gains `expenses_min_role`, the lowest role that can see money. Policies on purchases, receipts, expenses, budgets and money-related activity all check it. Batch prices must follow it too: until then everyone in the household can see them.
 
 ## Phase 5: Kitchen Assistant
 

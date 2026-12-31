@@ -34,6 +34,7 @@ export function hasRole(role: HouseholdRole, minimum: HouseholdRole): boolean {
   return ROLES.indexOf(role) >= ROLES.indexOf(minimum);
 }
 
+export const canChangeGroceries = (role: HouseholdRole) => hasRole(role, "member");
 export const canManageHousehold = (role: HouseholdRole) => hasRole(role, "administrator");
 export const canDeleteHousehold = (role: HouseholdRole) => role === "owner";
 

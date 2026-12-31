@@ -21,7 +21,7 @@ The second line needs the local Supabase (`npm run db:start`). `test:e2e` reuses
 - **Access is decided in Postgres.** Checks in the interface only hide buttons. Every new table gets Row Level Security, explicit grants and a test that another household is refused.
 - **Only `src/services` talks to Supabase or other APIs.** Components call server actions.
 - **Server actions** check the session, then parse input with Zod, then call a service. They return an `ActionResult`.
-- **Changes that must happen together** go in one database function. Quantities never go below zero.
+- **Changes that must happen together** go in one database function. Amounts only change through the `*_inventory_batch` functions, which lock the batch and record a movement. Pass each one a `request_id` from `useRequestId`, so a retry counts once.
 - **Errors**: raise a code from `src/lib/errors.ts` in SQL (`P0001`) and write its message there. Never show or log raw errors.
 - **Money and quantities** are decimals in Postgres. Don't do arithmetic on them as JavaScript numbers.
 - **Dates**: use the household's time zone. Expiry and best-before are different things. Never say food is safe.
@@ -33,7 +33,7 @@ The second line needs the local Supabase (`npm run db:start`). `test:e2e` reuses
 
 - Migrations: `npx supabase migration new name`. Don't edit one that has reached a hosted project. Run `npm run db:types` afterwards.
 - `private` schema: `security definer` functions with `search_path = ''`. `public` schema: thin `security invoker` wrappers.
-- Forms: `useActionForm` with `Field`. Pages: `PageHeader`, `Shelf`, `RowList`.
+- Forms: `useActionForm` with `Field`. Use its `register`, not `form.register`, so values are in the page before the script loads. A schema must accept its own output. Pages: `PageHeader`, `Shelf`, `RowList`.
 - Wording and colour: `docs/design-system.md`. Green, amber, orange and red only mean freshness.
 - When a module is built, remove `planned` from it in `src/constants/navigation.ts`.
 - Supabase CLI commands can wait for input. In scripts, add `</dev/null`.

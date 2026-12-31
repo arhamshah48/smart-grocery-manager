@@ -15,7 +15,7 @@ export default async function ActivityPage({ searchParams }: PageProps<"/househo
   const requested = Number((await searchParams).page);
   const page = Number.isInteger(requested) && requested >= 1 && requested <= MAX_PAGE ? requested : 1;
   const household = await requireHousehold();
-  const { entries, hasMore } = await listActivity(household.id, { limit: PAGE_SIZE, page });
+  const { entries, hasMore } = await listActivity(household, { limit: PAGE_SIZE, page });
 
   return (
     <>

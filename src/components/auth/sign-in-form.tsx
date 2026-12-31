@@ -10,7 +10,7 @@ import { useActionForm } from "@/hooks/use-action-form";
 import { signInSchema } from "@/lib/validation/auth";
 
 export function SignInForm({ next }: { next: string }) {
-  const { form, onSubmit, isPending, failure, fieldError } = useActionForm({
+  const { form, register, onSubmit, isPending, failure, fieldError } = useActionForm({
     schema: signInSchema,
     defaultValues: { email: "", password: "" },
     action: (values) => signInAction(values, next),
@@ -38,23 +38,12 @@ export function SignInForm({ next }: { next: string }) {
       )}
       <Field label="Email" error={fieldError("email")}>
         {(control) => (
-          <Input
-            {...control}
-            type="email"
-            autoComplete="email"
-            inputMode="email"
-            {...form.register("email")}
-          />
+          <Input {...control} type="email" autoComplete="email" inputMode="email" {...register("email")} />
         )}
       </Field>
       <Field label="Password" error={fieldError("password")}>
         {(control) => (
-          <Input
-            {...control}
-            type="password"
-            autoComplete="current-password"
-            {...form.register("password")}
-          />
+          <Input {...control} type="password" autoComplete="current-password" {...register("password")} />
         )}
       </Field>
       <Button type="submit" isPending={isPending}>

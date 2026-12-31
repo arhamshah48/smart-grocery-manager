@@ -11,7 +11,7 @@ import { CheckEmail } from "./check-email";
 
 export function ForgotPasswordForm({ heading }: { heading: React.ReactNode }) {
   const [sentTo, setSentTo] = useState<string>();
-  const { form, onSubmit, isPending, failure, fieldError } = useActionForm({
+  const { register, onSubmit, isPending, failure, fieldError } = useActionForm({
     schema: emailOnlySchema,
     defaultValues: { email: "" },
     action: requestPasswordResetAction,
@@ -36,13 +36,7 @@ export function ForgotPasswordForm({ heading }: { heading: React.ReactNode }) {
         <FormError>{failure?.message}</FormError>
         <Field label="Email" error={fieldError("email")}>
           {(control) => (
-            <Input
-              {...control}
-              type="email"
-              autoComplete="email"
-              inputMode="email"
-              {...form.register("email")}
-            />
+            <Input {...control} type="email" autoComplete="email" inputMode="email" {...register("email")} />
           )}
         </Field>
         <Button type="submit" isPending={isPending}>

@@ -6,7 +6,7 @@ The app should feel like a well-kept pantry: calm, labelled, everything in its p
 
 Everything sits on **shelves**. A page is a stack of rows divided by thin lines, with a label on the left and its contents on the right. Lists are one bordered block with lines between rows. There are no grids of floating cards.
 
-The one decorative element is the **labelled jar**: a container with a strip of date tape. It is the logo and the example on the sign-in pages. In phase 2 it becomes how a batch of food is drawn. Keep everything around it plain.
+The one decorative element is the **labelled jar**: a container with a strip of date tape. It is the logo and the example on the sign-in pages. In the inventory the tape is the coloured strip at the start of a row that says how long is left. It only has colour when something needs attention, so a well-stocked kitchen looks calm. Keep everything around it plain.
 
 ## Colour
 
@@ -19,6 +19,8 @@ The one decorative element is the **labelled jar**: a container with a strip of 
 | `primary` | `#5b2750` | `#dfaed3` | The main action, links, the current page |
 
 The accent is aubergine because green, amber, orange and red already have a job: **fresh**, **soon**, **urgent** and **expired**. Don't use those four for decoration, and always put words next to them, because not everyone can tell them apart.
+
+Red is only for a passed **expiry** date. A passed best-before date is orange, because it is about quality.
 
 ## Type
 
@@ -52,7 +54,9 @@ All in `src/components/ui`, built on Radix for keyboard and screen reader suppor
 - **Button**: one `primary` per view. `destructive` only for things that can't be undone.
 - **Field**: always use it around inputs. It connects the label, hint and error.
 - **Select**: the browser's own menu, which works best on phones.
+- **DateLabel**, **ItemRow** (in `inventory`): one batch, everywhere it appears.
 - **ConfirmDialog**: for anything permanent. It stays open and explains if the action fails.
+- **toastWithUndo**: for everyday changes. They happen at once and can be taken back, so nobody has to answer "Are you sure?" for each egg. One message shows at a time, so they never cover the next button.
 - **Shelf**, **RowList**, **PageHeader** (in `layout/page.tsx`): the structure of every page.
 
 ## Words

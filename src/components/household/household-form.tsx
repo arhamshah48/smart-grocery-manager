@@ -17,7 +17,7 @@ interface HouseholdFormProps {
 
 export function HouseholdForm({ household }: HouseholdFormProps) {
   const region = findRegion(household?.countryCode ?? "") ?? DEFAULT_REGION;
-  const { form, onSubmit, isPending, failure, fieldError } = useActionForm({
+  const { form, register, onSubmit, isPending, failure, fieldError } = useActionForm({
     schema: householdSettingsSchema,
     defaultValues: household ?? {
       name: "",
@@ -39,7 +39,7 @@ export function HouseholdForm({ household }: HouseholdFormProps) {
       <FormError>{failure?.message}</FormError>
       <Field label="Household name" error={fieldError("name")}>
         {(control) => (
-          <Input {...control} autoComplete="off" placeholder="Maple Street" {...form.register("name")} />
+          <Input {...control} autoComplete="off" placeholder="Maple Street" {...register("name")} />
         )}
       </Field>
       <Field
@@ -48,7 +48,7 @@ export function HouseholdForm({ household }: HouseholdFormProps) {
         error={fieldError("timezone")}
       >
         {(control) => (
-          <Select {...control} {...form.register("timezone")}>
+          <Select {...control} {...register("timezone")}>
             {region.timezones.map(({ value, label }) => (
               <option key={value} value={value}>
                 {label}
@@ -60,7 +60,7 @@ export function HouseholdForm({ household }: HouseholdFormProps) {
       <div className="grid gap-5 sm:grid-cols-2">
         <Field label="Units" error={fieldError("measurementSystem")}>
           {(control) => (
-            <Select {...control} {...form.register("measurementSystem")}>
+            <Select {...control} {...register("measurementSystem")}>
               <option value="metric">Metric (kg, L)</option>
               <option value="imperial">Imperial (lb, fl oz)</option>
             </Select>
@@ -68,7 +68,7 @@ export function HouseholdForm({ household }: HouseholdFormProps) {
         </Field>
         <Field label="Week starts on" error={fieldError("weekStartsOn")}>
           {(control) => (
-            <Select {...control} {...form.register("weekStartsOn")}>
+            <Select {...control} {...register("weekStartsOn")}>
               {weekdayNames(region.locale).map((name, day) => (
                 <option key={name} value={day}>
                   {name}

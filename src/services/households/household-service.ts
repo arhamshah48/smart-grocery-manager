@@ -21,6 +21,9 @@ export interface Household {
   timezone: string;
   measurementSystem: HouseholdSettings["measurementSystem"];
   weekStartsOn: number;
+  /** How many days before its date something counts as urgent, and as soon. */
+  urgentDays: number;
+  soonDays: number;
 }
 
 /** Remembers which household is open on this device. Always checked against real membership. */
@@ -34,7 +37,7 @@ export const listMyHouseholds = cache(async (): Promise<Household[]> => {
     .select(
       `id, role, household:households!inner (
         id, name, country_code, currency_code, locale, timezone,
-        preferences:household_preferences!inner (measurement_system, week_starts_on)
+        preferences:household_preferences!inner (measurement_system, week_starts_on, urgent_days, soon_days)
       )`,
     )
     .eq("user_id", user.id)
@@ -52,6 +55,8 @@ export const listMyHouseholds = cache(async (): Promise<Household[]> => {
     timezone: household.timezone,
     measurementSystem: household.preferences.measurement_system === "imperial" ? "imperial" : "metric",
     weekStartsOn: household.preferences.week_starts_on,
+    urgentDays: household.preferences.urgent_days,
+    soonDays: household.preferences.soon_days,
   }));
 });
 

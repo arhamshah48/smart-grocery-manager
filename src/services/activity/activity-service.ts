@@ -1,6 +1,7 @@
 import "server-only";
 import { LoadError } from "@/lib/errors";
 import { createClient } from "@/lib/supabase/server";
+import type { Household } from "@/services/households/household-service";
 import { describeActivity } from "./describe-activity";
 
 export interface ActivityEntry {
@@ -11,7 +12,7 @@ export interface ActivityEntry {
 }
 
 export async function listActivity(
-  householdId: string,
+  { id: householdId, locale }: Pick<Household, "id" | "locale">,
   { limit, page = 1 }: { limit: number; page?: number },
 ): Promise<{ entries: ActivityEntry[]; hasMore: boolean }> {
   const supabase = await createClient();
@@ -30,7 +31,7 @@ export async function listActivity(
     entries: data.slice(0, limit).map((row) => ({
       id: row.id,
       actorName: row.actor_name,
-      summary: describeActivity(row.action, row.details),
+      summary: describeActivity(row.action, row.details, locale),
       createdAt: row.created_at,
     })),
     hasMore: data.length > limit,

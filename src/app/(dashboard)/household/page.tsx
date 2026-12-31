@@ -22,7 +22,7 @@ export default async function HouseholdPage() {
   const [members, invitations, activity] = await Promise.all([
     listMembers(household.id),
     canManage ? listPendingInvitations(household.id) : [],
-    listActivity(household.id, { limit: 5 }),
+    listActivity(household, { limit: 5 }),
   ]);
   const isOnlyOwner =
     household.role === "owner" && members.filter(({ role }) => role === "owner").length === 1;

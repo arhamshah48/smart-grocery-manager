@@ -2,7 +2,12 @@
 
 A web app for the people who share a kitchen: what's at home, what's running out, what to buy, what it costs and what to cook.
 
-**What works today:** accounts, shared households, invitations, roles, activity history and settings, on phones and computers. Inventory, shopping, expenses, meal planning and the Kitchen Assistant are designed but not built. The app says so on their pages. See the [roadmap](docs/roadmap.md).
+**What works today**, on phones and computers:
+
+- Accounts, shared households, invitations, roles and activity history
+- Inventory: what you have, where it is, when to use it, what is running low and what happened to it
+
+Shopping, expenses, meal planning and the Kitchen Assistant are designed but not built. The app says so on their pages. See the [roadmap](docs/roadmap.md).
 
 ## Run it on your computer
 
@@ -24,7 +29,7 @@ npm run env:local
 npm run dev
 ```
 
-Open http://localhost:3000 and sign in as one of the demo people. The password is `demo-password`.
+Open http://localhost:3000 and sign in as one of the demo people. Their kitchen has a few groceries in it. The password is `demo-password`.
 
 | Email | Role in "Maple Street" |
 | --- | --- |

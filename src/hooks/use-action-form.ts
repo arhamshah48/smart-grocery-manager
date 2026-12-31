@@ -2,7 +2,13 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState, useTransition } from "react";
-import { type DefaultValues, type FieldValues, type Path, useForm } from "react-hook-form";
+import {
+  type DefaultValues,
+  type FieldValues,
+  type Path,
+  type RegisterOptions,
+  useForm,
+} from "react-hook-form";
 import type { z } from "zod";
 import type { ActionResult, ErrorCode } from "@/lib/errors";
 
@@ -62,7 +68,14 @@ export function useActionForm<TInput extends FieldValues, TOutput, TData>({
     return error?.message;
   };
 
-  return { form, onSubmit, isPending, failure, fieldError };
+  // The starting value goes into the page itself. Otherwise fields stay empty, and menus show
+  // their first option, until the script has loaded.
+  const register = (field: Path<TInput>, options?: RegisterOptions<TInput>) => ({
+    ...form.register(field, options),
+    defaultValue: (defaultValues as Record<string, string | number | undefined>)[field],
+  });
+
+  return { form, register, onSubmit, isPending, failure, fieldError };
 }
 
 function isRedirect(error: unknown): boolean {

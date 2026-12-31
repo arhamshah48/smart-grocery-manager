@@ -11,7 +11,7 @@ import { CheckEmail } from "./check-email";
 
 export function SignUpForm({ next, heading }: { next: string; heading: React.ReactNode }) {
   const [sentTo, setSentTo] = useState<string>();
-  const { form, onSubmit, isPending, failure, fieldError } = useActionForm({
+  const { register, onSubmit, isPending, failure, fieldError } = useActionForm({
     schema: signUpSchema,
     defaultValues: { displayName: "", email: "", password: "" },
     action: (values) => signUpAction(values, next),
@@ -40,17 +40,11 @@ export function SignUpForm({ next, heading }: { next: string; heading: React.Rea
           hint="People in your household will see this."
           error={fieldError("displayName")}
         >
-          {(control) => <Input {...control} autoComplete="name" {...form.register("displayName")} />}
+          {(control) => <Input {...control} autoComplete="name" {...register("displayName")} />}
         </Field>
         <Field label="Email" error={fieldError("email")}>
           {(control) => (
-            <Input
-              {...control}
-              type="email"
-              autoComplete="email"
-              inputMode="email"
-              {...form.register("email")}
-            />
+            <Input {...control} type="email" autoComplete="email" inputMode="email" {...register("email")} />
           )}
         </Field>
         <Field
@@ -59,7 +53,7 @@ export function SignUpForm({ next, heading }: { next: string; heading: React.Rea
           error={fieldError("password")}
         >
           {(control) => (
-            <Input {...control} type="password" autoComplete="new-password" {...form.register("password")} />
+            <Input {...control} type="password" autoComplete="new-password" {...register("password")} />
           )}
         </Field>
         <Button type="submit" isPending={isPending}>

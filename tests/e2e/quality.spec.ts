@@ -1,6 +1,13 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
-import { createHousehold, createPerson, invite, newEmail } from "../support/local-supabase";
+import {
+  addGroceries,
+  createHousehold,
+  createPerson,
+  invite,
+  newEmail,
+  type TestPerson,
+} from "../support/local-supabase";
 import { expect, signIn, test } from "./fixtures";
 
 const SIGNED_OUT = ["/login", "/signup", "/forgot-password"];
@@ -10,13 +17,33 @@ const SIGNED_IN = [
   "/household/activity",
   "/settings",
   "/settings/household",
+  "/settings/groceries",
   "/inventory",
+  "/inventory?show=low",
+  "/inventory?q=nothing-like-this",
+  "/inventory/new",
   "/households/new",
 ];
 
-async function expectAccessible(page: Page, where: string) {
+/** One of everything a row can show, so every colour is checked. */
+async function stockTheKitchen(person: TestPerson, householdId: string) {
+  const long = "Supercalifragilisticexpialidocious-brand seven-grain sprouted sourdough sandwich loaf";
+  const [first] = await Promise.all([
+    addGroceries(person, householdId, long.slice(0, 80), { daysLeft: 2, place: "Kitchen cabinet" }),
+    addGroceries(person, householdId, "Formula", { daysLeft: -3, dateType: "expiry", place: "Pantry" }),
+    addGroceries(person, householdId, "Yogurt", { daysLeft: -1, quantity: 750.125, unit: "g" }),
+    addGroceries(person, householdId, "Spinach", { daysLeft: 0 }),
+    addGroceries(person, householdId, "Tofu", { daysLeft: 6 }),
+    addGroceries(person, householdId, "Peas", { daysLeft: 400, place: "Freezer" }),
+    addGroceries(person, householdId, "Salt", { quantity: 99999.999, unit: "fl_oz" }),
+  ]);
+  return first;
+}
+
+async function expectAccessible(page: Page, where: string, { except = [] as string[] } = {}) {
   const { violations } = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"])
+    .disableRules(except)
     .analyze();
   const problems = violations.map(
     ({ id, nodes }) => `${id}: ${nodes.map(({ target }) => target.join(" ")).join(", ")}`,
@@ -42,8 +69,9 @@ for (const colorScheme of ["light", "dark"] as const) {
     const person = await createPerson("Alexandria Featherstonehaugh-Wrigglesworth");
     const householdId = await createHousehold(person, "The Featherstonehaugh-Wrigglesworth Family Household");
     await invite(person, householdId, newEmail("someone-with-a-very-long-address"), "administrator");
+    const { productId } = await stockTheKitchen(person, householdId);
     await signIn(page, person);
-    for (const path of SIGNED_IN) {
+    for (const path of [...SIGNED_IN, `/inventory/${productId}`]) {
       await page.goto(path);
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       await expectAccessible(page, path);
@@ -54,6 +82,15 @@ for (const colorScheme of ["light", "dark"] as const) {
     await page.getByRole("button", { name: "Invite someone" }).click();
     await expect(page.getByRole("dialog")).toBeVisible();
     await expectAccessible(page, "the invitation dialog");
+
+    await page.goto("/inventory");
+    await page.getByRole("button", { name: "Actions for Yogurt, Refrigerator" }).click();
+    await expect(page.getByRole("menu")).toBeVisible();
+    // A menu opens outside the page's landmarks. Focus moves into it, so nobody has to find it.
+    await expectAccessible(page, "the menu for one item", { except: ["region"] });
+    await page.getByRole("menuitem", { name: "Edit details" }).click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await expectAccessible(page, "the dialog for editing an item");
   });
 }
 

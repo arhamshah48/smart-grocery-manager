@@ -8,6 +8,7 @@ import { cn } from "@/lib/utilities/cn";
 const TABS: { href: Route; label: string }[] = [
   { href: "/settings", label: "You" },
   { href: "/settings/household", label: "Household" },
+  { href: "/settings/groceries", label: "Groceries" },
 ];
 
 export function SettingsNav() {

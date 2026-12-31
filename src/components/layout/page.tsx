@@ -21,6 +21,8 @@ export function PageHeader({ title, description, action }: PageHeaderProps) {
 
 interface ShelfProps {
   title: string;
+  /** How many things are on it. */
+  count?: string | number;
   description?: ReactNode;
   action?: ReactNode;
   children: ReactNode;
@@ -31,7 +33,7 @@ interface ShelfProps {
  * The layout every page is built from: a line, a label on the left, and what sits on that shelf
  * on the right. On phones the label moves above.
  */
-export function Shelf({ title, description, action, children, className }: ShelfProps) {
+export function Shelf({ title, count, description, action, children, className }: ShelfProps) {
   return (
     <section
       className={cn(
@@ -41,7 +43,12 @@ export function Shelf({ title, description, action, children, className }: Shelf
     >
       <div className="flex items-start justify-between gap-4 lg:flex-col lg:justify-start lg:gap-3">
         <div className="grid gap-1">
-          <h2 className="text-base">{title}</h2>
+          <h2 className="text-base">
+            {title}
+            {count !== undefined && (
+              <span className="ml-2 font-normal text-muted-foreground figures">{count}</span>
+            )}
+          </h2>
           {description && <p className="text-sm text-muted-foreground">{description}</p>}
         </div>
         {action}

@@ -26,7 +26,7 @@ end;
 $$;
 grant execute on function pg_temp.act_as(uuid) to public;
 
-select plan(9);
+select plan(10);
 
 select is_empty(
   $$select c.relname from pg_class as c
@@ -82,6 +82,13 @@ select is_empty(
         where i.indrelid = con.conrelid and i.indkey[0] = con.conkey[1]
       )$$,
   'every foreign key has an index'
+);
+
+select is_empty(
+  $$select c.relname from pg_class as c
+    where c.relnamespace = 'public'::regnamespace and c.relkind in ('v', 'm')
+      and not coalesce(c.reloptions @> array['security_invoker=true'], false)$$,
+  'every view uses the reader''s own access'
 );
 
 select * from finish();

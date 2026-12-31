@@ -26,6 +26,17 @@ const MESSAGES = {
   invitation_not_found: "This invitation was cancelled or replaced. Ask for a new link.",
   invitation_expired: "This invitation has expired. Ask for a new link.",
   invitation_email_mismatch: "This invitation was sent to a different email address.",
+
+  not_enough: "There isn't that much left. Someone may have just used some.",
+  unit_mismatch: "This product is already measured another way, and weight, volume and items can't be mixed.",
+  quantity_too_small: "That amount is too small to record.",
+  quantity_unchanged: "That's already the amount we have.",
+  cannot_undo: "Something has changed since then, so that can't be undone.",
+  location_not_found: "That place no longer exists. Choose another one.",
+  location_in_use: "Something is still stored there. Move it or use it up first.",
+  product_in_stock: "There is still some left. Use it up or remove it first.",
+  required_default: "This one has to stay, so there's always somewhere to put things.",
+  name_taken: "That name is already used. Choose another one.",
 } as const;
 
 export type ErrorCode = keyof typeof MESSAGES;
@@ -58,6 +69,10 @@ const AUTH_CODES: Record<string, ErrorCode> = {
 const POSTGRES_CODES: Record<string, ErrorCode> = {
   "42501": "forbidden",
   "23514": "invalid", // check constraint
+  "22003": "invalid", // number out of range
+  "22008": "invalid", // date out of range
+  "23503": "not_found", // refers to something that isn't there, or isn't in this household
+  "23505": "name_taken", // the only unique values people choose are names
   "23502": "invalid", // not null
   "22P02": "invalid", // malformed value, such as a broken ID
   PGRST116: "not_found", // no row where one was expected

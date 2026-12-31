@@ -22,16 +22,17 @@ A phase is finished when its tests, type check, lint and build all pass and the 
 
 ## Phase 2: inventory
 
-- [ ] Categories and storage locations, including custom ones
-- [ ] Products, kept separate from batches
-- [ ] Add, edit, use, throw out, move and correct batches, each with its history
-- [ ] Search, filter, sort, low stock
-- [ ] Freshness from the household's own date, with days it can choose
-- [ ] Dashboard: totals, expiring soon, low stock
+- [x] Categories and storage locations, including custom ones
+- [x] Products, kept separate from batches
+- [x] Add, edit, use, throw out, move and correct batches, each with its history
+- [x] Undo, and safe when two people change the same thing at once
+- [x] Search, filter, sort, low stock
+- [x] Freshness from the household's own date, with days it can choose
+- [x] Dashboard: totals, use soon, running low
 
 ## Phase 3: adding groceries quickly
 
-- [ ] Quick manual entry
+- [ ] Quicker manual entry: several things at once, with what you usually buy
 - [ ] Barcode scanning, with typing as the fallback
 - [ ] Open Food Facts lookup, with a step to confirm
 - [ ] Receipt upload to private storage
@@ -44,7 +45,7 @@ A phase is finished when its tests, type check, lint and build all pass and the 
 - [ ] Add from low stock and from earlier lists
 - [ ] Put purchases into the inventory
 - [ ] Purchases, expenses, budgets and trends
-- [ ] Choose who can see money
+- [ ] Choose who can see money, including the prices already on batches
 
 ## Phase 5: Kitchen Assistant
 

@@ -9,6 +9,8 @@ export function Toaster() {
     <Sonner
       theme={resolvedTheme === "dark" ? "dark" : "light"}
       position="bottom-right"
+      // One at a time, so a stack of them never covers the button someone is reaching for.
+      visibleToasts={1}
       // Clear of the bottom navigation on phones.
       mobileOffset={{ bottom: "calc(5rem + env(safe-area-inset-bottom))" }}
       toastOptions={{

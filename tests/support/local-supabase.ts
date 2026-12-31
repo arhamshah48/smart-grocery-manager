@@ -96,6 +96,67 @@ export async function join(
   if (error) throw error;
 }
 
+interface GroceryOptions {
+  quantity?: number;
+  unit?: Database["public"]["Enums"]["measurement_unit"];
+  place?: string;
+  /** Days from today. Leave it out for something with no date on it. */
+  daysLeft?: number;
+  dateType?: "best_before" | "expiry";
+}
+
+/** Puts something on a shelf through the same function the app uses. Six items, unless told otherwise. */
+export async function addGroceries(
+  { client }: TestPerson,
+  householdId: string,
+  productName: string,
+  {
+    quantity = 6,
+    unit = "item",
+    place = "Refrigerator",
+    daysLeft,
+    dateType = "best_before",
+  }: GroceryOptions = {},
+) {
+  const location = await client
+    .from("storage_locations")
+    .select("id")
+    .eq("household_id", householdId)
+    .eq("name", place)
+    .single();
+  if (location.error) throw location.error;
+  const added = await client.rpc("add_inventory_batch", {
+    p_household_id: householdId,
+    p_request_id: randomUUID(),
+    p_product_name: productName,
+    p_location_id: location.data.id,
+    p_quantity: quantity,
+    p_unit: unit,
+    ...(daysLeft !== undefined && { p_date_type: dateType, p_use_by_date: dateIn(daysLeft) }),
+  });
+  if (added.error) throw added.error;
+  const movement = await client
+    .from("inventory_movements")
+    .select("batch_id, inventory_batches!inner (product_id)")
+    .eq("id", added.data)
+    .single();
+  if (movement.error) throw movement.error;
+  return {
+    movementId: added.data,
+    batchId: movement.data.batch_id,
+    productId: movement.data.inventory_batches.product_id,
+    locationId: location.data.id,
+  };
+}
+
+/** A date this many days from today in Toronto, where the test households live. */
+export function dateIn(days: number): string {
+  const [today] = new Date().toLocaleString("sv-SE", { timeZone: "America/Toronto" }).split(" ");
+  const date = new Date(`${today}T00:00:00Z`);
+  date.setUTCDate(date.getUTCDate() + days);
+  return date.toISOString().slice(0, 10);
+}
+
 /** The link in the newest email to this address whose subject contains `subject`. */
 export async function emailedLink(email: string, subject = "Confirm"): Promise<string> {
   const query = encodeURIComponent(`to:"${email}" subject:"${subject}"`);

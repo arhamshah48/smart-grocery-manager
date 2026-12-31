@@ -11,7 +11,7 @@ import { PASSWORD_MIN_LENGTH, updatePasswordSchema } from "@/lib/validation/auth
 
 export function NewPasswordForm({ heading }: { heading: React.ReactNode }) {
   const [done, setDone] = useState<{ signedOutElsewhere: boolean }>();
-  const { form, onSubmit, isPending, failure, fieldError } = useActionForm({
+  const { register, onSubmit, isPending, failure, fieldError } = useActionForm({
     schema: updatePasswordSchema,
     defaultValues: { password: "" },
     action: updatePasswordAction,
@@ -47,7 +47,7 @@ export function NewPasswordForm({ heading }: { heading: React.ReactNode }) {
           error={fieldError("password")}
         >
           {(control) => (
-            <Input {...control} type="password" autoComplete="new-password" {...form.register("password")} />
+            <Input {...control} type="password" autoComplete="new-password" {...register("password")} />
           )}
         </Field>
         <Button type="submit" isPending={isPending}>

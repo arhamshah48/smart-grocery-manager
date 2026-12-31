@@ -9,7 +9,7 @@ import { useActionForm } from "@/hooks/use-action-form";
 import { updateProfileSchema } from "@/lib/validation/auth";
 
 export function ProfileForm({ displayName, email }: { displayName: string; email: string }) {
-  const { form, onSubmit, isPending, failure, fieldError } = useActionForm({
+  const { register, onSubmit, isPending, failure, fieldError } = useActionForm({
     schema: updateProfileSchema,
     defaultValues: { displayName },
     action: updateProfileAction,
@@ -20,7 +20,7 @@ export function ProfileForm({ displayName, email }: { displayName: string; email
     <form onSubmit={onSubmit} noValidate className="grid max-w-md gap-5">
       <FormError>{failure?.message}</FormError>
       <Field label="Your name" hint="People in your household see this." error={fieldError("displayName")}>
-        {(control) => <Input {...control} autoComplete="name" {...form.register("displayName")} />}
+        {(control) => <Input {...control} autoComplete="name" {...register("displayName")} />}
       </Field>
       <div className="grid gap-1.5 text-sm">
         <span className="font-medium">Email</span>

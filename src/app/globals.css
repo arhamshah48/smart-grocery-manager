@@ -158,6 +158,10 @@
   }
   html {
     -webkit-text-size-adjust: 100%;
+    /* Keeps whatever has the focus out from under the bars that phones have at both ends. */
+    @media (width < 64rem) {
+      scroll-padding: calc(4rem + env(safe-area-inset-top)) 0 calc(5rem + env(safe-area-inset-bottom));
+    }
   }
   body {
     background: var(--background);

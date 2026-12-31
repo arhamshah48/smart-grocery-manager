@@ -23,20 +23,7 @@ export interface Module {
 
 export const MODULES = {
   dashboard: { href: "/dashboard", label: "Dashboard", shortLabel: "Home", icon: House },
-  inventory: {
-    href: "/inventory",
-    label: "Inventory",
-    shortLabel: "Inventory",
-    icon: Refrigerator,
-    planned: {
-      summary: "Everything in the fridge, freezer and pantry, with dates",
-      features: [
-        "Keep each purchase separate, so older milk is used before newer milk",
-        "See what is running low and what needs using soon",
-        "Use, move or throw out part of an item, with a history of every change",
-      ],
-    },
-  },
+  inventory: { href: "/inventory", label: "Inventory", shortLabel: "Inventory", icon: Refrigerator },
   shopping: {
     href: "/shopping",
     label: "Shopping lists",

@@ -56,7 +56,7 @@ interface InviteFormProps {
 }
 
 function InviteForm({ householdId, myRole, onInvited }: InviteFormProps) {
-  const { form, onSubmit, isPending, failure, fieldError } = useActionForm({
+  const { form, register, onSubmit, isPending, failure, fieldError } = useActionForm({
     schema: inviteSchema,
     defaultValues: { email: "", role: "member" },
     action: (values) => inviteAction(householdId, values),
@@ -69,12 +69,12 @@ function InviteForm({ householdId, myRole, onInvited }: InviteFormProps) {
       <FormError>{failure?.message}</FormError>
       <Field label="Their email" error={fieldError("email")}>
         {(control) => (
-          <Input {...control} type="email" inputMode="email" autoComplete="off" {...form.register("email")} />
+          <Input {...control} type="email" inputMode="email" autoComplete="off" {...register("email")} />
         )}
       </Field>
       <Field label="Role" hint={`${ROLE_DESCRIPTIONS[role]}.`} error={fieldError("role")}>
         {(control) => (
-          <Select {...control} {...form.register("role")}>
+          <Select {...control} {...register("role")}>
             {invitableRoles(myRole).map((option) => (
               <option key={option} value={option}>
                 {ROLE_LABELS[option]}
