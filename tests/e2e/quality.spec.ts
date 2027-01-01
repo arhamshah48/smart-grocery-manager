@@ -107,7 +107,8 @@ async function expectAccessible(page: Page, where: string, { except = [] as stri
     .disableRules(except)
     .analyze();
   const problems = violations.map(
-    ({ id, nodes }) => `${id}: ${nodes.map(({ target }) => target.join(" ")).join(", ")}`,
+    ({ id, nodes }) =>
+      `${id}: ${nodes.map(({ target, any }) => `${target.join(" ")} ${JSON.stringify(any[0]?.data ?? "")}`).join(", ")}`,
   );
   expect.soft(problems, where).toEqual([]);
 }
