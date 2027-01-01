@@ -51,7 +51,7 @@ Typing several things at once was planned here. Shopping lists in phase 4 do tha
 - [x] Spending by month, category and store, a monthly budget and a chart
 - [x] Choose who can see money, including receipts, prices on groceries and money in the history
 
-Adding from recipes and meal plans comes with those, in phases 5 and 6. Until live updates in phase 6, a list refreshes when someone comes back to it.
+Adding from recipes and meal plans comes with those, in phases 5 and 6.
 
 ## Phase 5: Kitchen Assistant
 
@@ -61,14 +61,19 @@ Adding from recipes and meal plans comes with those, in phases 5 and 6. Until li
 - [x] Chat that knows the household's groceries and can't change them
 - [x] Missing ingredients to a shopping list
 
-Not tested yet with a real AI provider, because that needs a key. Cooking a recipe, which takes its ingredients out of the kitchen, favourites and "plan my week" come with the planner in phase 6.
+Not tested yet with a real AI provider, because that needs a key. Cooking, favourites and planning a week came with phase 6.
 
 ## Phase 6: planning together
 
-- [ ] Weekly meal planner
-- [ ] Shopping from the plan, and ingredients used when a meal is cooked
-- [ ] Notifications
-- [ ] Live updates for lists and inventory
+- [x] Weekly meal planner for breakfast, lunch, dinner and snacks
+- [x] Suggestions for a week, in ordinary code, that someone checks before they are added
+- [x] Favourite recipes
+- [x] Shopping from the plan, where no two meals count on the same food
+- [x] Ingredients taken out when a meal is cooked, after someone confirms the amounts
+- [x] Notifications in the app: dates, low stock, budget and today's meals
+- [x] Live updates for inventory, lists, meals, recipes and money
+
+Notifications by email or on a locked phone aren't part of this. They need an email service and a scheduled job.
 
 ## Phase 7: ready for the public
 

@@ -17,14 +17,22 @@ export interface Module {
   /** For the bottom bar, where there is room for one short word. */
   shortLabel: string;
   icon: LucideIcon;
-  /** Set until the module is built. Its page then says what is coming instead of pretending to work. */
-  planned?: { summary: string; features: readonly string[] };
 }
 
 export const MODULES = {
   dashboard: { href: "/dashboard", label: "Dashboard", shortLabel: "Home", icon: House },
-  inventory: { href: "/inventory", label: "Inventory", shortLabel: "Inventory", icon: Refrigerator },
-  shopping: { href: "/shopping", label: "Shopping lists", shortLabel: "Shopping", icon: ShoppingBasket },
+  inventory: {
+    href: "/inventory",
+    label: "Inventory",
+    shortLabel: "Inventory",
+    icon: Refrigerator,
+  },
+  shopping: {
+    href: "/shopping",
+    label: "Shopping lists",
+    shortLabel: "Shopping",
+    icon: ShoppingBasket,
+  },
   kitchenAssistant: {
     href: "/kitchen-assistant",
     label: "Kitchen Assistant",
@@ -36,14 +44,6 @@ export const MODULES = {
     label: "Meal planner",
     shortLabel: "Planner",
     icon: CalendarDays,
-    planned: {
-      summary: "The week's meals, and the shopping they need",
-      features: [
-        "Plan breakfast, lunch, dinner and snacks for the week",
-        "Turn a plan into a shopping list of what is missing",
-        "Take ingredients out of the inventory once a meal is made",
-      ],
-    },
   },
   expenses: { href: "/expenses", label: "Expenses", shortLabel: "Expenses", icon: Wallet },
   household: { href: "/household", label: "Household", shortLabel: "Household", icon: Users },
@@ -59,7 +59,6 @@ export const BOTTOM_BAR_MODULES: readonly Module[] = [
 ];
 /** Behind "More" on phones: everything the bottom bar has no room for. */
 export const OVERFLOW_MODULES = SIDEBAR_MODULES.filter((module) => !BOTTOM_BAR_MODULES.includes(module));
-export const PLANNED_MODULES = SIDEBAR_MODULES.filter((module) => module.planned);
 
 export function isActivePath(pathname: string, href: string): boolean {
   return pathname === href || pathname.startsWith(`${href}/`);

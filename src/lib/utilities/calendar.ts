@@ -89,3 +89,31 @@ export function describePackageDate(
   if (dateType === "best_before") return `Best before ${day}`;
   return `${(daysLeft ?? 0) < 0 ? "Expired" : "Expires"} ${day}`;
 }
+
+/** The first day of the week this day is in. `startsOn` counts from Sunday, which is 0. */
+export function weekOf(date: string, startsOn: number): string {
+  const weekday = new Date(`${date}T00:00:00Z`).getUTCDay();
+  return addDays(date, -((weekday - startsOn + 7) % 7));
+}
+
+export const daysOfWeek = (week: string): string[] =>
+  Array.from({ length: 7 }, (_, day) => addDays(week, day));
+
+/** "Monday, January 4", or "Mon, Jan 4" where there is little room. */
+export function formatWeekday(date: string, locale: string, style: "full" | "short" = "full"): string {
+  const width = style === "full" ? "long" : "short";
+  return new Intl.DateTimeFormat(locale, {
+    weekday: width,
+    month: width,
+    day: "numeric",
+    timeZone: "UTC",
+  }).format(Date.parse(`${date}T00:00:00Z`));
+}
+
+/** "Jan 4 – 10, 2027", however the household's language writes it. */
+export function formatWeek(week: string, locale: string): string {
+  return new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "UTC" }).formatRange(
+    Date.parse(`${week}T00:00:00Z`),
+    Date.parse(`${addDays(week, 6)}T00:00:00Z`),
+  );
+}

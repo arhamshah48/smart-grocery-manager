@@ -75,6 +75,31 @@ export async function listKitchen(householdId: string): Promise<StockedItem[]> {
 const known = <K extends string>(record: Record<K, unknown>, keys: string[]) =>
   keys.filter((key): key is K => Object.hasOwn(record, key));
 
+/** The IDs of the recipes the household marked. */
+export const listFavourites = cache(async (householdId: string): Promise<Set<string>> => {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("favourite_recipes")
+    .select("recipe_id")
+    .eq("household_id", householdId);
+  if (error) throw new LoadError("favourite recipes", error);
+  return new Set(data.map((row) => row.recipe_id));
+});
+
+export async function setFavourite(
+  householdId: string,
+  recipeId: string,
+  isFavourite: boolean,
+): Promise<ActionResult> {
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("set_favourite_recipe", {
+    p_household_id: householdId,
+    p_recipe_id: recipeId,
+    p_is_favourite: isFavourite,
+  });
+  return error ? failureFrom("recipes.favourite", error) : success();
+}
+
 /** Nothing until someone has filled them in. */
 export const getFoodRules = cache(async (householdId: string): Promise<FoodRules | undefined> => {
   const supabase = await createClient();

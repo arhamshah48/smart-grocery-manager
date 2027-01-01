@@ -53,6 +53,9 @@ const DESCRIPTIONS: Record<string, (details: unknown, locale: string) => string>
     return `changed the household's ${list.format(new Set(fields.map((field) => FIELD_NAMES[field] ?? "settings")))}`;
   },
   "food_rules.changed": () => "changed what the household eats",
+  "meals.planned": () => "changed the meal plan",
+  "meal.cooked": (details) => `cooked ${entry(details)}`,
+  "meal.uncooked": (details) => `took back that ${entry(details)} was cooked`,
   "recipe.saved": (details) => `kept the recipe ${entry(details)}`,
   "recipe.deleted": (details) => `deleted the recipe ${entry(details)}`,
   "invitation.created": (details) =>

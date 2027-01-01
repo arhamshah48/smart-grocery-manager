@@ -1,4 +1,4 @@
-import { Check, Clock, ShoppingBasket } from "lucide-react";
+import { Check, Clock, Heart, ShoppingBasket } from "lucide-react";
 import type { Route } from "next";
 import Link from "next/link";
 import { type RecipeMatch, totalMinutes } from "@/lib/recipes/match";
@@ -7,17 +7,27 @@ import { cn } from "@/lib/utilities/cn";
 import { describeMinutes, describeNeeds, describeUse } from "./describe-match";
 import { DishPicture } from "./dish-picture";
 
-export function RecipeGrid({ matches }: { matches: RecipeMatch[] }) {
+interface RecipeGridProps {
+  matches: RecipeMatch[];
+  /** IDs of the recipes the household marked. */
+  favourites?: ReadonlySet<string>;
+}
+
+export function RecipeGrid({ matches, favourites }: RecipeGridProps) {
   return (
     <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
       {matches.map((match) => (
-        <RecipeCard key={match.recipe.id} match={match} />
+        <RecipeCard
+          key={match.recipe.id}
+          match={match}
+          isFavourite={favourites?.has(match.recipe.id) ?? false}
+        />
       ))}
     </ul>
   );
 }
 
-function RecipeCard({ match }: { match: RecipeMatch }) {
+function RecipeCard({ match, isFavourite }: { match: RecipeMatch; isFavourite: boolean }) {
   const { recipe, toBuy, usesSoon, rules } = match;
   const Icon = toBuy.length > 0 ? ShoppingBasket : Check;
   return (
@@ -38,6 +48,9 @@ function RecipeCard({ match }: { match: RecipeMatch }) {
             {describeMinutes(totalMinutes(recipe))}
           </span>
           <span>{recipe.cuisine}</span>
+          {isFavourite && (
+            <Heart className="size-3.5 fill-current text-primary" role="img" aria-label="Favourite" />
+          )}
           {recipe.source === "ai" && <AiLabel />}
         </p>
         <p className="flex items-start gap-2 text-sm">

@@ -33,6 +33,9 @@ const SIGNED_IN = [
   "/kitchen-assistant?show=soon",
   "/kitchen-assistant?show=new",
   "/kitchen-assistant/recipes/c0000000-0000-4000-8000-000000000001",
+  "/meal-planner",
+  "/meal-planner?week=2020-01-01",
+  "/notifications",
   "/expenses",
   "/expenses?month=2020-01",
   "/expenses/new",
@@ -46,7 +49,11 @@ async function stockTheKitchen(person: TestPerson, householdId: string) {
   await addGroceries(person, householdId, long, { place: "Kitchen cabinet" });
   const [first] = await Promise.all([
     addGroceries(person, householdId, long, { daysLeft: 2, place: "Kitchen cabinet" }),
-    addGroceries(person, householdId, "Formula", { daysLeft: -3, dateType: "expiry", place: "Pantry" }),
+    addGroceries(person, householdId, "Formula", {
+      daysLeft: -3,
+      dateType: "expiry",
+      place: "Pantry",
+    }),
     addGroceries(person, householdId, "Yogurt", { daysLeft: -1, quantity: 750.125, unit: "g" }),
     addGroceries(person, householdId, "Spinach", { daysLeft: 0 }),
     addGroceries(person, householdId, "Tofu", { daysLeft: 6 }),
@@ -188,7 +195,9 @@ for (const colorScheme of ["light", "dark"] as const) {
     const chooser = page.waitForEvent("filechooser");
     await page.getByRole("button", { name: "Choose a photo or PDF" }).click();
     await (await chooser).setFiles("tests/fixtures/receipt-photo.jpg");
-    await expect(page.getByRole("heading", { name: "Check the receipt" })).toBeVisible({ timeout: 25_000 });
+    await expect(page.getByRole("heading", { name: "Check the receipt" })).toBeVisible({
+      timeout: 25_000,
+    });
     await expectNoSidewaysScroll(page, "checking a receipt");
     await page.getByRole("button", { name: "Edit Cheddar old" }).click();
     await page.getByRole("button", { name: /^Save and add/ }).click();

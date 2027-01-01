@@ -66,6 +66,7 @@ export function findRecipes({ matches, rules }: Omit<KitchenFacts, "stock">, wis
     : [...groups.now, ...groups.almost, ...groups.new];
 }
 
+const ASKS_TO_PLAN = /\b(?:plan|planning)\b.*\b(?:week|meals?|days?)\b|\bmeal plan\b/i;
 const ASKS_TO_SWAP = /\b(replace|instead of|substitut\w*|swap|without|out of|don't have|do not have)\b/i;
 const ASKS_WHAT_IS_MISSING = /\b(missing|need (?:for|to buy)|buy for|short of)\b/i;
 
@@ -74,6 +75,15 @@ const ASKS_WHAT_IS_MISSING = /\b(missing|need (?:for|to buy)|buy for|short of)\b
  * people get while no AI is set up, and when the one that is can't be reached.
  */
 export function answerPlainly(question: string, kitchen: KitchenFacts): PlainAnswer {
+  if (ASKS_TO_PLAN.test(question)) {
+    return {
+      text:
+        "The meal planner can suggest a whole week from what is in your kitchen, and you choose what to keep. " +
+        "Open Meal planner and press Suggest meals.",
+      recipeIds: [],
+    };
+  }
+
   const named = findNamedRecipe(question, kitchen.matches);
   if (named && ASKS_WHAT_IS_MISSING.test(question)) return describeMissing(named);
 
@@ -154,7 +164,10 @@ function describeMissing({ recipe, toBuy, toCheck, rules }: RecipeMatch): PlainA
       : `You have everything ${recipe.title} needs.`,
     toCheck.length > 0 && `Check that there is enough ${names(toCheck)}.`,
   ];
-  return { text: text.filter(Boolean).join(" "), recipeIds: rules.conflicts.length > 0 ? [] : [recipe.id] };
+  return {
+    text: text.filter(Boolean).join(" "),
+    recipeIds: rules.conflicts.length > 0 ? [] : [recipe.id],
+  };
 }
 
 function describeSwaps(key: IngredientKey, { stock, rules }: KitchenFacts): PlainAnswer {

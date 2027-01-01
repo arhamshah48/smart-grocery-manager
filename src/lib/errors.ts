@@ -51,6 +51,7 @@ const MESSAGES = {
   too_many_lists: "Twenty lists is the most a household can have. Remove one first.",
   list_full: "There are 300 things on this list, which is the most. Take some off first.",
   too_many_recipes: "Two hundred saved recipes is the most a household can have. Delete one first.",
+  already_cooked: "This meal is marked as cooked. Undo that first to change it.",
   already_put_away: "Someone has changed the list since you opened this. Go back to it to see what's left.",
 } as const;
 

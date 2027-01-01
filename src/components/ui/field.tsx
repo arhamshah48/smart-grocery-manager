@@ -11,6 +11,8 @@ interface ControlProps {
 
 interface FieldProps {
   label: string;
+  /** For rows in a list, where what is next to it says the same. Screen readers still get it. */
+  hideLabel?: boolean;
   hint?: ReactNode;
   error?: string;
   className?: string;
@@ -18,7 +20,7 @@ interface FieldProps {
 }
 
 /** Ties a label, hint and error to one control, so they are read out together. */
-export function Field({ label, hint, error, className, children }: FieldProps) {
+export function Field({ label, hideLabel, hint, error, className, children }: FieldProps) {
   const id = useId();
   const hintId = `${id}-hint`;
   const errorId = `${id}-error`;
@@ -26,7 +28,7 @@ export function Field({ label, hint, error, className, children }: FieldProps) {
 
   return (
     <div className={cn("grid gap-1.5", className)}>
-      <label htmlFor={id} className="text-sm font-medium">
+      <label htmlFor={id} className={hideLabel ? "sr-only" : "text-sm font-medium"}>
         {label}
       </label>
       {children({ id, "aria-invalid": error ? true : undefined, "aria-describedby": describedBy })}

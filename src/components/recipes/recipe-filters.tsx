@@ -1,6 +1,6 @@
 "use client";
 
-import { Search } from "lucide-react";
+import { Heart, Search } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useOptimistic, useRef, useState, useTransition } from "react";
 import { Input, Select } from "@/components/ui/input";
@@ -71,7 +71,7 @@ export function RecipeFilters({ filters, counts }: { filters: Shown; counts: Rec
           event.preventDefault();
           apply({});
         }}
-        className="grid grid-cols-2 gap-2 sm:grid-cols-[1fr_10rem_10rem]"
+        className="grid grid-cols-2 gap-2 sm:grid-cols-[1fr_9rem_9rem_auto]"
       >
         <div className="relative col-span-full sm:col-span-1">
           <Search
@@ -115,6 +115,20 @@ export function RecipeFilters({ filters, counts }: { filters: Shown; counts: Rec
             </option>
           ))}
         </Select>
+        <button
+          type="button"
+          aria-pressed={shown.favourites === true}
+          onClick={() => apply({ favourites: shown.favourites ? undefined : true })}
+          className={cn(
+            "col-span-full flex h-11 items-center justify-center gap-2 rounded-control border px-3.5 text-sm transition duration-200 active:scale-[0.98] sm:col-span-1 lg:h-9",
+            shown.favourites
+              ? "border-primary bg-accent font-medium text-accent-foreground"
+              : "border-border bg-card hover:border-foreground/25",
+          )}
+        >
+          <Heart className={cn("size-4", shown.favourites && "fill-current")} aria-hidden />
+          Favourites
+        </button>
       </form>
     </search>
   );

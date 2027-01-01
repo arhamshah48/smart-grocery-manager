@@ -104,6 +104,40 @@ export type Database = {
           },
         ];
       };
+      favourite_recipes: {
+        Row: {
+          created_at: string;
+          household_id: string;
+          recipe_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          household_id: string;
+          recipe_id: string;
+        };
+        Update: {
+          created_at?: string;
+          household_id?: string;
+          recipe_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "favourite_recipes_household_id_fkey";
+            columns: ["household_id"];
+            isOneToOne: false;
+            referencedRelation: "households";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "favourite_recipes_recipe_id_fkey";
+            columns: ["recipe_id"];
+            isOneToOne: false;
+            referencedRelation: "recipes";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       food_rules: {
         Row: {
           allergies: string[];
@@ -594,6 +628,142 @@ export type Database = {
             isOneToOne: true;
             referencedRelation: "inventory_movements";
             referencedColumns: ["household_id", "id"];
+          },
+        ];
+      };
+      meal_plans: {
+        Row: {
+          cooked_at: string | null;
+          created_at: string;
+          created_by: string | null;
+          household_id: string;
+          id: string;
+          meal_type: Database["public"]["Enums"]["meal_type"];
+          planned_on: string;
+          recipe_id: string | null;
+          servings: number;
+          title: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          cooked_at?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          household_id: string;
+          id: string;
+          meal_type: Database["public"]["Enums"]["meal_type"];
+          planned_on: string;
+          recipe_id?: string | null;
+          servings: number;
+          title: string;
+          updated_at?: string;
+        };
+        Update: {
+          cooked_at?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          household_id?: string;
+          id?: string;
+          meal_type?: Database["public"]["Enums"]["meal_type"];
+          planned_on?: string;
+          recipe_id?: string | null;
+          servings?: number;
+          title?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "meal_plans_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "meal_plans_household_id_fkey";
+            columns: ["household_id"];
+            isOneToOne: false;
+            referencedRelation: "households";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "meal_plans_recipe_id_fkey";
+            columns: ["recipe_id"];
+            isOneToOne: false;
+            referencedRelation: "recipes";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      meal_uses: {
+        Row: {
+          household_id: string;
+          meal_id: string;
+          movement_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          household_id: string;
+          meal_id: string;
+          movement_id: string;
+        };
+        Update: {
+          household_id?: string;
+          meal_id?: string;
+          movement_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "meal_uses_meal_fkey";
+            columns: ["household_id", "meal_id"];
+            isOneToOne: false;
+            referencedRelation: "meal_plans";
+            referencedColumns: ["household_id", "id"];
+          },
+          {
+            foreignKeyName: "meal_uses_movement_fkey";
+            columns: ["household_id", "movement_id"];
+            isOneToOne: true;
+            referencedRelation: "inventory_movements";
+            referencedColumns: ["household_id", "id"];
+          },
+        ];
+      };
+      notification_reads: {
+        Row: {
+          household_id: string;
+          key: string;
+          read_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          household_id: string;
+          key: string;
+          read_at?: string;
+          user_id: string;
+        };
+        Update: {
+          household_id?: string;
+          key?: string;
+          read_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "notification_reads_household_id_fkey";
+            columns: ["household_id"];
+            isOneToOne: false;
+            referencedRelation: "households";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "notification_reads_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
           },
         ];
       };
@@ -1738,8 +1908,14 @@ export type Database = {
         };
         Returns: string;
       };
+      add_meals: { Args: { p_household_id: string; p_meals: Json }; Returns: number };
       add_receipt: {
-        Args: { p_content_hash: string; p_file_size: number; p_file_type: string; p_household_id: string };
+        Args: {
+          p_content_hash: string;
+          p_file_size: number;
+          p_file_type: string;
+          p_household_id: string;
+        };
         Returns: {
           content_hash: string;
           created_at: string;
@@ -1805,6 +1981,7 @@ export type Database = {
         };
         Returns: string;
       };
+      cook_meal: { Args: { p_meal_id: string; p_uses: Json }; Returns: undefined };
       count_question: { Args: { p_household_id: string }; Returns: undefined };
       create_household: {
         Args: {
@@ -1874,6 +2051,10 @@ export type Database = {
         };
         Returns: undefined;
       };
+      mark_notifications_read: {
+        Args: { p_household_id: string; p_keys: string[] };
+        Returns: undefined;
+      };
       preview_household_invitation: {
         Args: { p_token: string };
         Returns: {
@@ -1900,7 +2081,11 @@ export type Database = {
         Returns: string;
       };
       remove_household_member: { Args: { p_member_id: string }; Returns: undefined };
-      remove_inventory_batch: { Args: { p_batch_id: string; p_request_id: string }; Returns: string };
+      remove_inventory_batch: {
+        Args: { p_batch_id: string; p_request_id: string };
+        Returns: string;
+      };
+      remove_meal: { Args: { p_meal_id: string }; Returns: undefined };
       remove_product: { Args: { p_product_id: string }; Returns: undefined };
       remove_product_category: { Args: { p_category_id: string }; Returns: undefined };
       remove_shopping_item: { Args: { p_item_id: string }; Returns: undefined };
@@ -1934,13 +2119,26 @@ export type Database = {
         };
         Returns: undefined;
       };
-      save_recipe: { Args: { p_household_id: string; p_recipe: Json; p_recipe_id: string }; Returns: string };
+      save_recipe: {
+        Args: { p_household_id: string; p_recipe: Json; p_recipe_id: string };
+        Returns: string;
+      };
       set_budget: { Args: { p_amount?: number; p_household_id: string }; Returns: undefined };
-      set_money_visibility: {
-        Args: { p_household_id: string; p_minimum_role: Database["public"]["Enums"]["household_role"] };
+      set_favourite_recipe: {
+        Args: { p_household_id: string; p_is_favourite: boolean; p_recipe_id: string };
         Returns: undefined;
       };
-      set_shopping_item_bought: { Args: { p_is_bought: boolean; p_item_id: string }; Returns: undefined };
+      set_money_visibility: {
+        Args: {
+          p_household_id: string;
+          p_minimum_role: Database["public"]["Enums"]["household_role"];
+        };
+        Returns: undefined;
+      };
+      set_shopping_item_bought: {
+        Args: { p_is_bought: boolean; p_item_id: string };
+        Returns: undefined;
+      };
       start_receipt_reading: { Args: { p_receipt_id: string }; Returns: string };
       transfer_inventory_batch: {
         Args: {
@@ -1952,7 +2150,11 @@ export type Database = {
         };
         Returns: string;
       };
-      undo_inventory_movement: { Args: { p_movement_id: string; p_request_id: string }; Returns: string };
+      undo_cooking: { Args: { p_meal_id: string }; Returns: undefined };
+      undo_inventory_movement: {
+        Args: { p_movement_id: string; p_request_id: string };
+        Returns: string;
+      };
       update_household_settings: {
         Args: {
           p_country_code: string;
@@ -1975,6 +2177,17 @@ export type Database = {
           p_price?: number;
           p_purchased_on?: string;
           p_use_by_date?: string;
+        };
+        Returns: undefined;
+      };
+      update_meal: {
+        Args: {
+          p_meal_id: string;
+          p_meal_type: Database["public"]["Enums"]["meal_type"];
+          p_planned_on: string;
+          p_recipe_id?: string;
+          p_servings: number;
+          p_title?: string;
         };
         Returns: undefined;
       };

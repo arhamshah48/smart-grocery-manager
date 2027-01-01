@@ -1,10 +1,12 @@
 interface CspOptions {
   nonce: string;
+  /** Where live updates come from. Nothing until the app is set up. */
+  supabaseUrl?: string;
   isDevelopment: boolean;
   isHttps: boolean;
 }
 
-export function contentSecurityPolicy({ nonce, isDevelopment, isHttps }: CspOptions): string {
+export function contentSecurityPolicy({ nonce, supabaseUrl, isDevelopment, isHttps }: CspOptions): string {
   const directives = [
     "default-src 'self'",
     // React needs eval for its error overlay in development only.
@@ -13,8 +15,8 @@ export function contentSecurityPolicy({ nonce, isDevelopment, isHttps }: CspOpti
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' blob: data:",
     "font-src 'self'",
-    // The browser talks only to this app. Realtime will need the Supabase address here in phase 6.
-    `connect-src 'self'${isDevelopment ? " ws:" : ""}`,
+    // The browser talks only to this app, and listens to Supabase for changes.
+    `connect-src 'self'${supabaseUrl ? ` ${new URL(supabaseUrl).origin.replace(/^http/, "ws")}` : ""}${isDevelopment ? " ws:" : ""}`,
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",

@@ -36,7 +36,7 @@ ESLint stops components from importing Supabase or environment variables. Servic
 
 ## Decisions
 
-**Server rendering with server actions, no browser Supabase client.** Tokens stay in cookies that the app's own code handles, there is no second way into the data to secure, and pages arrive with their content. Realtime in phase 6 will need a browser connection. It will be read-only and limited to the tables that need it.
+**Server rendering with server actions, no browser Supabase client.** Tokens stay in cookies that the app's own code handles, there is no second way into the data to secure, and pages arrive with their content. The one exception is a connection that listens for changes. It carries no data, only the name of what changed, and the page then loads again through the server. For that the browser asks `/live-token` for its own short-lived access token. Pages where someone is filling something in aren't refreshed (`src/lib/live/pages.ts`). Without the connection everything still works, and a page catches up when someone comes back to it.
 
 **Rules live in Postgres.** Permissions in the interface only decide which buttons to show. If the interface has a bug, or someone calls the API directly, the database still refuses.
 

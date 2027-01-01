@@ -3,9 +3,11 @@ import type { Metadata, Route } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PageHeader, Shelf } from "@/components/layout/page";
+import { AddToPlan } from "@/components/planner/add-to-plan";
 import { DeleteRecipe } from "@/components/recipes/delete-recipe";
 import { describeMinutes } from "@/components/recipes/describe-match";
 import { DishPicture } from "@/components/recipes/dish-picture";
+import { FavouriteButton } from "@/components/recipes/favourite-button";
 import { IngredientList } from "@/components/recipes/ingredient-list";
 import { AiLabel } from "@/components/recipes/recipe-card";
 import { RuleNotes } from "@/components/recipes/rule-notes";
@@ -16,10 +18,11 @@ import { canChangeGroceries } from "@/lib/permissions/roles";
 import { toShoppingAmount } from "@/lib/recipes/amounts";
 import type { RecipeMatch } from "@/lib/recipes/match";
 import { describeAllergens } from "@/lib/recipes/rules";
+import { addDays, todayIn } from "@/lib/utilities/calendar";
 import { idSchema } from "@/lib/validation/households";
 import { servingsSchema } from "@/lib/validation/recipes";
 import { requireHousehold } from "@/services/households/household-service";
-import { findRecipeMatch } from "@/services/recipes/recipe-service";
+import { findRecipeMatch, listFavourites } from "@/services/recipes/recipe-service";
 import { listShoppingLists } from "@/services/shopping/shopping-service";
 
 export const metadata: Metadata = { title: "Recipe" };
@@ -34,9 +37,10 @@ export default async function RecipePage({
   const id = idSchema.safeParse((await params).recipeId);
   if (!id.success) notFound();
   const household = await requireHousehold();
-  const [match, lists] = await Promise.all([
+  const [match, lists, favourites] = await Promise.all([
     findRecipeMatch(household.id, id.data, servingsSchema.parse((await searchParams).servings)),
     listShoppingLists(household.id),
+    listFavourites(household.id),
   ]);
   if (!match) notFound();
   const { recipe, ingredients, toBuy, rules } = match;
@@ -48,19 +52,35 @@ export default async function RecipePage({
         title={recipe.title}
         description={recipe.summary}
         action={
-          canChange &&
-          toBuy.length > 0 &&
-          rules.conflicts.length === 0 && (
-            <AddAllToListButton
-              variant="primary"
-              lists={lists}
-              label={`Add ${toBuy.length} to list`}
-              name={`Add ${toBuy.length} to list: ${list.format(toBuy.map(({ name }) => name))}`}
-              items={toBuy.map(({ name, missing }) => ({
-                name,
-                ...(missing && toShoppingAmount(missing)),
-              }))}
-            />
+          canChange && (
+            <div className="flex flex-wrap gap-2">
+              <FavouriteButton
+                householdId={household.id}
+                recipeId={recipe.id}
+                isFavourite={favourites.has(recipe.id)}
+              />
+              {rules.conflicts.length === 0 && (
+                <AddToPlan
+                  householdId={household.id}
+                  recipe={{ id: recipe.id, title: recipe.title, mealType: recipe.mealTypes[0]! }}
+                  servings={match.servings}
+                  days={Array.from({ length: 14 }, (_, day) => addDays(todayIn(household.timezone), day))}
+                  locale={household.locale}
+                />
+              )}
+              {toBuy.length > 0 && rules.conflicts.length === 0 && (
+                <AddAllToListButton
+                  variant="primary"
+                  lists={lists}
+                  label={`Add ${toBuy.length} to list`}
+                  name={`Add ${toBuy.length} to list: ${list.format(toBuy.map(({ name }) => name))}`}
+                  items={toBuy.map(({ name, missing }) => ({
+                    name,
+                    ...(missing && toShoppingAmount(missing)),
+                  }))}
+                />
+              )}
+            </div>
           )
         }
       />

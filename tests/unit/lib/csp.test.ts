@@ -13,6 +13,15 @@ describe("contentSecurityPolicy", () => {
     expect(production).toContain("frame-ancestors 'none'");
   });
 
+  it("lets the browser listen to Supabase, and talk to nobody else", () => {
+    const connect = (supabaseUrl?: string) =>
+      contentSecurityPolicy({ nonce: "abc", supabaseUrl, isDevelopment: false, isHttps: true })
+        .split("; ")
+        .find((directive) => directive.startsWith("connect-src"));
+    expect(connect("https://abc.supabase.co")).toBe("connect-src 'self' wss://abc.supabase.co");
+    expect(connect()).toBe("connect-src 'self'");
+  });
+
   it("only forces HTTPS when the app is served over it", () => {
     expect(production).toContain("upgrade-insecure-requests");
     expect(contentSecurityPolicy({ nonce: "abc", isDevelopment: false, isHttps: false })).not.toContain(

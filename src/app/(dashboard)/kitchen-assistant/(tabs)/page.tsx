@@ -13,7 +13,7 @@ import {
 import { wordsIn } from "@/lib/recipes/identify";
 import { type RecipeFilters as Filters, recipeFiltersSchema } from "@/lib/validation/recipes";
 import { requireHousehold } from "@/services/households/household-service";
-import { matchKitchen } from "@/services/recipes/recipe-service";
+import { listFavourites, matchKitchen } from "@/services/recipes/recipe-service";
 
 export const metadata: Metadata = { title: MODULES.kitchenAssistant.label };
 
@@ -27,15 +27,20 @@ const EMPTY: Record<RecipeGroup, string> = {
 export default async function KitchenAssistantPage({ searchParams }: PageProps<"/kitchen-assistant">) {
   const filters = recipeFiltersSchema.parse(await searchParams);
   const household = await requireHousehold();
-  const { matches, rules, hasRules, stock } = await matchKitchen(household.id);
+  const [{ matches, rules, hasRules, stock }, favourites] = await Promise.all([
+    matchKitchen(household.id),
+    listFavourites(household.id),
+  ]);
   const { leftOut, ...groups } = groupRecipes(
-    matches.filter((match) => fits(match, filters)),
+    matches.filter(
+      (match) => fits(match, filters) && (!filters.favourites || favourites.has(match.recipe.id)),
+    ),
     rules.cuisines,
   );
   const names = Object.keys(RECIPE_GROUPS) as RecipeGroup[];
   const show = filters.show ?? names.find((name) => groups[name].length > 0) ?? "now";
   const shown = groups[show];
-  const isFiltered = Boolean(filters.q || filters.meal || filters.minutes);
+  const isFiltered = Boolean(filters.q || filters.meal || filters.minutes || filters.favourites);
 
   return (
     <>
@@ -57,14 +62,16 @@ export default async function KitchenAssistantPage({ searchParams }: PageProps<"
         }}
       />
       {shown.length > 0 ? (
-        <RecipeGrid matches={shown} />
+        <RecipeGrid matches={shown} favourites={favourites} />
       ) : (
         <p role="status" className="max-w-prose border-t border-border pt-7 text-muted-foreground">
-          {isFiltered
-            ? "No recipe here matches that. Try another group, or a wider search."
-            : stock.length === 0 && show !== "new"
-              ? "There is nothing in the kitchen yet. Add groceries, and recipes that use them show up here."
-              : EMPTY[show]}
+          {filters.favourites && favourites.size === 0
+            ? "No favourites yet. Open a recipe and tap the heart to keep it here."
+            : isFiltered
+              ? "No recipe here matches that. Try another group, or a wider search."
+              : stock.length === 0 && show !== "new"
+                ? "There is nothing in the kitchen yet. Add groceries, and recipes that use them show up here."
+                : EMPTY[show]}
         </p>
       )}
       {leftOut > 0 && (

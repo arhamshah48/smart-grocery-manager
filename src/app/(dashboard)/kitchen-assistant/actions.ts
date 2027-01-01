@@ -35,6 +35,21 @@ export async function saveRecipeAction(
   return result;
 }
 
+export async function setFavouriteAction(
+  householdId: unknown,
+  recipeId: unknown,
+  isFavourite: unknown,
+): Promise<ActionResult> {
+  await requireUser();
+  const household = parseInput(idSchema, householdId);
+  if (!household.ok) return household;
+  const id = parseInput(idSchema, recipeId);
+  if (!id.ok) return id;
+  const result = await recipes.setFavourite(household.data, id.data, isFavourite === true);
+  if (result.ok) refresh();
+  return result;
+}
+
 export async function deleteRecipeAction(recipeId: unknown): Promise<ActionResult> {
   await requireUser();
   const id = parseInput(idSchema, recipeId);

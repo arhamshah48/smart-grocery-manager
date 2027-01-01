@@ -35,6 +35,8 @@ Then, in the dashboard under Authentication:
 
 Under API settings, expose only the `public` schema. The migrations create the private `receipts` bucket and its rules, so there is nothing to set up under Storage.
 
+Live updates need nothing either, because the migrations create their rules. Under Realtime settings, turn off **Allow public access**, so only private topics exist. On the free plan at most 200 pages can listen at once. The others still work, and catch up when someone comes back to them.
+
 ## 2. Vercel
 
 Import the repository and set these for Production and Preview:

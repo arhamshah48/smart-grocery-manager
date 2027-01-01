@@ -17,7 +17,7 @@ export function NavList({ show, onNavigate }: NavListProps) {
 
   return (
     <ul className="glide grid gap-0.5">
-      {modules.map(({ href, label, icon: Icon, planned }) => {
+      {modules.map(({ href, label, icon: Icon }) => {
         const isActive = isActivePath(pathname, href);
         return (
           <li key={href}>
@@ -32,7 +32,6 @@ export function NavList({ show, onNavigate }: NavListProps) {
             >
               <Icon className={cn("size-4.5 shrink-0", !isActive && "text-muted-foreground")} aria-hidden />
               {label}
-              {planned && <span className="ml-auto text-xs text-muted-foreground">Soon</span>}
             </Link>
           </li>
         );

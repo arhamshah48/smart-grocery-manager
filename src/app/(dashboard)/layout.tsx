@@ -1,10 +1,14 @@
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { type ReactNode, Suspense } from "react";
 import { BottomBar } from "@/components/layout/bottom-bar";
 import { HouseholdSwitcher } from "@/components/layout/household-switcher";
 import { LogoMark } from "@/components/layout/logo";
 import { NavList } from "@/components/layout/nav-list";
 import { UserMenu } from "@/components/layout/user-menu";
+import { LiveUpdates } from "@/components/live/live-updates";
+import { Bell, BellLink } from "@/components/notifications/bell";
+import { supabaseEnv } from "@/lib/env";
+import { canSeeMoney } from "@/lib/permissions/roles";
 import { requireUser } from "@/services/auth/session";
 import { listMyHouseholds, requireHousehold } from "@/services/households/household-service";
 import { getDisplayName } from "@/services/profiles/profile-service";
@@ -20,6 +24,12 @@ export default async function DashboardLayout({ children }: { children: ReactNod
     current: { id: household.id, name: household.name },
     households: myHouseholds.map(({ id, name }) => ({ id, name })),
   };
+
+  const bell = (
+    <Suspense fallback={<BellLink />}>
+      <Bell household={household} />
+    </Suspense>
+  );
 
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[16.5rem_minmax(0,1fr)]">
@@ -44,8 +54,11 @@ export default async function DashboardLayout({ children }: { children: ReactNod
         <nav aria-label="Main">
           <NavList show="all" />
         </nav>
-        <div className="mt-auto">
-          <UserMenu name={name} email={user.email} />
+        <div className="mt-auto flex items-center gap-1">
+          <div className="min-w-0 flex-1">
+            <UserMenu name={name} email={user.email} />
+          </div>
+          {bell}
         </div>
       </aside>
 
@@ -53,7 +66,10 @@ export default async function DashboardLayout({ children }: { children: ReactNod
         <header className="sticky top-0 z-30 px-3 pt-[max(0.5rem,env(safe-area-inset-top))] lg:hidden">
           <div className="flex items-center justify-between gap-2 rounded-panel glass px-1.5 py-0.5">
             <HouseholdSwitcher {...switcher} />
-            <UserMenu name={name} email={user.email} isCompact />
+            <div className="flex items-center">
+              {bell}
+              <UserMenu name={name} email={user.email} isCompact />
+            </div>
           </div>
         </header>
         <main
@@ -65,6 +81,12 @@ export default async function DashboardLayout({ children }: { children: ReactNod
         </main>
       </div>
       <BottomBar />
+      <LiveUpdates
+        key={household.id}
+        householdId={household.id}
+        canSeeMoney={canSeeMoney(household)}
+        {...supabaseEnv()}
+      />
     </div>
   );
 }

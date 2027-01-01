@@ -154,9 +154,15 @@ Differences from the first design: food rules belong to the household and not to
 
 ## Phase 6: planning and notifications
 
-**`meal_plans`**: `planned_on`, `meal_type` (breakfast, lunch, dinner, snack), `recipe_id`, `title`, `servings`, `status` (planned, cooked, skipped), `cooked_at`, `created_by`.
+**`meal_plans`**: `id` (chosen by the app, so a repeated request adds nothing), `planned_on`, `meal_type`, `recipe_id`, `title`, `servings`, `cooked_at`, `created_by`. Without a recipe it is only a name, such as "Leftovers". Several meals can share a slot, and the title stays when a recipe is deleted. Written only through `add_meals`, `update_meal` and `remove_meal`.
 
-**`notifications`**: `user_id`, `kind`, `details`, `dedupe_key`, `read_at`. `dedupe_key` is unique per person, so nobody hears about the same carton twice.
+**`meal_uses`**: which inventory movements came from cooking a meal. `cook_meal` takes out everything someone confirmed, from whatever has to be used first and never from what has expired, and marks the meal, or does neither. `undo_cooking` puts it all back, unless any of it has changed since.
+
+**`favourite_recipes`**: the recipes a household marked.
+
+**`notification_reads`**: `user_id`, `household_id`, `key`, `read_at`. Notifications themselves aren't stored, which differs from the first design. They are worked out from what is in the kitchen, so one about a carton goes away when the carton does, and no scheduled job can fall behind. `key` names one and changes when there is something new to say. Each person sees only their own.
+
+**Live updates** use Supabase Realtime. Triggers call `private.announce_change` once for each statement, which sends the name of the part that changed (`inventory`, `shopping`, `meals`, `recipes`, `household`) to the private topic `household:<id>`. Changes to money go to `household:<id>:money`. A policy on `realtime.messages` decides who may listen, and no policy lets anyone send.
 
 ## Changing the database
 

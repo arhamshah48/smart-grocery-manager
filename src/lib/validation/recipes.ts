@@ -54,6 +54,11 @@ export const recipeFiltersSchema = z.object({
     .refine((value) => (MINUTES as readonly number[]).includes(value))
     .optional()
     .catch(undefined),
+  favourites: z
+    .literal("1")
+    .transform(() => true)
+    .optional()
+    .catch(undefined),
 });
 export type RecipeFilters = z.output<typeof recipeFiltersSchema>;
 

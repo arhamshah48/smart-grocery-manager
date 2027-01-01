@@ -17,6 +17,8 @@
 | Money shown to people it isn't meant for | An owner picks the lowest role. Policies on purchases, receipts, files, prices, budgets and the history check it. | `money_test.sql`, `shopping-and-money.test.ts`, `expenses.spec.ts` |
 | The AI suggesting something a household can't eat | Recipes are checked in ordinary code before it sees them and again before its answer is shown. A recipe it writes that breaks a rule isn't shown. | `recipe-match.test.ts`, `recipe-answer.test.ts`, `kitchen.spec.ts` |
 | The AI changing something, or being tricked by text in a name | It has no tools and no access to the database. Its answer is checked against a schema and shown as plain text. Keeping a recipe takes a person. | `claude-assistant.test.ts`, `recipes_test.sql` |
+| Someone listening to another household's live updates | Private topics with a policy on `realtime.messages`. Messages say only which part changed. Money has a topic of its own. Nobody can send. | `meals_test.sql`, `live-updates.test.ts` |
+| Another site asking for someone's token at `/live-token` | It answers only requests from the app's own pages, and forbids caching. It gives the person's own short-lived token, which their cookie holds already. | `planner.spec.ts` |
 | Personal details in logs | Only the error's name, code and status are logged | `errors.test.ts` |
 | Secrets in the browser | The only one is the AI key, which is read on the server. Services can't be imported by browser code. | The build |
 | Links in emails pointing somewhere else | They use `SITE_URL`, never the address in the request | `env.test.ts` |
@@ -39,6 +41,7 @@ With an AI key, each question to the Kitchen Assistant sends the conversation, t
 
 - **Sign-in limits are shared.** Supabase sees requests coming from the app's server, not from each person. Before a public launch, turn on forwarding of the person's address (this needs a secret key) and add a CAPTCHA to sign-up.
 - **Removing someone** stops their access to the household at once. Signing out other devices takes up to an hour to finish, because access tokens last that long.
+- **Live updates after being removed.** An open page can go on hearing that something changed until its token is renewed, up to an hour later. It hears no details, and loading them is refused at once.
 - **Styles** may be inline, because the menus and dialogs need it. Scripts may not.
 - **Two-step sign-in** isn't built.
 - **PDFs and photos are opened inside the app's own server process.** The libraries are kept up to date and have limits on size, pages and time, but a flaw in one would run with the app's access. That would mean the data of whoever is using it at that moment, and the AI key if there is one. Moving this to a separate worker is worth considering in phase 7.

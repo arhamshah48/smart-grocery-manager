@@ -1,4 +1,3 @@
-import { ChevronRight } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BudgetMeter } from "@/components/expenses/budget-meter";
@@ -12,10 +11,11 @@ import { PageHeader, RowList, Shelf } from "@/components/layout/page";
 import { RecipeRow } from "@/components/recipes/recipe-card";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import { PLANNED_MODULES } from "@/constants/navigation";
+import { MEAL_TYPES } from "@/constants/ingredients";
 import { canChangeGroceries, canManageHousehold, canSeeMoney, ROLE_LABELS } from "@/lib/permissions/roles";
 import { groupRecipes } from "@/lib/recipes/match";
-import { daysLeftInMonth, monthOf, todayIn } from "@/lib/utilities/calendar";
+import type { PlannedMeal } from "@/lib/planner/types";
+import { addDays, daysLeftInMonth, formatWeekday, monthOf, todayIn } from "@/lib/utilities/calendar";
 import { formatDay } from "@/lib/utilities/dates";
 import { formatMoney } from "@/lib/utilities/money";
 import { listActivity } from "@/services/activity/activity-service";
@@ -23,6 +23,7 @@ import { type Household, requireHousehold } from "@/services/households/househol
 import { listMembers } from "@/services/households/member-service";
 import { listPlaces } from "@/services/inventory/grocery-settings-service";
 import { listItemsToUse, listStock } from "@/services/inventory/inventory-service";
+import { listMeals } from "@/services/planner/meal-service";
 import { getMonthTotal } from "@/services/purchases/spending-service";
 import { matchKitchen } from "@/services/recipes/recipe-service";
 import { listShoppingLists, listWanted, type ShoppingList } from "@/services/shopping/shopping-service";
@@ -33,7 +34,9 @@ const ROWS = 5;
 
 export default async function DashboardPage() {
   const household = await requireHousehold();
-  const [members, activity, places, toUse, low, lists, wanted, kitchen] = await Promise.all([
+  const now = new Date();
+  const today = todayIn(household.timezone, now);
+  const [members, activity, places, toUse, low, lists, wanted, kitchen, meals] = await Promise.all([
     listMembers(household.id),
     listActivity(household, { limit: ROWS }),
     listPlaces(household.id),
@@ -42,6 +45,7 @@ export default async function DashboardPage() {
     listShoppingLists(household.id),
     listWanted(household),
     matchKitchen(household.id),
+    listMeals(household.id, today, addDays(today, 6)),
   ]);
   const { now: ready, soon, almost } = groupRecipes(kitchen.matches, kitchen.rules.cuisines);
   // What uses food up comes first, as long as there is little to buy for it.
@@ -49,8 +53,6 @@ export default async function DashboardPage() {
   const isAlone = members.length === 1;
   const inStock = places.reduce((total, { itemCount }) => total + itemCount, 0);
   const canChange = canChangeGroceries(household.role);
-  const now = new Date();
-  const today = todayIn(household.timezone, now);
 
   return (
     <>
@@ -130,6 +132,16 @@ export default async function DashboardPage() {
           </Shelf>
         </InventoryProvider>
       )}
+      <Shelf
+        title="Planned meals"
+        action={
+          <Button asChild variant="link" size="inline">
+            <Link href="/meal-planner">See the week</Link>
+          </Button>
+        }
+      >
+        <NextMeals meals={meals} today={today} locale={household.locale} canChange={canChange} />
+      </Shelf>
       {ideas.length > 0 && (
         <Shelf
           title="Ideas for cooking"
@@ -188,26 +200,54 @@ export default async function DashboardPage() {
           </div>
         )}
       </Shelf>
-      <Shelf title="Coming next" description="These parts aren't built yet.">
-        <RowList>
-          {PLANNED_MODULES.map(({ href, label, icon: Icon, planned }) => (
-            <li key={href}>
-              <Link
-                href={href}
-                className="flex items-center gap-4 px-4 py-3 transition-colors hover:bg-muted"
-              >
-                <Icon className="size-5 shrink-0 text-muted-foreground" aria-hidden />
-                <span className="grid min-w-0 flex-1">
-                  <span className="font-medium">{label}</span>
-                  <span className="text-sm text-muted-foreground">{planned?.summary}</span>
-                </span>
-                <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />
-              </Link>
-            </li>
-          ))}
-        </RowList>
-      </Shelf>
     </>
+  );
+}
+
+function NextMeals({
+  meals,
+  today,
+  locale,
+  canChange,
+}: {
+  meals: PlannedMeal[];
+  today: string;
+  locale: string;
+  canChange: boolean;
+}) {
+  const next = meals.filter(({ isCooked }) => !isCooked).slice(0, ROWS);
+  if (next.length === 0) {
+    return (
+      <p className="max-w-prose text-muted-foreground">
+        Nothing planned for the next seven days.{" "}
+        {canChange && (
+          <Link href="/meal-planner" className="text-primary underline underline-offset-4">
+            Plan a meal
+          </Link>
+        )}
+      </p>
+    );
+  }
+  return (
+    <RowList>
+      {next.map(({ id, title, day, mealType }) => (
+        <li
+          key={id}
+          className="relative flex items-baseline justify-between gap-6 px-4 py-3 hover:bg-muted/50"
+        >
+          <Link
+            href={`/meal-planner?week=${day}`}
+            className="min-w-0 font-medium break-words after:absolute after:inset-0"
+          >
+            {title}
+          </Link>
+          <p className="shrink-0 text-sm text-muted-foreground">
+            {day === today ? "Today" : formatWeekday(day, locale, "short")},{" "}
+            {MEAL_TYPES[mealType].toLowerCase()}
+          </p>
+        </li>
+      ))}
+    </RowList>
   );
 }
 

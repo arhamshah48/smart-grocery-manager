@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { missingEnv } from "@/lib/env";
+import { missingEnv, supabaseEnv } from "@/lib/env";
 import { contentSecurityPolicy } from "@/lib/security/csp";
 import { redirectWithSession, refreshSession } from "@/lib/supabase/proxy";
 import { HOME_PATH, safeNextPath } from "@/lib/utilities/paths";
@@ -18,6 +18,7 @@ export async function proxy(request: NextRequest) {
   const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
   const csp = contentSecurityPolicy({
     nonce,
+    supabaseUrl: missingEnv().length === 0 ? supabaseEnv().url : undefined,
     isDevelopment: process.env.NODE_ENV === "development",
     isHttps: request.nextUrl.protocol === "https:",
   });

@@ -40,6 +40,6 @@ The second line needs the local Supabase (`npm run db:start`). `test:e2e` reuses
 - Forms: `useActionForm` with `Field`. Use its `register`, not `form.register`, so values are in the page before the script loads. A schema must accept its own output. Pages: `PageHeader`, `Shelf`, `RowList`.
 - Wording and colour: `docs/design-system.md`. Amber, orange and red only mean a date is near or past. Glass is only for what floats.
 - `tests/fixtures` holds drawn receipts. Never add a real one: the repository is public.
-- When a module is built, remove `planned` from it in `src/constants/navigation.ts`.
+- A new table that pages show needs a trigger in `private.announce_change`'s list, and its pages in `src/lib/live/pages.ts`. Messages carry no data.
 - Supabase CLI commands can wait for input. In scripts, add `</dev/null`.
 - `overrides` in `package.json` keeps `playwright-core` on the same version as `@playwright/test`. Change them together.
