@@ -9,7 +9,7 @@ flowchart LR
   Browser -->|pages, server actions| Next[Next.js on Vercel]
   Next -->|as the signed-in user| Supabase[Supabase: Auth, Postgres, Storage]
   Next -->|barcode, nothing else| OFF[Open Food Facts]
-  Next -.->|phase 5| LLM[AI provider]
+  Next -->|questions, if there is a key| LLM[AI provider]
 ```
 
 The browser only ever talks to this app. The app talks to Supabase with the signed-in person's own token, so Postgres decides what they can see and change. There is no all-powerful key in the app to leak or misuse.
@@ -46,7 +46,7 @@ ESLint stops components from importing Supabase or environment variables. Servic
 
 **Country-specific facts sit in one file.** `src/constants/regions.ts` holds currency, time zones, units and the first day of the week. Each household stores its own copy, so nothing else assumes Canada.
 
-**Outside services sit behind small interfaces.** Product lookup (`ProductLookup`) and reading receipts (`TextReader`) each have an interface in `src/services`, with one file per provider. To change provider, write another file and return it from the function next to the interface. The AI will work the same way in phase 5. It can suggest, but will have no way to write to the database.
+**Outside services sit behind small interfaces.** Product lookup (`ProductLookup`) and reading receipts (`TextReader`) each have an interface in `src/services`, with one file per provider. To change provider, write another file and return it from the function next to the interface. The AI (`RecipeAssistant`) works the same way. It can suggest, and has no way to write to the database.
 
 **Receipts are read on our own server.** The built-in reader is Tesseract, which is free, needs no account and sends nobody's shopping to another company. It does well on flat, sharp photos and worse on crumpled or faded ones. Because it only has to return lines of text, a paid service can replace it without touching the rest. PDFs from online orders usually contain their text, so that is copied exactly and no reader is needed.
 
@@ -57,6 +57,14 @@ ESLint stops components from importing Supabase or environment variables. Servic
 **Spending is a view, not a table.** Every figure is added up from the purchases, so there is nothing to keep in step and nothing to count twice.
 
 **A shopping list is written in one field.** `shopping-text.ts` reads "milk, 2 kg apples" with ordinary rules. The words for units are a list, so another language can add its own.
+
+**What you can cook is worked out in ordinary code.** `src/lib/recipes` compares each recipe with what is in the kitchen: `identify.ts` decides what a name stands for, `amounts.ts` converts within mass or volume only, `rules.ts` holds allergies and diets against the ingredients, and `match.ts` puts it together. Weight and volume are never swapped. When an amount can't be compared, it asks ("Is that enough?") and doesn't guess. `src/constants/ingredients.ts` is the one list of ingredients, with what each contains and what can replace it.
+
+**The AI comes last, and is optional.** It gets the groceries, the food rules and recipes that already fit them. What comes back has to fit a schema, recipe IDs it made up are dropped, and a recipe it writes goes through the same rules. Without a key, or when the provider is down, `answer.ts` answers simple questions from the app's own recipes. The conversation isn't stored.
+
+**The app's own recipes are original, and their pictures are drawn** from the colours of their ingredients. Nothing is copied from another site, and no photo shows a different dish.
+
+**Food rules belong to the household, not to each person.** People eat the same dinner, and children and guests have no account. One set is also safer: nobody's allergy is missed because someone else is signed in.
 
 **Charts use Recharts**, only on the expenses page, so other pages don't load it. The same numbers are in a table under the chart.
 
@@ -75,6 +83,7 @@ ESLint stops components from importing Supabase or environment variables. Servic
 | A receipt can't be read | The reason, a button to try again, and a link to type it in. The receipt is kept. |
 | Reading stops halfway | After two minutes the receipt can be read again |
 | The camera is refused, missing or busy | Which of those it is, and a box to type the number |
+| The AI is down, slow (45-second limit) or refuses | The app answers from its own recipes, and says so |
 | Environment variables are missing | A setup page that names them |
 
 ## Adding a module

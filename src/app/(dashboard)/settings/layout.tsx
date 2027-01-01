@@ -7,6 +7,7 @@ const TABS: { href: Route; label: string }[] = [
   { href: "/settings", label: "You" },
   { href: "/settings/household", label: "Household" },
   { href: "/settings/groceries", label: "Groceries" },
+  { href: "/settings/food", label: "What we eat" },
 ];
 
 export default function SettingsLayout({ children }: { children: ReactNode }) {

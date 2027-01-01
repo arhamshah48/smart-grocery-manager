@@ -50,6 +50,7 @@ const MESSAGES = {
   money_hidden: "Your household keeps what things cost to fewer people. An owner decides who can see it.",
   too_many_lists: "Twenty lists is the most a household can have. Remove one first.",
   list_full: "There are 300 things on this list, which is the most. Take some off first.",
+  too_many_recipes: "Two hundred saved recipes is the most a household can have. Delete one first.",
   already_put_away: "Someone has changed the list since you opened this. Go back to it to see what's left.",
 } as const;
 

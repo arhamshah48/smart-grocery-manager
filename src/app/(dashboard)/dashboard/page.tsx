@@ -9,10 +9,12 @@ import { inventorySettings } from "@/components/inventory/inventory-settings";
 import { ItemRow } from "@/components/inventory/item-row";
 import { ProductRow } from "@/components/inventory/product-row";
 import { PageHeader, RowList, Shelf } from "@/components/layout/page";
+import { RecipeRow } from "@/components/recipes/recipe-card";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { PLANNED_MODULES } from "@/constants/navigation";
 import { canChangeGroceries, canManageHousehold, canSeeMoney, ROLE_LABELS } from "@/lib/permissions/roles";
+import { groupRecipes } from "@/lib/recipes/match";
 import { daysLeftInMonth, monthOf, todayIn } from "@/lib/utilities/calendar";
 import { formatDay } from "@/lib/utilities/dates";
 import { formatMoney } from "@/lib/utilities/money";
@@ -22,6 +24,7 @@ import { listMembers } from "@/services/households/member-service";
 import { listPlaces } from "@/services/inventory/grocery-settings-service";
 import { listItemsToUse, listStock } from "@/services/inventory/inventory-service";
 import { getMonthTotal } from "@/services/purchases/spending-service";
+import { matchKitchen } from "@/services/recipes/recipe-service";
 import { listShoppingLists, listWanted, type ShoppingList } from "@/services/shopping/shopping-service";
 
 export const metadata: Metadata = { title: "Dashboard" };
@@ -30,7 +33,7 @@ const ROWS = 5;
 
 export default async function DashboardPage() {
   const household = await requireHousehold();
-  const [members, activity, places, toUse, low, lists, wanted] = await Promise.all([
+  const [members, activity, places, toUse, low, lists, wanted, kitchen] = await Promise.all([
     listMembers(household.id),
     listActivity(household, { limit: ROWS }),
     listPlaces(household.id),
@@ -38,7 +41,11 @@ export default async function DashboardPage() {
     listStock(household.id, { only: "low", limit: ROWS }),
     listShoppingLists(household.id),
     listWanted(household),
+    matchKitchen(household.id),
   ]);
+  const { now: ready, soon, almost } = groupRecipes(kitchen.matches, kitchen.rules.cuisines);
+  // What uses food up comes first, as long as there is little to buy for it.
+  const ideas = [...new Set([...soon, ...ready, ...almost])].slice(0, 3);
   const isAlone = members.length === 1;
   const inStock = places.reduce((total, { itemCount }) => total + itemCount, 0);
   const canChange = canChangeGroceries(household.role);
@@ -122,6 +129,22 @@ export default async function DashboardPage() {
             </ul>
           </Shelf>
         </InventoryProvider>
+      )}
+      {ideas.length > 0 && (
+        <Shelf
+          title="Ideas for cooking"
+          action={
+            <Button asChild variant="link" size="inline">
+              <Link href="/kitchen-assistant">See all recipes</Link>
+            </Button>
+          }
+        >
+          <RowList>
+            {ideas.map((match) => (
+              <RecipeRow key={match.recipe.id} match={match} />
+            ))}
+          </RowList>
+        </Shelf>
       )}
       <Shelf title="Shopping lists">
         <ShoppingSummary lists={lists} wanted={wanted} canChange={canChange} />

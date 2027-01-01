@@ -22,10 +22,19 @@ export default defineConfig({
       reuseExistingServer: !process.env.CI,
     },
     {
+      command: "node tests/support/stand-in-ai.mjs",
+      port: 4011,
+      reuseExistingServer: !process.env.CI,
+    },
+    {
       command: "npm run build && npm run start",
       url: "http://localhost:3000/login",
-      // Tests never ask the real catalogue. A server that is already running needs this too.
-      env: { OPEN_FOOD_FACTS_URL: "http://localhost:4010" },
+      // Tests never ask the real catalogue or a real AI. A server that is already running needs these too.
+      env: {
+        OPEN_FOOD_FACTS_URL: "http://localhost:4010",
+        ANTHROPIC_API_KEY: "stand-in",
+        ASSISTANT_URL: "http://localhost:4011",
+      },
       reuseExistingServer: !process.env.CI,
       timeout: 180_000,
     },

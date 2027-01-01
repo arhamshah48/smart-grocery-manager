@@ -20,6 +20,7 @@ const SIGNED_IN = [
   "/settings",
   "/settings/household",
   "/settings/groceries",
+  "/settings/food",
   "/inventory",
   "/inventory?show=low",
   "/inventory?q=nothing-like-this",
@@ -28,6 +29,10 @@ const SIGNED_IN = [
   "/inventory/receipts",
   "/shopping",
   "/shopping/lists",
+  "/kitchen-assistant?show=almost",
+  "/kitchen-assistant?show=soon",
+  "/kitchen-assistant?show=new",
+  "/kitchen-assistant/recipes/c0000000-0000-4000-8000-000000000001",
   "/expenses",
   "/expenses?month=2020-01",
   "/expenses/new",
@@ -158,6 +163,13 @@ for (const colorScheme of ["light", "dark"] as const) {
     await page.getByRole("button", { name: "Edit Spinach" }).click();
     await expect(page.getByRole("dialog")).toBeVisible();
     await expectAccessible(page, "the dialog for something on a list");
+
+    await page.goto("/kitchen-assistant/ask");
+    await page.getByLabel("Your question").fill("Invent something");
+    await page.getByLabel("Your question").press("Enter");
+    await expect(page.getByRole("button", { name: "Keep recipe" })).toBeVisible();
+    await expectAccessible(page, "an answer with a new recipe");
+    await expectNoSidewaysScroll(page, "an answer with a new recipe");
 
     await page.goto("/expenses");
     await page.getByRole("button", { name: "Change budget" }).click();

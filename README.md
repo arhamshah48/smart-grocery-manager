@@ -9,8 +9,9 @@ A web app for the people who share a kitchen: what's at home, what's running out
 - Shopping lists the household shares, which fill the inventory when the shopping is put away
 - Expenses: purchases, spending by category and store, and a monthly budget. An owner decides who sees money.
 - Adding groceries by scanning a barcode, photographing a receipt or typing. Nothing from a receipt is added until someone has checked it.
+- Kitchen Assistant: recipes compared with what you have, allergies and diets that are always respected, missing ingredients to a shopping list, and questions. AI is optional and needs a key.
 
-Meal planning and the Kitchen Assistant are designed but not built. The app says so on their pages. See the [roadmap](docs/roadmap.md).
+Meal planning is designed but not built. The app says so on its page. See the [roadmap](docs/roadmap.md).
 
 ## Run it on your computer
 
@@ -55,6 +56,8 @@ Emails sent by the app arrive at http://127.0.0.1:54324. For the first ten secon
 | `SITE_URL` | Yes, except on Vercel | The app's address, used in emails and invitations |
 | `OPEN_FOOD_FACTS_USER_AGENT` | Before going public | A name and contact address for your app, which the product catalogue asks its users to send |
 | `OPEN_FOOD_FACTS_URL` | No | Another address for the catalogue, used by the tests |
+| `ANTHROPIC_API_KEY` | No | Turns on AI in the Kitchen Assistant. Without it, the app answers simple questions from its own recipes. |
+| `ASSISTANT_MODEL`, `ASSISTANT_URL` | No | Another model, and another address, which the tests use |
 
 Without the first two the app shows a setup page. Reading receipts needs no key: it happens on the app's own server.
 

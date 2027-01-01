@@ -16,7 +16,7 @@ function wordsOf(text: string): Set<string> {
   return new Set(words.map(singular));
 }
 
-function singular(word: string): string {
+export function singular(word: string): string {
   if (word.length < 4 || word.endsWith("ss")) return word;
   if (word.endsWith("ies")) return `${word.slice(0, -3)}y`;
   if (/(o|sh|ch|x|ss)es$/.test(word)) return word.slice(0, -2);

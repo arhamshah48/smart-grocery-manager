@@ -30,14 +30,6 @@ export const MODULES = {
     label: "Kitchen Assistant",
     shortLabel: "Kitchen",
     icon: ChefHat,
-    planned: {
-      summary: "Recipes matched to what you have, what expires next and what you can't eat",
-      features: [
-        "See what you can cook now, and what is one or two ingredients away",
-        "Use up food before it expires",
-        "Allergies always rule a recipe out, and missing allergen details are pointed out",
-      ],
-    },
   },
   mealPlanner: {
     href: "/meal-planner",

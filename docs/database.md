@@ -58,7 +58,7 @@ Two views add things up: `inventory_items` (what is in stock, with its freshness
 
 **Freshness** is worked out each time from today's date in the household's time zone and isn't stored: `expired`, `past_best_before`, `today`, `urgent`, `soon`, `fresh` or `undated`. Something past its best-before date is never called expired.
 
-**Units** are g, kg, oz, lb, mL, L, US fl oz and items. A batch's unit must be in the same group as its product's. Cups and spoons come with recipes.
+**Units** are g, kg, oz, lb, mL, L, US fl oz and items. A batch's unit must be in the same group as its product's. Recipes add cups and spoons.
 
 ### Changing an amount
 
@@ -142,11 +142,15 @@ Differences from the first design: `expenses` is a view and not a table, so ther
 
 ## Phase 5: Kitchen Assistant
 
-**`recipes`**: `household_id` (empty for the curated ones), `title`, `summary`, `steps`, `servings`, `prep_minutes`, `cook_minutes`, `cuisine`, `meal_types`, `diets`, `allergens`, `allergens_verified`, `source` (curated, household, ai), `source_url`, `license`, `created_by`.
+**`recipes`**: `household_id` (empty for the app's own), `source` (curated, ai), `title`, `summary`, `cuisine`, `meal_types`, `difficulty`, `prep_minutes`, `cook_minutes`, `servings`, `vessel` (for the picture), `steps`, `created_by`. Everyone who is signed in reads the app's own recipes. They come from a migration, so nobody can change them.
 
-**`recipe_ingredients`**: `recipe_id`, `position`, `name`, `match_key`, `quantity`, `unit`, `preparation`, `is_optional`, `allergens`, `substitutes`. An empty quantity means "to taste". It never means zero.
+**`recipe_ingredients`**: `recipe_id`, `position`, `name`, `quantity`, `unit`, `other_quantity`, `other_unit`, `preparation`, `is_optional`. An empty quantity means "to taste". It never means zero. The other amount is the same one said differently, such as 120 g and 1 onion, so either can be compared with the kitchen. Recipes also have spoons and cups (`recipe_unit`).
 
-**`recipe_preferences`**: one row per person per household, with `diets`, `allergies`, `excluded_ingredients`, `disliked_ingredients`, `cuisines`, `custom_rules`. Matching runs in ordinary code and removes anything that conflicts with an allergy before the AI sees a recipe.
+**`food_rules`**: one row per household, with `diets`, `allergies`, `avoided`, `disliked`, `cuisines`, `staples` and `notes`. The history says that they changed, never what to.
+
+Functions: `save_food_rules`, `save_recipe`, `delete_recipe`, and `count_question`, which limits questions to 30 an hour and 100 a day per person. `save_recipe` always records that AI wrote it, whatever it is sent.
+
+Differences from the first design: food rules belong to the household and not to each person, because people eat the same dinner. Allergens, diets and what an ingredient matches are worked out from its name each time and not stored, so correcting the list in `src/constants/ingredients.ts` corrects every recipe at once.
 
 ## Phase 6: planning and notifications
 

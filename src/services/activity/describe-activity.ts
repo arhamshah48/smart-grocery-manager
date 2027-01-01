@@ -52,6 +52,9 @@ const DESCRIPTIONS: Record<string, (details: unknown, locale: string) => string>
     const { fields } = z.object({ fields: z.array(z.string()) }).parse(details);
     return `changed the household's ${list.format(new Set(fields.map((field) => FIELD_NAMES[field] ?? "settings")))}`;
   },
+  "food_rules.changed": () => "changed what the household eats",
+  "recipe.saved": (details) => `kept the recipe ${entry(details)}`,
+  "recipe.deleted": (details) => `deleted the recipe ${entry(details)}`,
   "invitation.created": (details) =>
     `invited someone as ${ROLE_PHRASES[z.object({ role }).parse(details).role]}`,
   "invitation.revoked": (details) =>

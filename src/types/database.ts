@@ -104,6 +104,51 @@ export type Database = {
           },
         ];
       };
+      food_rules: {
+        Row: {
+          allergies: string[];
+          avoided: string[];
+          cuisines: string[];
+          diets: string[];
+          disliked: string[];
+          household_id: string;
+          notes: string | null;
+          staples: string[];
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          allergies?: string[];
+          avoided?: string[];
+          cuisines?: string[];
+          diets?: string[];
+          disliked?: string[];
+          household_id: string;
+          notes?: string | null;
+          staples?: string[];
+          updated_at?: string;
+        };
+        Update: {
+          allergies?: string[];
+          avoided?: string[];
+          cuisines?: string[];
+          diets?: string[];
+          disliked?: string[];
+          household_id?: string;
+          notes?: string | null;
+          staples?: string[];
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "food_rules_household_id_fkey";
+            columns: ["household_id"];
+            isOneToOne: true;
+            referencedRelation: "households";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       household_invitations: {
         Row: {
           accepted_at: string | null;
@@ -1080,6 +1125,121 @@ export type Database = {
           },
         ];
       };
+      recipe_ingredients: {
+        Row: {
+          is_optional: boolean;
+          name: string;
+          other_quantity: number | null;
+          other_unit: Database["public"]["Enums"]["recipe_unit"] | null;
+          position: number;
+          preparation: string | null;
+          quantity: number | null;
+          recipe_id: string;
+          unit: Database["public"]["Enums"]["recipe_unit"] | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          is_optional?: boolean;
+          name: string;
+          other_quantity?: number | null;
+          other_unit?: Database["public"]["Enums"]["recipe_unit"] | null;
+          position: number;
+          preparation?: string | null;
+          quantity?: number | null;
+          recipe_id: string;
+          unit?: Database["public"]["Enums"]["recipe_unit"] | null;
+        };
+        Update: {
+          is_optional?: boolean;
+          name?: string;
+          other_quantity?: number | null;
+          other_unit?: Database["public"]["Enums"]["recipe_unit"] | null;
+          position?: number;
+          preparation?: string | null;
+          quantity?: number | null;
+          recipe_id?: string;
+          unit?: Database["public"]["Enums"]["recipe_unit"] | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "recipe_ingredients_recipe_id_fkey";
+            columns: ["recipe_id"];
+            isOneToOne: false;
+            referencedRelation: "recipes";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      recipes: {
+        Row: {
+          cook_minutes: number;
+          created_at: string;
+          created_by: string | null;
+          cuisine: string;
+          difficulty: Database["public"]["Enums"]["recipe_difficulty"];
+          household_id: string | null;
+          id: string;
+          meal_types: Database["public"]["Enums"]["meal_type"][];
+          prep_minutes: number;
+          servings: number;
+          source: Database["public"]["Enums"]["recipe_source"];
+          steps: string[];
+          summary: string;
+          title: string;
+          vessel: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          cook_minutes: number;
+          created_at?: string;
+          created_by?: string | null;
+          cuisine: string;
+          difficulty: Database["public"]["Enums"]["recipe_difficulty"];
+          household_id?: string | null;
+          id?: string;
+          meal_types: Database["public"]["Enums"]["meal_type"][];
+          prep_minutes: number;
+          servings: number;
+          source: Database["public"]["Enums"]["recipe_source"];
+          steps: string[];
+          summary: string;
+          title: string;
+          vessel?: string;
+        };
+        Update: {
+          cook_minutes?: number;
+          created_at?: string;
+          created_by?: string | null;
+          cuisine?: string;
+          difficulty?: Database["public"]["Enums"]["recipe_difficulty"];
+          household_id?: string | null;
+          id?: string;
+          meal_types?: Database["public"]["Enums"]["meal_type"][];
+          prep_minutes?: number;
+          servings?: number;
+          source?: Database["public"]["Enums"]["recipe_source"];
+          steps?: string[];
+          summary?: string;
+          title?: string;
+          vessel?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "recipes_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "recipes_household_id_fkey";
+            columns: ["household_id"];
+            isOneToOne: false;
+            referencedRelation: "households";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       shopping_items: {
         Row: {
           category_id: string | null;
@@ -1645,6 +1805,7 @@ export type Database = {
         };
         Returns: string;
       };
+      count_question: { Args: { p_household_id: string }; Returns: undefined };
       create_household: {
         Args: {
           p_country_code: string;
@@ -1672,6 +1833,7 @@ export type Database = {
       create_shopping_list: { Args: { p_household_id: string; p_name: string }; Returns: string };
       delete_purchase: { Args: { p_purchase_id: string }; Returns: undefined };
       delete_receipt: { Args: { p_receipt_id: string }; Returns: undefined };
+      delete_recipe: { Args: { p_recipe_id: string }; Returns: undefined };
       discard_inventory_batch: {
         Args: {
           p_batch_id: string;
@@ -1746,6 +1908,19 @@ export type Database = {
       remove_storage_location: { Args: { p_location_id: string }; Returns: undefined };
       rename_shopping_list: { Args: { p_list_id: string; p_name: string }; Returns: undefined };
       revoke_household_invitation: { Args: { p_invitation_id: string }; Returns: undefined };
+      save_food_rules: {
+        Args: {
+          p_allergies?: string[];
+          p_avoided?: string[];
+          p_cuisines?: string[];
+          p_diets?: string[];
+          p_disliked?: string[];
+          p_household_id: string;
+          p_notes?: string;
+          p_staples?: string[];
+        };
+        Returns: undefined;
+      };
       save_receipt_reading: {
         Args: {
           p_discount_total?: number;
@@ -1759,6 +1934,7 @@ export type Database = {
         };
         Returns: undefined;
       };
+      save_recipe: { Args: { p_household_id: string; p_recipe: Json; p_recipe_id: string }; Returns: string };
       set_budget: { Args: { p_amount?: number; p_household_id: string }; Returns: undefined };
       set_money_visibility: {
         Args: { p_household_id: string; p_minimum_role: Database["public"]["Enums"]["household_role"] };
@@ -1844,11 +2020,15 @@ export type Database = {
       freshness: "expired" | "past_best_before" | "today" | "urgent" | "soon" | "fresh" | "undated";
       household_role: "viewer" | "member" | "administrator" | "owner";
       inventory_movement_kind: "added" | "consumed" | "discarded" | "adjusted" | "transferred";
+      meal_type: "breakfast" | "lunch" | "dinner" | "snack";
       measurement_unit: "g" | "kg" | "oz" | "lb" | "ml" | "l" | "fl_oz" | "item";
       payment_method: "cash" | "debit" | "credit" | "gift_card" | "other";
       purchase_source: "receipt" | "shopping_list" | "manual";
       receipt_item_decision: "pending" | "accepted" | "ignored";
       receipt_status: "uploaded" | "processing" | "review_required" | "completed" | "failed";
+      recipe_difficulty: "easy" | "medium" | "hard";
+      recipe_source: "curated" | "ai";
+      recipe_unit: "item" | "g" | "kg" | "oz" | "lb" | "ml" | "l" | "fl_oz" | "tsp" | "tbsp" | "cup";
     };
     CompositeTypes: {
       [_ in never]: never;
@@ -1965,11 +2145,15 @@ export const Constants = {
       freshness: ["expired", "past_best_before", "today", "urgent", "soon", "fresh", "undated"],
       household_role: ["viewer", "member", "administrator", "owner"],
       inventory_movement_kind: ["added", "consumed", "discarded", "adjusted", "transferred"],
+      meal_type: ["breakfast", "lunch", "dinner", "snack"],
       measurement_unit: ["g", "kg", "oz", "lb", "ml", "l", "fl_oz", "item"],
       payment_method: ["cash", "debit", "credit", "gift_card", "other"],
       purchase_source: ["receipt", "shopping_list", "manual"],
       receipt_item_decision: ["pending", "accepted", "ignored"],
       receipt_status: ["uploaded", "processing", "review_required", "completed", "failed"],
+      recipe_difficulty: ["easy", "medium", "hard"],
+      recipe_source: ["curated", "ai"],
+      recipe_unit: ["item", "g", "kg", "oz", "lb", "ml", "l", "fl_oz", "tsp", "tbsp", "cup"],
     },
   },
 } as const;

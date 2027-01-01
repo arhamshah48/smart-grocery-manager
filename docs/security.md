@@ -15,13 +15,17 @@
 | Someone else opening a receipt | Private bucket. The picture is served by the app, which checks the person each time and forbids caching. PDFs only download, and never open inside the app. | `receipts_test.sql`, `receipts.test.ts`, `receipts.spec.ts` |
 | Adding the same groceries twice | One line of a purchase makes one batch. Repeated requests return the first answer. | `receipts_test.sql`, `receipts.test.ts` |
 | Money shown to people it isn't meant for | An owner picks the lowest role. Policies on purchases, receipts, files, prices, budgets and the history check it. | `money_test.sql`, `shopping-and-money.test.ts`, `expenses.spec.ts` |
+| The AI suggesting something a household can't eat | Recipes are checked in ordinary code before it sees them and again before its answer is shown. A recipe it writes that breaks a rule isn't shown. | `recipe-match.test.ts`, `recipe-answer.test.ts`, `kitchen.spec.ts` |
+| The AI changing something, or being tricked by text in a name | It has no tools and no access to the database. Its answer is checked against a schema and shown as plain text. Keeping a recipe takes a person. | `claude-assistant.test.ts`, `recipes_test.sql` |
 | Personal details in logs | Only the error's name, code and status are logged | `errors.test.ts` |
-| Secrets in the browser | The app has no secret keys today. Services can't be imported by browser code. | The build |
+| Secrets in the browser | The only one is the AI key, which is read on the server. Services can't be imported by browser code. | The build |
 | Links in emails pointing somewhere else | They use `SITE_URL`, never the address in the request | `env.test.ts` |
 
-Signing in, signing up and emails are limited by Supabase Auth. Creating households, using invitations, changing the inventory, looking up barcodes and adding or reading receipts are limited in the database, per person.
+Signing in, signing up and emails are limited by Supabase Auth. Creating households, using invitations, changing the inventory, looking up barcodes and adding or reading receipts, and asking the Kitchen Assistant are limited in the database, per person.
 
 Open Food Facts gets a barcode and the name in `OPEN_FOOD_FACTS_USER_AGENT`. It never learns who is asking, because the request comes from the app's server. Receipts aren't sent to anyone.
+
+With an AI key, each question to the Kitchen Assistant sends the conversation, the groceries with their amounts and days left, and the food rules, including allergies. It sends no names of people, no prices and no account details. The page says so. Without a key nothing is sent.
 
 ## Rules when adding things
 
@@ -37,10 +41,11 @@ Open Food Facts gets a barcode and the name in `OPEN_FOOD_FACTS_USER_AGENT`. It 
 - **Removing someone** stops their access to the household at once. Signing out other devices takes up to an hour to finish, because access tokens last that long.
 - **Styles** may be inline, because the menus and dialogs need it. Scripts may not.
 - **Two-step sign-in** isn't built.
-- **PDFs and photos are opened inside the app's own server process.** The libraries are kept up to date and have limits on size, pages and time, but a flaw in one would run with the app's access. It has no secret keys, so that would mean the data of whoever is using it at that moment. Moving this to a separate worker is worth considering in phase 7.
+- **PDFs and photos are opened inside the app's own server process.** The libraries are kept up to date and have limits on size, pages and time, but a flaw in one would run with the app's access. That would mean the data of whoever is using it at that moment, and the AI key if there is one. Moving this to a separate worker is worth considering in phase 7.
 - **A receipt can show part of a card number.** The photo is kept as it was taken, and members of the household can see it. It can be deleted, and the purchase stays.
+
+- **Allergens are worked out from names.** The list knows common ingredients and is careful with the rest, but it can't read a label. The app says what to check and never says that food is safe.
 
 ## Coming with later phases
 
-- **AI (5)**: it sees only the open household, its answers are checked against a schema, it can't write to the database, and text from receipts and recipes is treated as data, not instructions. Requests are limited per person.
 - **Before launch (7)**: a full review against the OWASP list.

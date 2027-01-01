@@ -43,6 +43,17 @@ export function openFoodFactsEnv() {
   };
 }
 
+/** The assistant's AI. Nothing without a key, and everything else works without it. */
+export function assistantEnv() {
+  const apiKey = process.env.ANTHROPIC_API_KEY;
+  if (!apiKey) return undefined;
+  return {
+    apiKey,
+    model: process.env.ASSISTANT_MODEL || "claude-opus-5-6",
+    baseUrl: process.env.ASSISTANT_URL || undefined,
+  };
+}
+
 /**
  * The app's own address, for links in emails and invitations. It never comes from the
  * request's Host header, because whoever sends the request controls that.

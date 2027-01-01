@@ -1,6 +1,6 @@
 # Deployment
 
-The app runs on Vercel with a hosted Supabase project. These steps haven't been carried out yet, so check each one as you go.
+The app runs on Vercel with a hosted Supabase project. Steps 1 and 2 have been carried out once. The email settings and step 3 still have to be checked.
 
 ## 1. Supabase
 
@@ -45,6 +45,10 @@ Import the repository and set these for Production and Preview:
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Publishable key |
 | `SITE_URL` | Your address, if you use your own domain. Leave it out for previews. |
 | `OPEN_FOOD_FACTS_USER_AGENT` | A name and contact address, such as `MyApp/1.0 (me@example.com)`. The catalogue asks for this and may block apps that don't send it. |
+| `ANTHROPIC_API_KEY` | Turns on AI in the Kitchen Assistant. Mark it as sensitive. Leave it out and the app answers from its own recipes. |
+| `ASSISTANT_MODEL` | Only to use a model other than the default |
+
+The default model needs the provider account to allow 30-day data retention. A request the model declines is passed to another of the same provider's models. Set a spending limit with the provider before adding the key.
 
 Put the functions in the region closest to the database (`yul1` for Montréal). Use a separate Supabase project for previews, so tests never touch real households.
 
@@ -56,7 +60,8 @@ Reading a receipt takes a second or two of processor time and up to 60 seconds a
 2. Create a household, invite a second address, and join from another device.
 3. Reset a password.
 4. On a phone, scan a barcode and photograph a receipt. The first receipt after a while is slower, because the reader has to start.
-5. Run `npx supabase db advisors --linked` and fix what it reports.
+5. With a key, ask the Kitchen Assistant something, and check that the answer says it was written by AI.
+6. Run `npx supabase db advisors --linked` and fix what it reports.
 
 ## Later changes
 

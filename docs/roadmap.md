@@ -18,7 +18,7 @@ A phase is finished when its tests, type check, lint and build all pass and the 
 - [x] Dashboard with people and activity
 - [x] Migrations, Row Level Security and their tests
 - [x] Can be installed on a phone or computer
-- [ ] Connect a hosted Supabase project and deploy ([steps](deployment.md))
+- [x] Connect a hosted Supabase project and deploy ([steps](deployment.md))
 
 ## Phase 2: inventory
 
@@ -55,11 +55,13 @@ Adding from recipes and meal plans comes with those, in phases 5 and 6. Until li
 
 ## Phase 5: Kitchen Assistant
 
-- [ ] Curated recipes, and dietary and allergy settings
-- [ ] Matching in ordinary code: Make it now, Almost there, Use before expiry, Explore something new
-- [ ] AI for explanations and changes, with checked output
-- [ ] Chat that knows the household's groceries and can't change them
-- [ ] Missing ingredients to a shopping list
+- [x] Curated recipes, and dietary and allergy settings
+- [x] Matching in ordinary code: Make it now, Almost there, Use before expiry, Explore something new
+- [x] AI for explanations and changes, with checked output
+- [x] Chat that knows the household's groceries and can't change them
+- [x] Missing ingredients to a shopping list
+
+Not tested yet with a real AI provider, because that needs a key. Cooking a recipe, which takes its ingredients out of the kitchen, favourites and "plan my week" come with the planner in phase 6.
 
 ## Phase 6: planning together
 
