@@ -297,6 +297,7 @@ export type Database = {
           household_id: string;
           measurement_system: string;
           money_min_role: Database["public"]["Enums"]["household_role"];
+          price_city: string | null;
           soon_days: number;
           updated_at: string;
           urgent_days: number;
@@ -308,6 +309,7 @@ export type Database = {
           household_id: string;
           measurement_system: string;
           money_min_role?: Database["public"]["Enums"]["household_role"];
+          price_city?: string | null;
           soon_days?: number;
           updated_at?: string;
           urgent_days?: number;
@@ -318,6 +320,7 @@ export type Database = {
           household_id?: string;
           measurement_system?: string;
           money_min_role?: Database["public"]["Enums"]["household_role"];
+          price_city?: string | null;
           soon_days?: number;
           updated_at?: string;
           urgent_days?: number;
@@ -1982,6 +1985,7 @@ export type Database = {
         Returns: string;
       };
       cook_meal: { Args: { p_meal_id: string; p_uses: Json }; Returns: undefined };
+      count_price_lookup: { Args: { p_household_id: string }; Returns: undefined };
       count_question: { Args: { p_household_id: string }; Returns: undefined };
       create_household: {
         Args: {

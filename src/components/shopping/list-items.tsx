@@ -13,6 +13,7 @@ import { useAddToList } from "@/hooks/use-add-to-list";
 import { groupByCategory } from "@/lib/utilities/shopping-groups";
 import type { ShoppingItem } from "@/services/shopping/shopping-service";
 import { EditItem } from "./edit-item";
+import { ItemPrice, StorePrices, useStorePrices } from "./store-prices";
 
 interface ListItemsProps {
   list: { id: string; name: string };
@@ -20,6 +21,8 @@ interface ListItemsProps {
   categories: { id: string; name: string }[];
   /** Who is looking, so things only say who ticked them off when it was someone else. */
   myName: string;
+  /** Where to look up store prices. Nothing when they are off. */
+  priceCity?: string;
 }
 
 type Change = { type: "tick"; id: string; isBought: boolean } | { type: "remove"; id: string };
@@ -34,7 +37,7 @@ function applyChange(items: ShoppingItem[], change: Change): ShoppingItem[] {
 }
 
 /** The list itself. Ticking something off shows at once, because stores have bad reception. */
-export function ListItems({ list, items: savedItems, categories, myName }: ListItemsProps) {
+export function ListItems({ list, items: savedItems, categories, myName, priceCity }: ListItemsProps) {
   const { canChange } = useInventory();
   const [items, change] = useOptimistic(savedItems, applyChange);
   const [, startTransition] = useTransition();
@@ -42,6 +45,7 @@ export function ListItems({ list, items: savedItems, categories, myName }: ListI
   const { add } = useAddToList();
   const focusNext = useRef<string>(undefined);
   useRefreshOnReturn();
+  const lookup = useStorePrices(list.id, savedItems, priceCity);
 
   const toBuy = items.filter(({ boughtAt }) => !boughtAt);
   const basket = items
@@ -97,6 +101,7 @@ export function ListItems({ list, items: savedItems, categories, myName }: ListI
       key={item.id}
       item={item}
       myName={myName}
+      price={priceCity && !item.boughtAt && <ItemPrice item={item} city={priceCity} found={lookup.found} />}
       onTick={(isBought) => tick(item, isBought)}
       edit={canChange && <EditItem item={item} categories={categories} onRemove={() => remove(item)} />}
     />
@@ -109,9 +114,9 @@ export function ListItems({ list, items: savedItems, categories, myName }: ListI
       </p>
       {toBuy.length > 0 && (
         <Shelf title="To buy" count={toBuy.length}>
-          <div className="grid gap-5">
+          <div className="grid grid-cols-1 gap-5">
             {groupByCategory(toBuy).map(({ id, name, items: group }) => (
-              <section key={id} aria-labelledby={`group-${id}`} className="grid gap-2">
+              <section key={id} aria-labelledby={`group-${id}`} className="grid grid-cols-1 gap-2">
                 <h3 id={`group-${id}`} className="text-sm font-medium text-muted-foreground">
                   {name}
                 </h3>
@@ -136,6 +141,7 @@ export function ListItems({ list, items: savedItems, categories, myName }: ListI
           <RowList>{basket.map(row)}</RowList>
         </Shelf>
       )}
+      {priceCity && toBuy.length > 0 && <StorePrices items={toBuy} city={priceCity} lookup={lookup} />}
     </>
   );
 }
@@ -145,11 +151,13 @@ const tickId = (itemId: string) => `tick-${itemId}`;
 function ItemRow({
   item: { id, name, quantity, unit, note, boughtAt, boughtBy },
   myName,
+  price,
   onTick,
   edit,
 }: {
   item: ShoppingItem;
   myName: string;
+  price: React.ReactNode;
   onTick: (isBought: boolean) => void;
   edit: React.ReactNode;
 }) {
@@ -168,20 +176,30 @@ function ItemRow({
     </span>
   );
 
-  if (!canChange) return <li className="px-4 py-2">{text}</li>;
-  return (
-    <li className="flex animate-settle items-center gap-1 pr-1.5">
-      <label className="flex min-h-13 min-w-0 flex-1 cursor-pointer items-center gap-3.5 py-1 pl-4">
-        <input
-          id={tickId(id)}
-          type="checkbox"
-          checked={Boolean(boughtAt)}
-          onChange={(event) => onTick(event.target.checked)}
-          className="tick size-6 shrink-0 cursor-pointer lg:size-5.5"
-        />
+  if (!canChange) {
+    return (
+      <li className="px-4 py-2">
         {text}
-      </label>
-      {edit}
+        {price}
+      </li>
+    );
+  }
+  return (
+    <li className="animate-settle">
+      <div className="flex items-center gap-1 pr-1.5">
+        <label className="flex min-h-13 min-w-0 flex-1 cursor-pointer items-center gap-3.5 py-1 pl-4">
+          <input
+            id={tickId(id)}
+            type="checkbox"
+            checked={Boolean(boughtAt)}
+            onChange={(event) => onTick(event.target.checked)}
+            className="tick size-6 shrink-0 cursor-pointer lg:size-5.5"
+          />
+          {text}
+        </label>
+        {edit}
+      </div>
+      {price && <div className="-mt-1.5 pr-4 pb-2 pl-13.5 lg:pl-13">{price}</div>}
     </li>
   );
 }

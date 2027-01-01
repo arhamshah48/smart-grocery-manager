@@ -27,6 +27,8 @@ export interface Household {
   soonDays: number;
   /** The lowest role that can see what things cost. */
   moneyMinRole: HouseholdRole;
+  /** Where to look up store prices. Nothing when they are off. */
+  priceCity: string | null;
 }
 
 /** Remembers which household is open on this device. Always checked against real membership. */
@@ -41,7 +43,8 @@ export const listMyHouseholds = cache(async (): Promise<Household[]> => {
       `id, role, household:households!inner (
         id, name, country_code, currency_code, locale, timezone,
         preferences:household_preferences!inner (
-          measurement_system, week_starts_on, urgent_days, soon_days, money_min_role
+          measurement_system, week_starts_on, urgent_days, soon_days, money_min_role,
+          price_city
         )
       )`,
     )
@@ -63,6 +66,7 @@ export const listMyHouseholds = cache(async (): Promise<Household[]> => {
     urgentDays: household.preferences.urgent_days,
     soonDays: household.preferences.soon_days,
     moneyMinRole: household.preferences.money_min_role,
+    priceCity: household.preferences.price_city,
   }));
 });
 

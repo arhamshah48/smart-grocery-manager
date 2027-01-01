@@ -14,7 +14,7 @@ npm run lint && npm run typecheck && npm test && npm run build
 npm run test:db && npm run test:integration && npm run test:e2e
 ```
 
-The second line needs the local Supabase (`npm run db:start`). `test:e2e` reuses anything already on port 3000, so restart that after a build, with `OPEN_FOOD_FACTS_URL=http://localhost:4010` so it asks the stand-in catalogue.
+The second line needs the local Supabase (`npm run db:start`). `test:e2e` reuses anything already on port 3000, so restart that after a build, with `OPEN_FOOD_FACTS_URL=http://localhost:4010 HUNTPRICE_URL=http://localhost:4012` so it asks the stand-ins.
 
 ## Rules
 
@@ -25,6 +25,7 @@ The second line needs the local Supabase (`npm run db:start`). `test:e2e` reuses
 - **Errors**: raise a code from `src/lib/errors.ts` in SQL (`P0001`) and write its message there. Never show or log raw errors.
 - **Money and quantities** are decimals in Postgres. Don't do arithmetic on them as JavaScript numbers: use cents, or `multiplyQuantity`.
 - **Who can see money** is the household's choice. Anything that shows an amount, a store or a purchase uses `private.my_money_household_ids` in its policy and `canSeeMoney` on its page. Never put an amount in the activity history.
+- **Store prices** come from strangers' websites and aren't the household's money, so everyone in it sees them. Show nothing when a product might be something else, compare by weight and never add them up into a total. They stay off until an administrator chooses a city.
 - **Spending is added up from `purchases`** and nothing else. Using food is never an expense.
 - **Receipts and barcodes only suggest.** Someone confirms before anything reaches the inventory. Never fill in a date, a place or a price that nobody gave. Say when an amount is a guess.
 - **A table that belongs to a household** is added to `TABLES` in `export-service.ts`, so that a copy of someone's data stays complete.

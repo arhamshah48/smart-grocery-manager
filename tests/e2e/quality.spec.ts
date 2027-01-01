@@ -206,6 +206,34 @@ for (const colorScheme of ["light", "dark"] as const) {
     await expectAccessible(page, "the dialog for the budget");
   });
 
+  test(`store prices are accessible and fit the screen in ${colorScheme}`, async ({ page }) => {
+    test.slow();
+    await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
+    const person = await createPerson("Penny Price");
+    const householdId = await createHousehold(person, "Bargain Bay");
+    const { listId } = await goShopping(person, householdId);
+    const { client } = person;
+    const results = await Promise.all([
+      client.rpc("add_shopping_items", {
+        p_list_id: listId,
+        p_items: [{ id: randomUUID(), name: "Basmati rice" }],
+      }),
+      client
+        .from("household_preferences")
+        .update({ price_city: "Ottawa, ON" })
+        .eq("household_id", householdId),
+    ]);
+    for (const { error } of results) if (error) throw error;
+    await signIn(page, person);
+    await page.goto(`/shopping/${listId}`);
+    await expect(page.getByRole("button", { name: /at Loblaws/ })).toBeVisible();
+    await expectAccessible(page, "a list with prices");
+    await expectNoSidewaysScroll(page, "a list with prices");
+    await page.getByRole("button", { name: /at Loblaws/ }).click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await expectAccessible(page, "what each store asks");
+  });
+
   test(`adding groceries is accessible in ${colorScheme}`, async ({ page }) => {
     test.slow();
     await enterFullKitchen(page, colorScheme);

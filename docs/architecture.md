@@ -9,6 +9,7 @@ flowchart LR
   Browser -->|pages, server actions| Next[Next.js on Vercel]
   Next -->|as the signed-in user| Supabase[Supabase: Auth, Postgres, Storage]
   Next -->|barcode, nothing else| OFF[Open Food Facts]
+  Next -->|item name and city| HP[HuntPrice]
   Next -->|questions, if there is a key| LLM[AI provider]
 ```
 
@@ -98,3 +99,15 @@ ESLint stops components from importing Supabase or environment variables. Servic
 4. Build the page, then remove `planned` from the module in `src/constants/navigation.ts`.
 5. Add activity descriptions in `src/services/activity/describe-activity.ts`.
 6. Test it, and tick it off in the [roadmap](roadmap.md).
+
+## Store prices
+
+A shopping list shows where each thing costs the least. The prices come from HuntPrice, which collects them from the websites of Canadian stores once a week. `StorePriceSource` is the interface, so another service can take its place.
+
+- **The list never waits for it.** The browser asks `/shopping/[listId]/prices` once the list is on the screen. If the service is slow or down, the list works the same and says that prices are missing.
+- **Each thing is asked for on its own**, five at a time, and the answer is kept for half a day for everyone. It holds no household's data.
+- **What the service finds is checked.** It offers fried plantain for "plantains" and ciabatta for "atta". `isSameThing` drops whatever might be something else, so some things show no price rather than a wrong one.
+- **The best price is by weight or volume.** A small bag always has the smallest price. `readPack` works out the size from the label, and says when it is an estimate.
+- **No totals.** One store's price is for 250 g and another's for 4.5 kg, so adding them up would compare different shopping. The list counts for how many things each store is cheapest.
+
+Limits: 14 cities, prices for a chain rather than for one branch, and no promise that the service stays. It publishes no terms of use, so ask its owner before many people use this.

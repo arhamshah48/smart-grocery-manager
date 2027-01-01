@@ -16,6 +16,7 @@ const FIELD_NAMES: Record<string, string> = {
   urgent_days: "date warnings",
   soon_days: "date warnings",
   money_min_role: "choice of who can see money",
+  price_city: "city for store prices",
 };
 
 /** "0.5 L of Milk" */

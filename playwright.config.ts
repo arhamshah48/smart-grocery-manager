@@ -27,13 +27,19 @@ export default defineConfig({
       reuseExistingServer: !process.env.CI,
     },
     {
+      command: "node tests/support/store-prices.mjs",
+      port: 4012,
+      reuseExistingServer: !process.env.CI,
+    },
+    {
       command: "npm run build && npm run start",
       url: "http://localhost:3000/login",
-      // Tests never ask the real catalogue or a real AI. A server that is already running needs these too.
+      // Tests never ask the real catalogue, price service or AI. A server that is already running needs these too.
       env: {
         OPEN_FOOD_FACTS_URL: "http://localhost:4010",
         ANTHROPIC_API_KEY: "stand-in",
         ASSISTANT_URL: "http://localhost:4011",
+        HUNTPRICE_URL: "http://localhost:4012",
       },
       reuseExistingServer: !process.env.CI,
       timeout: 180_000,

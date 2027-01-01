@@ -5,9 +5,11 @@ import { z } from "zod";
 import type { ActionResult } from "@/lib/errors";
 import { idSchema } from "@/lib/validation/households";
 import { dateWarningsSchema, listNameSchema } from "@/lib/validation/inventory";
+import { priceCitySchema } from "@/lib/validation/prices";
 import { parseInput } from "@/lib/validation/parse";
 import { requireUser } from "@/services/auth/session";
 import * as settings from "@/services/inventory/grocery-settings-service";
+import { setPriceCity } from "@/services/prices/price-service";
 
 const listSchema = z.enum(["categories", "places"]);
 
@@ -43,6 +45,15 @@ export async function updateDateWarningsAction(householdId: unknown, input: unkn
   const parsed = parseInput(dateWarningsSchema, input);
   if (!parsed.ok) return parsed;
   return refreshed(await settings.updateDateWarnings(id.data, parsed.data));
+}
+
+export async function setPriceCityAction(householdId: unknown, input: unknown): Promise<ActionResult> {
+  await requireUser();
+  const id = parseInput(idSchema, householdId);
+  if (!id.ok) return id;
+  const parsed = parseInput(priceCitySchema, input);
+  if (!parsed.ok) return parsed;
+  return refreshed(await setPriceCity(id.data, parsed.data.city || null));
 }
 
 async function withName(

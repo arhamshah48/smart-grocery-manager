@@ -59,6 +59,7 @@ Emails sent by the app arrive at http://127.0.0.1:54324. For the first ten secon
 | `SITE_URL` | Yes, except on Vercel | The app's address, used in emails and invitations |
 | `OPEN_FOOD_FACTS_USER_AGENT` | Before going public | A name and contact address for your app, which the product catalogue asks its users to send |
 | `OPEN_FOOD_FACTS_URL` | No | Another address for the catalogue, used by the tests |
+| `HUNTPRICE_URL` | No | Another address for the store price service, used by the tests |
 | `ANTHROPIC_API_KEY` | No | Turns on AI in the Kitchen Assistant. Without it, the app answers simple questions from its own recipes. |
 | `ASSISTANT_MODEL`, `ASSISTANT_URL` | No | Another model, and another address, which the tests use |
 
@@ -87,7 +88,7 @@ node tests/support/product-catalogue.mjs
 ```
 
 ```bash
-OPEN_FOOD_FACTS_URL=http://localhost:4010 npm start
+OPEN_FOOD_FACTS_URL=http://localhost:4010 HUNTPRICE_URL=http://localhost:4012 npm start
 ```
 
 ## Documents
@@ -99,4 +100,4 @@ OPEN_FOOD_FACTS_URL=http://localhost:4010 npm start
 - [Deployment](docs/deployment.md): Supabase and Vercel
 - [Roadmap](docs/roadmap.md): what is done and what is next
 
-The Mona Sans typeface is included under the [SIL Open Font License](src/app/fonts/LICENSE). Product details come from [Open Food Facts](https://world.openfoodfacts.org), under the [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/).
+The Mona Sans typeface is included under the [SIL Open Font License](src/app/fonts/LICENSE). Product details come from [Open Food Facts](https://world.openfoodfacts.org), under the [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/). Store prices come from [HuntPrice](https://huntprice.ca).

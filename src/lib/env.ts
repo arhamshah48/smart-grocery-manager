@@ -43,6 +43,17 @@ export function openFoodFactsEnv() {
   };
 }
 
+/** Works without any settings. Nothing is looked up for a household that hasn't chosen its city. */
+export function storePricesEnv() {
+  return {
+    url: z
+      .url()
+      .parse(process.env.HUNTPRICE_URL || "https://huntprice.ca")
+      .replace(/\/+$/, ""),
+    userAgent: "grocery-list-app/1.0",
+  };
+}
+
 /** The assistant's AI. Nothing without a key, and everything else works without it. */
 export function assistantEnv() {
   const apiKey = process.env.ANTHROPIC_API_KEY;

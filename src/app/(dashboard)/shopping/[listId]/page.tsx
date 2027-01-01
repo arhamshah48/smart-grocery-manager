@@ -7,7 +7,9 @@ import { AddItems } from "@/components/shopping/add-items";
 import { ListItems } from "@/components/shopping/list-items";
 import { ShoppingHeader } from "@/components/shopping/shopping-header";
 import { Suggestions } from "@/components/shopping/suggestions";
-import { canChangeGroceries } from "@/lib/permissions/roles";
+import { PriceCityForm } from "@/components/settings/price-city-form";
+import { priceCitiesIn, priceCityOf } from "@/constants/price-cities";
+import { canChangeGroceries, canManageHousehold } from "@/lib/permissions/roles";
 import { idSchema } from "@/lib/validation/households";
 import { requireUser } from "@/services/auth/session";
 import { requireHousehold } from "@/services/households/household-service";
@@ -38,6 +40,10 @@ export default async function ShoppingListPage({ params }: PageProps<"/shopping/
   ]);
   const list = lists.find(({ id }) => id === listId.data);
   if (!list) notFound();
+  const priceCity = priceCityOf(household);
+  const priceCities = priceCitiesIn(household.countryCode);
+  const canOfferPrices =
+    !priceCity && priceCities.length > 0 && list.toBuy > 0 && canManageHousehold(household.role);
   const suggestions = canChange ? await suggestItems(household.id, wanted) : undefined;
 
   return (
@@ -68,7 +74,13 @@ export default async function ShoppingListPage({ params }: PageProps<"/shopping/
         items={items}
         categories={categories.map(({ id, name }) => ({ id, name }))}
         myName={myName}
+        priceCity={priceCity}
       />
+      {canOfferPrices && (
+        <Shelf title="Store prices" description="See where each thing costs the least.">
+          <PriceCityForm householdId={household.id} cities={priceCities} />
+        </Shelf>
+      )}
       {suggestions && <Suggestions list={list} suggestions={suggestions} />}
     </InventoryProvider>
   );

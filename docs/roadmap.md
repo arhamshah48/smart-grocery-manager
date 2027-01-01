@@ -51,6 +51,9 @@ Typing several things at once was planned here. Shopping lists in phase 4 do tha
 - [x] Spending by month, category and store, a monthly budget and a chart
 - [x] Choose who can see money, including receipts, prices on groceries and money in the history
 
+- [x] Where each thing on a list costs the least, from HuntPrice, once a household chooses its city
+- [ ] Ask HuntPrice for permission before many people use the app
+
 Adding from recipes and meal plans comes with those, in phases 5 and 6.
 
 ## Phase 5: Kitchen Assistant

@@ -32,7 +32,7 @@ Policies ask one function, `private.my_household_ids(min_role)`, for the househo
 | --- | --- | --- |
 | `profiles` | Display name | Created with the account. Visible to people in the same household. No email address. |
 | `households` | Name, country, currency, locale, time zone | |
-| `household_preferences` | Units, first day of the week, `urgent_days` (2) and `soon_days` (7) | One row per household |
+| `household_preferences` | Units, first day of the week, `urgent_days` (2) and `soon_days` (7), and `price_city`, which is empty while store prices are off | One row per household |
 | `household_members` | Person, role | One row per person per household |
 | `household_invitations` | Email, role, hash of the token, expiry | The token itself is never stored. The hash can't be read through the API. |
 | `activity_logs` | Who did what | Can only be added to, and only by the database |

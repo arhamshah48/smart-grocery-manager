@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { Shelf } from "@/components/layout/page";
 import { DateWarningsForm } from "@/components/settings/date-warnings-form";
 import { EditableList } from "@/components/layout/editable-list";
+import { PriceCityForm } from "@/components/settings/price-city-form";
+import { priceCitiesIn, priceCityOf } from "@/constants/price-cities";
 import { canManageHousehold } from "@/lib/permissions/roles";
 import { requireHousehold } from "@/services/households/household-service";
 import { listCategories, listPlaces } from "@/services/inventory/grocery-settings-service";
@@ -12,6 +14,8 @@ export const metadata: Metadata = { title: "Grocery settings" };
 export default async function GrocerySettingsPage() {
   const household = await requireHousehold();
   const { id, role, urgentDays, soonDays } = household;
+  const priceCities = priceCitiesIn(household.countryCode);
+  const priceCity = priceCityOf(household);
   const [places, categories] = await Promise.all([listPlaces(id), listCategories(id)]);
 
   if (!canManageHousehold(role)) {
@@ -23,6 +27,11 @@ export default async function GrocerySettingsPage() {
             {urgentDays === 1 ? "day" : "days"}.
           </p>
         </Shelf>
+        {priceCities.length > 0 && (
+          <Shelf title="Store prices" description="An administrator can change this.">
+            <p>{priceCity ? `Looked up for ${priceCity}.` : "Turned off."}</p>
+          </Shelf>
+        )}
         <Shelf title="Places">
           <p>{places.map(({ name }) => name).join(", ")}</p>
         </Shelf>
@@ -42,6 +51,11 @@ export default async function GrocerySettingsPage() {
           warnings={{ urgentDays, soonDays }}
         />
       </Shelf>
+      {priceCities.length > 0 && (
+        <Shelf title="Store prices" description="Shown on your shopping lists.">
+          <PriceCityForm key={`${id} ${priceCity}`} householdId={id} cities={priceCities} city={priceCity} />
+        </Shelf>
+      )}
       <Shelf title="Places" description="Where you keep things.">
         <EditableList
           entries={places}
