@@ -8,35 +8,47 @@ import { emailOnlySchema, signInSchema, signUpSchema, updatePasswordSchema } fro
 import { parseInput } from "@/lib/validation/parse";
 import * as auth from "@/services/auth/auth-service";
 
-export async function signInAction(input: unknown, next?: string): Promise<ActionResult | void> {
+export async function signInAction(
+  input: unknown,
+  next?: string,
+  captcha?: unknown,
+): Promise<ActionResult | void> {
   const parsed = parseInput(signInSchema, input);
   if (!parsed.ok) return parsed;
-  const result = await auth.signIn(parsed.data);
+  const result = await auth.signIn(parsed.data, captchaToken(captcha));
   if (!result.ok) return result;
   redirect(safeNextPath(next));
 }
 
-export async function signUpAction(input: unknown, next?: string): Promise<ActionResult | void> {
+export async function signUpAction(
+  input: unknown,
+  next?: string,
+  captcha?: unknown,
+): Promise<ActionResult | void> {
   const parsed = parseInput(signUpSchema, input);
   if (!parsed.ok) return parsed;
   const target: Route = safeNextPath(next);
-  const result = await auth.signUp(parsed.data, target);
+  const result = await auth.signUp(parsed.data, target, captchaToken(captcha));
   if (!result.ok) return result;
   // Projects that don't confirm addresses sign people in straight away.
   if (!result.data.needsConfirmation) redirect(target);
   return { ok: true, data: undefined };
 }
 
-export async function resendConfirmationAction(email: unknown, next?: string): Promise<ActionResult> {
+export async function resendConfirmationAction(
+  email: unknown,
+  next?: string,
+  captcha?: unknown,
+): Promise<ActionResult> {
   const parsed = parseInput(emailOnlySchema, { email });
   if (!parsed.ok) return parsed;
-  return auth.resendConfirmation(parsed.data.email, safeNextPath(next));
+  return auth.resendConfirmation(parsed.data.email, safeNextPath(next), captchaToken(captcha));
 }
 
-export async function requestPasswordResetAction(input: unknown): Promise<ActionResult> {
+export async function requestPasswordResetAction(input: unknown, captcha?: unknown): Promise<ActionResult> {
   const parsed = parseInput(emailOnlySchema, input);
   if (!parsed.ok) return parsed;
-  return auth.requestPasswordReset(parsed.data.email);
+  return auth.requestPasswordReset(parsed.data.email, captchaToken(captcha));
 }
 
 export async function updatePasswordAction(
@@ -51,4 +63,9 @@ export async function signOutAction(scope: "local" | "global"): Promise<ActionRe
   const result = await auth.signOut(scope === "global" ? "global" : "local");
   if (!result.ok) return result;
   redirect("/login");
+}
+
+/** Supabase checks it with Cloudflare. Anything that isn't one is left out, and refused there. */
+function captchaToken(value: unknown): string | undefined {
+  return typeof value === "string" && value.length <= 2048 ? value : undefined;
 }

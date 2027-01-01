@@ -152,6 +152,10 @@ Functions: `save_food_rules`, `save_recipe`, `delete_recipe`, and `count_questio
 
 Differences from the first design: food rules belong to the household and not to each person, because people eat the same dinner. Allergens, diets and what an ingredient matches are worked out from its name each time and not stored, so correcting the list in `src/constants/ingredients.ts` corrects every recipe at once.
 
+## Deleting an account
+
+`delete_my_account` checks the password, then deletes the account and every household nobody else is in. It refuses while someone is the only owner of a household others use. What they added elsewhere stays, and their name in its history becomes "Someone who left".
+
 ## Phase 6: planning and notifications
 
 **`meal_plans`**: `id` (chosen by the app, so a repeated request adds nothing), `planned_on`, `meal_type`, `recipe_id`, `title`, `servings`, `cooked_at`, `created_by`. Without a recipe it is only a name, such as "Leftovers". Several meals can share a slot, and the title stays when a recipe is deleted. Written only through `add_meals`, `update_meal` and `remove_meal`.

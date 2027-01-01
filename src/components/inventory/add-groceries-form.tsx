@@ -47,7 +47,9 @@ export function AddGroceriesForm({
   const { places, locale, currencyCode } = useInventory();
   const details = scanned && "details" in scanned ? scanned.details : undefined;
   const pack = details?.pack ?? { quantity: 1, unit: "item" as const };
-  const [known, setKnown] = useState(() => product ?? (details && findSameProduct(details.name, products)));
+  const [recognised, setKnown] = useState(
+    () => product ?? (details && findSameProduct(details.name, products)),
+  );
   const suggestions = useId();
   const request = useRequestId();
   const otherCategory = categories.find(({ isRequired }) => isRequired)?.id ?? "";
@@ -70,12 +72,12 @@ export function AddGroceriesForm({
     schema: addGroceriesSchema,
     defaultValues: {
       ...blank,
-      productName: known?.name ?? details?.name ?? "",
-      locationId: known?.locationId ?? places[0]?.id ?? "",
-      categoryId: known?.categoryId ?? foundCategory ?? otherCategory,
+      productName: recognised?.name ?? details?.name ?? "",
+      locationId: recognised?.locationId ?? places[0]?.id ?? "",
+      categoryId: recognised?.categoryId ?? foundCategory ?? otherCategory,
       ...(product && { quantity: product.defaultUnit === "item" ? "1" : "", unit: product.defaultUnit }),
       ...(scanned && {
-        ...suggestAmount(pack, known),
+        ...suggestAmount(pack, recognised),
         brand: details?.brand ?? "",
         barcode: scanned.barcode,
         barcodeSource: scanned.from === "open_food_facts" ? scanned.from : ("manual" as const),
@@ -105,8 +107,15 @@ export function AddGroceriesForm({
     },
   });
 
+  // The list of products can arrive after the form does, when the last thing was only just added.
+  const isAsScanned = details !== undefined && form.watch("productName") === details.name;
+  const known =
+    products.find(({ id }) => id === recognised?.id) ??
+    recognised ??
+    (isAsScanned ? findSameProduct(details.name, products) : undefined);
+
   const recognise = (match: KnownProduct | undefined) => {
-    if (match?.id === known?.id) return;
+    if (match?.id === recognised?.id) return;
     setKnown(match);
     form.setValue("categoryId", match?.categoryId ?? foundCategory ?? otherCategory);
     if (scanned) {

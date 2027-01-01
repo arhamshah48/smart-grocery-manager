@@ -38,6 +38,8 @@ ESLint stops components from importing Supabase or environment variables. Servic
 
 **Server rendering with server actions, no browser Supabase client.** Tokens stay in cookies that the app's own code handles, there is no second way into the data to secure, and pages arrive with their content. The one exception is a connection that listens for changes. It carries no data, only the name of what changed, and the page then loads again through the server. For that the browser asks `/live-token` for its own short-lived access token. Pages where someone is filling something in aren't refreshed (`src/lib/live/pages.ts`). Without the connection everything still works, and a page catches up when someone comes back to it.
 
+**Nothing is changed offline.** The service worker (`public/sw.js`) keeps one page that says there is no connection, and no data. Changes need the server, because two people could otherwise use the same carton, and the later one to reconnect would overwrite the other. Anyone who adds offline changes has to decide first what happens then. Requests carry a `request_id`, so trying again after a lost answer counts once.
+
 **Rules live in Postgres.** Permissions in the interface only decide which buttons to show. If the interface has a bug, or someone calls the API directly, the database still refuses.
 
 **Changes that belong together are database functions.** Creating a household also creates its settings and first owner. Using half a carton of milk also records a movement. Doing these as separate requests could leave one done and the other not.
@@ -78,7 +80,7 @@ ESLint stops components from importing Supabase or environment variables. Servic
 | --- | --- |
 | Supabase is down or slow (8-second limit) | An error page with a retry button. Nobody is signed out. |
 | A change is refused | A message in the form or dialog, with their input kept |
-| The browser is offline | "We can't reach the server", with their input kept |
+| The browser is offline | A notice, "We can't reach the server" with their input kept, and a page that says so when opening another |
 | The product catalogue is down or slow (5-second limit) | It says so, and the form opens to type the details |
 | A receipt can't be read | The reason, a button to try again, and a link to type it in. The receipt is kept. |
 | Reading stops halfway | After two minutes the receipt can be read again |

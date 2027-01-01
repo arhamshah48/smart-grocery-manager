@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <title>No connection | Smart Grocery Manager</title>
+    <style>
+      body {
+        margin: 0;
+        min-height: 100dvh;
+        display: grid;
+        place-content: center;
+        padding: 1.5rem;
+        background: #f4f8f2;
+        color: #10231a;
+        font:
+          1rem/1.5 system-ui,
+          sans-serif;
+      }
+      main {
+        max-width: 24rem;
+      }
+      img {
+        width: 3.5rem;
+        height: 3.5rem;
+      }
+      h1 {
+        margin: 1rem 0 0.5rem;
+        font-size: 1.5rem;
+        line-height: 1.25;
+      }
+      p {
+        margin: 0 0 1.5rem;
+      }
+      a {
+        display: inline-block;
+        padding: 0.7rem 1.1rem;
+        border-radius: 0.75rem;
+        background: #03663a;
+        color: #fff;
+        font-weight: 500;
+        text-decoration: none;
+      }
+      a:focus-visible {
+        outline: 2px solid currentcolor;
+        outline-offset: 3px;
+      }
+      @media (prefers-color-scheme: dark) {
+        body {
+          background: #0b1711;
+          color: #e9f2eb;
+        }
+        a {
+          background: #a7e05a;
+          color: #10231a;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <img src="/icon.svg" alt="" />
+      <h1>You're offline</h1>
+      <p>
+        Your groceries are kept on the server, so they can't be shown without a connection. Anything you saved
+        before is safe.
+      </p>
+      <!-- An empty address opens the page that was asked for again. -->
+      <a href="">Try again</a>
+    </main>
+  </body>
+</html>

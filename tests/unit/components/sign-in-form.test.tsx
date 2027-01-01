@@ -33,6 +33,7 @@ describe("SignInForm", () => {
     expect(signInAction).toHaveBeenCalledWith(
       { email: "avery@example.com", password: "correct horse" },
       "/household",
+      undefined,
     );
   });
 
@@ -54,7 +55,7 @@ describe("SignInForm", () => {
     vi.mocked(resendConfirmationAction).mockResolvedValue(success());
     const user = await signIn();
     await user.click(await screen.findByRole("button", { name: "Send a new confirmation link" }));
-    expect(resendConfirmationAction).toHaveBeenCalledWith("avery@example.com", "/household");
+    expect(resendConfirmationAction).toHaveBeenCalledWith("avery@example.com", "/household", undefined);
     expect(await screen.findByText(/We sent a new link/)).toBeVisible();
   });
 });

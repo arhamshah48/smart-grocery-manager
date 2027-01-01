@@ -14,6 +14,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { attempt } from "@/lib/attempt";
 import { cn } from "@/lib/utilities/cn";
 
 interface UserMenuProps {
@@ -28,7 +29,7 @@ export function UserMenu({ name, email, isCompact }: UserMenuProps) {
 
   const signOut = () =>
     startTransition(async () => {
-      const result = await signOutAction("local");
+      const result = await attempt(() => signOutAction("local"));
       if (result && !result.ok) toast.error(result.message);
     });
 

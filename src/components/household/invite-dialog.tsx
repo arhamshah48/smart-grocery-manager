@@ -11,6 +11,12 @@ import { useActionForm } from "@/hooks/use-action-form";
 import { type HouseholdRole, invitableRoles, ROLE_DESCRIPTIONS, ROLE_LABELS } from "@/lib/permissions/roles";
 import { inviteSchema } from "@/lib/validation/households";
 
+interface Invitation {
+  email: string;
+  link: string;
+  isEmailed: boolean;
+}
+
 interface InviteDialogProps {
   householdId: string;
   myRole: HouseholdRole;
@@ -20,7 +26,7 @@ interface InviteDialogProps {
 
 export function InviteDialog({ householdId, myRole, label = "Invite someone", variant }: InviteDialogProps) {
   const [isOpen, setIsOpen] = useState(false);
-  const [invitation, setInvitation] = useState<{ email: string; link: string }>();
+  const [invitation, setInvitation] = useState<Invitation>();
 
   return (
     <Dialog
@@ -35,8 +41,12 @@ export function InviteDialog({ householdId, myRole, label = "Invite someone", va
       </DialogTrigger>
       {invitation ? (
         <DialogContent
-          title="Send them this link"
-          description={`We don't email it for you. It only works for ${invitation.email}, and only for 7 days.`}
+          title={invitation.isEmailed ? "Invitation sent" : "Send them this link"}
+          description={
+            invitation.isEmailed
+              ? `We emailed ${invitation.email}. You can also send them the link yourself. It works for 7 days.`
+              : `We don't email it for you. It only works for ${invitation.email}, and only for 7 days.`
+          }
         >
           <InvitationLink link={invitation.link} />
         </DialogContent>
@@ -52,7 +62,7 @@ export function InviteDialog({ householdId, myRole, label = "Invite someone", va
 interface InviteFormProps {
   householdId: string;
   myRole: HouseholdRole;
-  onInvited: (invitation: { email: string; link: string }) => void;
+  onInvited: (invitation: Invitation) => void;
 }
 
 function InviteForm({ householdId, myRole, onInvited }: InviteFormProps) {
@@ -60,7 +70,7 @@ function InviteForm({ householdId, myRole, onInvited }: InviteFormProps) {
     schema: inviteSchema,
     defaultValues: { email: "", role: "member" },
     action: (values) => inviteAction(householdId, values),
-    onSuccess: ({ link }, { email }) => onInvited({ email, link }),
+    onSuccess: (sent, { email }) => onInvited({ email, ...sent }),
   });
   const role = form.watch("role");
 
@@ -84,7 +94,7 @@ function InviteForm({ householdId, myRole, onInvited }: InviteFormProps) {
         )}
       </Field>
       <Button type="submit" isPending={isPending}>
-        Create invitation link
+        Invite
       </Button>
     </form>
   );

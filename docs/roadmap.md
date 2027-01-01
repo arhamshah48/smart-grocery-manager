@@ -77,10 +77,18 @@ Notifications by email or on a locked phone aren't part of this. They need an em
 
 ## Phase 7: ready for the public
 
-- [ ] Automatic checks on every change
-- [ ] Offline page, and safe handling of changes made offline
-- [ ] Security review, address forwarding and CAPTCHA
-- [ ] Performance and accessibility review, including a screen reader
-- [ ] Monitoring and backups
-- [ ] Email for invitations
-- [ ] Deleting an account and exporting its data
+- [x] Automatic checks on every change (`.github/workflows/checks.yml`)
+- [x] Offline page that keeps nothing private, and no changes made offline
+- [x] Security review against the OWASP list ([results](security.md#review))
+- [x] Speed: main content within 1.3 seconds on a simulated slow phone
+- [x] Accessibility rules checked on every page, in light and dark
+- [x] Health check, and error logs without personal details
+- [x] Deleting an account, and a copy of its data
+- [x] Invitations by email, CAPTCHA and address forwarding. Each is off until its key is set.
+
+Still to do by a person, because it needs an account, a device or a key:
+
+- [ ] Set up an email service, CAPTCHA and address forwarding, and try each one ([steps](deployment.md))
+- [ ] Point an uptime monitor at `/health`, and make the first backup
+- [ ] Go through the app with a screen reader
+- [ ] Ask the Kitchen Assistant something with a real AI key

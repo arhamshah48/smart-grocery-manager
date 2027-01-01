@@ -21,7 +21,11 @@ const MESSAGES = {
   link_expired: "That link has expired or was already used. Ask for a new one.",
   signup_disabled: "New accounts are turned off at the moment.",
 
+  captcha_failed: "We couldn't check that you're a person. Reload the page and try again.",
+
   last_owner: "A household needs at least one owner. Make someone else an owner first.",
+  only_owner:
+    "You're the only owner of a household that others use. Make someone else an owner first, or delete it.",
   already_member: "That person already belongs to this household.",
   invitation_not_found: "This invitation was cancelled or replaced. Ask for a new link.",
   invitation_expired: "This invitation has expired. Ask for a new link.",
@@ -77,6 +81,7 @@ const AUTH_CODES: Record<string, ErrorCode> = {
   over_email_send_rate_limit: "rate_limited",
   email_address_invalid: "invalid",
   validation_failed: "invalid",
+  captcha_failed: "captcha_failed",
   session_not_found: "unauthenticated",
   session_expired: "unauthenticated",
   reauthentication_needed: "unauthenticated",

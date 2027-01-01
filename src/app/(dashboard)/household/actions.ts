@@ -69,13 +69,13 @@ export async function openHouseholdAction(householdId: unknown): Promise<ActionR
 export async function inviteAction(
   householdId: unknown,
   input: unknown,
-): Promise<ActionResult<{ link: string }>> {
-  await requireUser();
+): Promise<ActionResult<{ link: string; isEmailed: boolean }>> {
+  const user = await requireUser();
   const id = parseInput(idSchema, householdId);
   if (!id.ok) return id;
   const parsed = parseInput(inviteSchema, input);
   if (!parsed.ok) return parsed;
-  return refreshed(await invitations.createInvitation(id.data, parsed.data));
+  return refreshed(await invitations.createInvitation(user, id.data, parsed.data));
 }
 
 export async function revokeInvitationAction(invitationId: unknown): Promise<ActionResult> {

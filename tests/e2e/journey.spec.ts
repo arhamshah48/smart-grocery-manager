@@ -37,7 +37,7 @@ test("two people sign up, share a household and manage it", async ({ page, brows
     const dialog = page.getByRole("dialog");
     await dialog.getByLabel("Their email").fill(theo.toUpperCase());
     await dialog.getByLabel("Role").selectOption("viewer");
-    await dialog.getByRole("button", { name: "Create invitation link" }).click();
+    await dialog.getByRole("button", { name: "Invite", exact: true }).click();
     link = await dialog.getByLabel("Invitation link").inputValue();
     expect(link).toMatch(/^http:\/\/localhost:3000\/invite\/[0-9a-f]{64}$/);
     await dialog.getByRole("button", { name: "Done" }).click();

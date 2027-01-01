@@ -16,6 +16,7 @@ import {
   ROLE_LABELS,
   ROLE_PHRASES,
 } from "@/lib/permissions/roles";
+import { attempt } from "@/lib/attempt";
 import { cn } from "@/lib/utilities/cn";
 
 interface MemberListProps {
@@ -58,7 +59,7 @@ function MemberRow({ member, isMe, myRole, canChangeRole }: MemberRowProps) {
 
   const changeRole = (role: HouseholdRole) =>
     startTransition(async () => {
-      const result = await changeMemberRoleAction({ memberId: member.id, role });
+      const result = await attempt(() => changeMemberRoleAction({ memberId: member.id, role }));
       if (result.ok) toast.success(`${member.name} is now ${ROLE_PHRASES[role]}`);
       else toast.error(result.message);
     });

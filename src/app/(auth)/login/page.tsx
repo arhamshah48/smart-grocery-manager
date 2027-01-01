@@ -23,6 +23,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
           That link has expired or was already used. Sign in to continue, or to get a new one.
         </FormError>
       )}
+      {notice === "account-deleted" && <p role="status">Your account and its data are deleted.</p>}
       <SignInForm next={next} />
       <p className="border-t border-border pt-6 text-sm">
         New here?{" "}

@@ -54,6 +54,18 @@ export function assistantEnv() {
   };
 }
 
+/** For emails the app sends itself, which are invitations. Nothing without both, and links are copied by hand. */
+export function emailEnv() {
+  const { RESEND_API_KEY: apiKey, EMAIL_FROM: from } = process.env;
+  if (!apiKey || !from) return undefined;
+  return { apiKey, from, url: process.env.RESEND_URL || "https://api.resend.com" };
+}
+
+/** Only for telling Supabase a visitor's address. See `fetchForwarding`. */
+export function supabaseSecretKey(): string | undefined {
+  return process.env.SUPABASE_SECRET_KEY || undefined;
+}
+
 /**
  * The app's own address, for links in emails and invitations. It never comes from the
  * request's Host header, because whoever sends the request controls that.

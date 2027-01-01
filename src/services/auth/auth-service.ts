@@ -12,9 +12,9 @@ function confirmUrl(next: Route): string {
   return `${siteUrl()}/auth/confirm?next=${encodeURIComponent(next)}`;
 }
 
-export async function signIn({ email, password }: SignInInput): Promise<ActionResult> {
+export async function signIn({ email, password }: SignInInput, captchaToken?: string): Promise<ActionResult> {
   const supabase = await createClient();
-  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  const { error } = await supabase.auth.signInWithPassword({ email, password, options: { captchaToken } });
   return error ? failureFrom("auth.signIn", error) : success();
 }
 
@@ -22,32 +22,38 @@ export async function signIn({ email, password }: SignInInput): Promise<ActionRe
 export async function signUp(
   input: SignUpInput,
   next: Route,
+  captchaToken?: string,
 ): Promise<ActionResult<{ needsConfirmation: boolean }>> {
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signUp({
     email: input.email,
     password: input.password,
-    options: { data: { display_name: input.displayName }, emailRedirectTo: confirmUrl(next) },
+    options: { data: { display_name: input.displayName }, emailRedirectTo: confirmUrl(next), captchaToken },
   });
   if (error && toErrorCode(error) === "account_exists") return success({ needsConfirmation: true });
   return error ? failureFrom("auth.signUp", error) : success({ needsConfirmation: data.session === null });
 }
 
-export async function resendConfirmation(email: string, next: Route): Promise<ActionResult> {
+export async function resendConfirmation(
+  email: string,
+  next: Route,
+  captchaToken?: string,
+): Promise<ActionResult> {
   const supabase = await createClient();
   const { error } = await supabase.auth.resend({
     type: "signup",
     email,
-    options: { emailRedirectTo: confirmUrl(next) },
+    options: { emailRedirectTo: confirmUrl(next), captchaToken },
   });
   return error ? failureFrom("auth.resendConfirmation", error) : success();
 }
 
 /** Succeeds whether or not the address has an account. */
-export async function requestPasswordReset(email: string): Promise<ActionResult> {
+export async function requestPasswordReset(email: string, captchaToken?: string): Promise<ActionResult> {
   const supabase = await createClient();
   const { error } = await supabase.auth.resetPasswordForEmail(email, {
     redirectTo: confirmUrl("/reset-password"),
+    captchaToken,
   });
   return error ? failureFrom("auth.requestPasswordReset", error) : success();
 }

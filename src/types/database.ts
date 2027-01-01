@@ -1910,12 +1910,7 @@ export type Database = {
       };
       add_meals: { Args: { p_household_id: string; p_meals: Json }; Returns: number };
       add_receipt: {
-        Args: {
-          p_content_hash: string;
-          p_file_size: number;
-          p_file_type: string;
-          p_household_id: string;
-        };
+        Args: { p_content_hash: string; p_file_size: number; p_file_type: string; p_household_id: string };
         Returns: {
           content_hash: string;
           created_at: string;
@@ -1958,6 +1953,7 @@ export type Database = {
         Args: { p_member_id: string; p_role: Database["public"]["Enums"]["household_role"] };
         Returns: undefined;
       };
+      check_my_password: { Args: { p_password: string }; Returns: boolean };
       confirm_receipt: {
         Args: {
           p_allow_duplicate?: boolean;
@@ -2008,6 +2004,7 @@ export type Database = {
         }[];
       };
       create_shopping_list: { Args: { p_household_id: string; p_name: string }; Returns: string };
+      delete_my_account: { Args: { p_password: string }; Returns: boolean };
       delete_purchase: { Args: { p_purchase_id: string }; Returns: undefined };
       delete_receipt: { Args: { p_receipt_id: string }; Returns: undefined };
       delete_recipe: { Args: { p_recipe_id: string }; Returns: undefined };
@@ -2051,10 +2048,7 @@ export type Database = {
         };
         Returns: undefined;
       };
-      mark_notifications_read: {
-        Args: { p_household_id: string; p_keys: string[] };
-        Returns: undefined;
-      };
+      mark_notifications_read: { Args: { p_household_id: string; p_keys: string[] }; Returns: undefined };
       preview_household_invitation: {
         Args: { p_token: string };
         Returns: {
@@ -2081,10 +2075,7 @@ export type Database = {
         Returns: string;
       };
       remove_household_member: { Args: { p_member_id: string }; Returns: undefined };
-      remove_inventory_batch: {
-        Args: { p_batch_id: string; p_request_id: string };
-        Returns: string;
-      };
+      remove_inventory_batch: { Args: { p_batch_id: string; p_request_id: string }; Returns: string };
       remove_meal: { Args: { p_meal_id: string }; Returns: undefined };
       remove_product: { Args: { p_product_id: string }; Returns: undefined };
       remove_product_category: { Args: { p_category_id: string }; Returns: undefined };
@@ -2119,26 +2110,18 @@ export type Database = {
         };
         Returns: undefined;
       };
-      save_recipe: {
-        Args: { p_household_id: string; p_recipe: Json; p_recipe_id: string };
-        Returns: string;
-      };
+      save_recipe: { Args: { p_household_id: string; p_recipe: Json; p_recipe_id: string }; Returns: string };
       set_budget: { Args: { p_amount?: number; p_household_id: string }; Returns: undefined };
       set_favourite_recipe: {
         Args: { p_household_id: string; p_is_favourite: boolean; p_recipe_id: string };
         Returns: undefined;
       };
       set_money_visibility: {
-        Args: {
-          p_household_id: string;
-          p_minimum_role: Database["public"]["Enums"]["household_role"];
-        };
+        Args: { p_household_id: string; p_minimum_role: Database["public"]["Enums"]["household_role"] };
         Returns: undefined;
       };
-      set_shopping_item_bought: {
-        Args: { p_is_bought: boolean; p_item_id: string };
-        Returns: undefined;
-      };
+      set_shopping_item_bought: { Args: { p_is_bought: boolean; p_item_id: string }; Returns: undefined };
+      start_my_export: { Args: Record<PropertyKey, never>; Returns: undefined };
       start_receipt_reading: { Args: { p_receipt_id: string }; Returns: string };
       transfer_inventory_batch: {
         Args: {
@@ -2151,10 +2134,7 @@ export type Database = {
         Returns: string;
       };
       undo_cooking: { Args: { p_meal_id: string }; Returns: undefined };
-      undo_inventory_movement: {
-        Args: { p_movement_id: string; p_request_id: string };
-        Returns: string;
-      };
+      undo_inventory_movement: { Args: { p_movement_id: string; p_request_id: string }; Returns: string };
       update_household_settings: {
         Args: {
           p_country_code: string;

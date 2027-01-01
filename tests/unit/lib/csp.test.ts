@@ -22,6 +22,12 @@ describe("contentSecurityPolicy", () => {
     expect(connect()).toBe("connect-src 'self'");
   });
 
+  it("allows the CAPTCHA only when there is one", () => {
+    const withCaptcha = { nonce: "abc", hasCaptcha: true, isDevelopment: false, isHttps: true };
+    expect(contentSecurityPolicy(withCaptcha)).toContain("frame-src https://challenges.cloudflare.com");
+    expect(production).not.toContain("cloudflare");
+  });
+
   it("only forces HTTPS when the app is served over it", () => {
     expect(production).toContain("upgrade-insecure-requests");
     expect(contentSecurityPolicy({ nonce: "abc", isDevelopment: false, isHttps: false })).not.toContain(

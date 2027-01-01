@@ -19,13 +19,18 @@
 | The AI changing something, or being tricked by text in a name | It has no tools and no access to the database. Its answer is checked against a schema and shown as plain text. Keeping a recipe takes a person. | `claude-assistant.test.ts`, `recipes_test.sql` |
 | Someone listening to another household's live updates | Private topics with a policy on `realtime.messages`. Messages say only which part changed. Money has a topic of its own. Nobody can send. | `meals_test.sql`, `live-updates.test.ts` |
 | Another site asking for someone's token at `/live-token` | It answers only requests from the app's own pages, and forbids caching. It gives the person's own short-lived token, which their cookie holds already. | `planner.spec.ts` |
+| Someone with your open laptop deleting your account | It asks for the password, which the database checks and counts | `account_test.sql`, `your-data.spec.ts` |
+| Household data left in a browser | The offline page and its picture are the only things kept | `your-data.spec.ts` |
+| An invitation used to send strangers a link | Names never reach the subject, and addresses in them are taken out | `invitation-email.test.ts` |
 | Personal details in logs | Only the error's name, code and status are logged | `errors.test.ts` |
-| Secrets in the browser | The only one is the AI key, which is read on the server. Services can't be imported by browser code. | The build |
+| Secrets in the browser | The keys for AI, email and address forwarding are only read on the server. Services can't be imported by browser code. | The build |
 | Links in emails pointing somewhere else | They use `SITE_URL`, never the address in the request | `env.test.ts` |
 
 Signing in, signing up and emails are limited by Supabase Auth. Creating households, using invitations, changing the inventory, looking up barcodes and adding or reading receipts, and asking the Kitchen Assistant are limited in the database, per person.
 
 Open Food Facts gets a barcode and the name in `OPEN_FOOD_FACTS_USER_AGENT`. It never learns who is asking, because the request comes from the app's server. Receipts aren't sent to anyone.
+
+With an email key, Resend gets the address of each person who is invited, the name of whoever invites them and the name of the household. With a CAPTCHA key, people's browsers load a check from Cloudflare when they sign in.
 
 With an AI key, each question to the Kitchen Assistant sends the conversation, the groceries with their amounts and days left, and the food rules, including allergies. It sends no names of people, no prices and no account details. The page says so. Without a key nothing is sent.
 
@@ -39,16 +44,34 @@ With an AI key, each question to the Kitchen Assistant sends the conversation, t
 
 ## Known limits
 
-- **Sign-in limits are shared.** Supabase sees requests coming from the app's server, not from each person. Before a public launch, turn on forwarding of the person's address (this needs a secret key) and add a CAPTCHA to sign-up.
+- **Sign-in limits are shared until address forwarding is set up.** Supabase sees requests coming from the app's server, not from each person. The [deployment steps](deployment.md#protecting-sign-in) cover this and CAPTCHA.
+- **Turning on address forwarding adds a secret key** that could read everything. `fetchForwarding` puts it on five sign-in requests and on nothing else, and a test checks that.
+- **The app takes a visitor's address from `x-forwarded-for`.** Vercel sets that header itself. Anywhere else, the proxy in front has to replace it, or people could choose their own.
+- **Deleting an account** ends access at once, but other devices can look signed in for up to an hour. They can't load anything.
 - **Removing someone** stops their access to the household at once. Signing out other devices takes up to an hour to finish, because access tokens last that long.
 - **Live updates after being removed.** An open page can go on hearing that something changed until its token is renewed, up to an hour later. It hears no details, and loading them is refused at once.
 - **Styles** may be inline, because the menus and dialogs need it. Scripts may not.
 - **Two-step sign-in** isn't built.
-- **PDFs and photos are opened inside the app's own server process.** The libraries are kept up to date and have limits on size, pages and time, but a flaw in one would run with the app's access. That would mean the data of whoever is using it at that moment, and the AI key if there is one. Moving this to a separate worker is worth considering in phase 7.
+- **PDFs and photos are opened inside the app's own server process.** The libraries are kept up to date and have limits on size, pages and time, but a flaw in one would run with the app's access. That would mean the data of whoever is using it at that moment, and the AI key if there is one. Moving this to a separate worker is worth considering if strangers start using the app.
 - **A receipt can show part of a card number.** The photo is kept as it was taken, and members of the household can see it. It can be deleted, and the purchase stays.
 
 - **Allergens are worked out from names.** The list knows common ingredients and is careful with the rest, but it can't read a label. The app says what to check and never says that food is safe.
 
-## Coming with later phases
+## Review
 
-- **Before launch (7)**: a full review against the OWASP list.
+Done at the end of phase 7, against the OWASP Top 10.
+
+| Area | What was checked | Result |
+| --- | --- | --- |
+| Access control | Every server action and route checks the session. Every table has Row Level Security. Nobody who is signed out can run a function or read a table. | Nothing found |
+| Cryptography | Passwords and tokens are left to Supabase. Invitations are stored as hashes. HTTPS is forced. | Nothing found |
+| Injection | No SQL built from text, no raw HTML and no `eval`. Names in emails are escaped, and links in them are taken out. | Nothing found |
+| Design | Limits on everything that sends, guesses or costs money. Deleting an account needs the password, with ten tries in 15 minutes. | Sign-in limits are shared until address forwarding is on |
+| Configuration | Security headers, a policy for scripts, and Supabase's own advisors | Nothing found |
+| Outdated parts | `npm audit`, on every change | No known problems |
+| Sign-in | Same answer whether or not an account exists, other devices signed out after a new password | No two-step sign-in |
+| Integrity | Exact versions in the lockfile. The automatic checks have read-only access and no secrets. | Nothing found |
+| Logging | Errors carry a code and a route, never an address, a name or an ID | Nobody is told of errors yet |
+| Requests to other servers | Addresses come from settings, never from people | Nothing found |
+
+This was done by the people who built it. Before strangers use the app, ask someone else too.

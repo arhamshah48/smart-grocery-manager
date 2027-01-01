@@ -35,5 +35,7 @@ export const updatePasswordSchema = z.object({ password: newPassword });
 
 export const updateProfileSchema = z.object({ displayName });
 
+export const deleteAccountSchema = z.object({ password: z.string().min(1, "Enter your password.").max(200) });
+
 export type SignInInput = z.infer<typeof signInSchema>;
 export type SignUpInput = z.infer<typeof signUpSchema>;

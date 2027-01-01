@@ -2,6 +2,7 @@
 
 import { AlertDialog } from "radix-ui";
 import { useState, useTransition, type ReactNode } from "react";
+import { attempt } from "@/lib/attempt";
 import type { ActionResult } from "@/lib/errors";
 import { Button } from "./button";
 import { FormError } from "./field";
@@ -36,9 +37,9 @@ export function ConfirmDialog({
   const confirm = () =>
     startTransition(async () => {
       setError(undefined);
-      const result = await onConfirm();
+      const result = await attempt(onConfirm);
       if (result && !result.ok) {
-        setError(result.message);
+        setError(Object.values(result.fieldErrors ?? {})[0] ?? result.message);
         return;
       }
       setIsOpen(false);

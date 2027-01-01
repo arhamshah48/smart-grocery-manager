@@ -4,6 +4,10 @@ import { type ActionResult, failureFrom, LoadError, success } from "@/lib/errors
 import type { HouseholdRole } from "@/lib/permissions/roles";
 import { createClient } from "@/lib/supabase/server";
 import type { InviteInput } from "@/lib/validation/households";
+import type { CurrentUser } from "@/services/auth/session";
+import { emailSender } from "@/services/email/email-sender";
+import { invitationEmail } from "@/services/email/invitation-email";
+import { getDisplayName } from "@/services/profiles/profile-service";
 
 export interface PendingInvitation {
   id: string;
@@ -41,17 +45,35 @@ export async function listPendingInvitations(householdId: string): Promise<Pendi
   }));
 }
 
-/** Returns the link once. Only a hash of it is stored, so it can't be shown again later. */
+/**
+ * Emails the link when the app can send email, and returns it either way, because an email can go
+ * missing. Only a hash of it is stored, so it can't be shown again later.
+ */
 export async function createInvitation(
+  user: CurrentUser,
   householdId: string,
   { email, role }: InviteInput,
-): Promise<ActionResult<{ link: string }>> {
+): Promise<ActionResult<{ link: string; isEmailed: boolean }>> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .rpc("create_household_invitation", { p_household_id: householdId, p_email: email, p_role: role })
     .single();
   if (error) return failureFrom("invitations.create", error);
-  return success({ link: `${siteUrl()}/invite/${data.token}` });
+  const link = `${siteUrl()}/invite/${data.token}`;
+  return success({ link, isEmailed: await emailInvitation(user, householdId, email, link) });
+}
+
+/** The invitation exists by now, so a problem here only means that someone sends the link themselves. */
+async function emailInvitation(user: CurrentUser, householdId: string, to: string, link: string) {
+  const send = emailSender();
+  if (!send) return false;
+  const supabase = await createClient();
+  const [household, inviterName] = await Promise.all([
+    supabase.from("households").select("name").eq("id", householdId).single(),
+    getDisplayName(user.id).catch(() => undefined),
+  ]);
+  if (!household.data || !inviterName) return false;
+  return send(invitationEmail({ to, link, householdName: household.data.name, inviterName }));
 }
 
 export async function revokeInvitation(invitationId: string): Promise<ActionResult> {

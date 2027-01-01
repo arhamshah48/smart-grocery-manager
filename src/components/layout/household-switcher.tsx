@@ -13,6 +13,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { attempt } from "@/lib/attempt";
 import { cn } from "@/lib/utilities/cn";
 
 interface HouseholdSwitcherProps {
@@ -26,7 +27,7 @@ export function HouseholdSwitcher({ current, households, className }: HouseholdS
 
   const open = (id: string) =>
     startTransition(async () => {
-      const result = await openHouseholdAction(id);
+      const result = await attempt(() => openHouseholdAction(id));
       if (!result.ok) toast.error(result.message);
     });
 

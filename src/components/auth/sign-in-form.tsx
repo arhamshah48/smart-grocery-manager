@@ -7,20 +7,25 @@ import { Button } from "@/components/ui/button";
 import { Field, FormError } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { useActionForm } from "@/hooks/use-action-form";
+import { attempt } from "@/lib/attempt";
 import { signInSchema } from "@/lib/validation/auth";
+import { useCaptcha } from "./use-captcha";
 
 export function SignInForm({ next }: { next: string }) {
+  const { captcha, token } = useCaptcha();
   const { form, register, onSubmit, isPending, failure, fieldError } = useActionForm({
     schema: signInSchema,
     defaultValues: { email: "", password: "" },
-    action: (values) => signInAction(values, next),
+    action: async (values) => signInAction(values, next, await token()),
   });
   const [resent, setResent] = useState<string>();
   const [isResending, startResending] = useTransition();
 
   const resend = () =>
     startResending(async () => {
-      const result = await resendConfirmationAction(form.getValues("email"), next);
+      const result = await attempt(async () =>
+        resendConfirmationAction(form.getValues("email"), next, await token()),
+      );
       setResent(result.ok ? "We sent a new link. Check your email." : result.message);
     });
 
@@ -46,6 +51,7 @@ export function SignInForm({ next }: { next: string }) {
           <Input {...control} type="password" autoComplete="current-password" {...register("password")} />
         )}
       </Field>
+      {captcha}
       <Button type="submit" isPending={isPending}>
         Sign in
       </Button>

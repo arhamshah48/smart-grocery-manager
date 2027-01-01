@@ -3,6 +3,7 @@
 import { useState, useTransition, type ReactNode } from "react";
 import { FormError } from "@/components/ui/field";
 import { Button } from "@/components/ui/button";
+import { attempt } from "@/lib/attempt";
 import type { ActionResult } from "@/lib/errors";
 
 interface CheckEmailProps {
@@ -17,7 +18,7 @@ export function CheckEmail({ title, children, resend }: CheckEmailProps) {
 
   const sendAgain = () =>
     startTransition(async () => {
-      const result = await resend();
+      const result = await attempt(resend);
       setStatus(result.ok ? { sent: true } : { sent: false, error: result.message });
     });
 

@@ -97,6 +97,8 @@ async function goShopping({ client }: TestPerson, householdId: string) {
 }
 
 async function expectAccessible(page: Page, where: string, { except = [] as string[] } = {}) {
+  // The title arrives with the page's data, a moment after the page.
+  await expect(page).toHaveTitle(/./);
   // axe can't measure text on a gradient, so everything is measured on its strongest colour.
   await page.addStyleTag({ content: "[data-glow] { background: var(--glow-peak) !important }" });
   const { violations } = await new AxeBuilder({ page })

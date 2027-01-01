@@ -11,6 +11,7 @@ import {
   useForm,
 } from "react-hook-form";
 import type { z } from "zod";
+import { attempt } from "@/lib/attempt";
 import type { ActionResult, ErrorCode } from "@/lib/errors";
 
 interface Options<TInput extends FieldValues, TOutput, TData> {
@@ -39,18 +40,7 @@ export function useActionForm<TInput extends FieldValues, TOutput, TData>({
     if (isPending) return;
     setFailure(undefined);
     startTransition(async () => {
-      let result: ActionResult<TData> | void;
-      try {
-        result = await action(values);
-      } catch (error) {
-        // Next.js uses this error to change page. Everything else means the request never arrived.
-        if (isRedirect(error)) throw error;
-        setFailure({
-          code: "unavailable",
-          message: "We can't reach the server. Check your connection and try again.",
-        });
-        return;
-      }
+      const result = await attempt(() => action(values));
       if (!result) return;
       if (result.ok) {
         onSuccess?.(result.data, values);
@@ -77,13 +67,4 @@ export function useActionForm<TInput extends FieldValues, TOutput, TData>({
   });
 
   return { form, register, onSubmit, isPending, failure, fieldError };
-}
-
-function isRedirect(error: unknown): boolean {
-  return (
-    typeof error === "object" &&
-    error !== null &&
-    "digest" in error &&
-    String(error.digest).startsWith("NEXT_REDIRECT")
-  );
 }

@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { acceptInvitationAction } from "@/app/(dashboard)/household/actions";
 import { Button } from "@/components/ui/button";
 import { FormError } from "@/components/ui/field";
+import { attempt } from "@/lib/attempt";
 
 export function AcceptInvitation({ token, householdName }: { token: string; householdName: string }) {
   const [error, setError] = useState<string>();
@@ -12,7 +13,7 @@ export function AcceptInvitation({ token, householdName }: { token: string; hous
   const accept = () =>
     startTransition(async () => {
       setError(undefined);
-      const result = await acceptInvitationAction(token);
+      const result = await attempt(() => acceptInvitationAction(token));
       if (result && !result.ok) setError(result.message);
     });
 

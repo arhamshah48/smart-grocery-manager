@@ -2,7 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { supabaseEnv } from "@/lib/env";
 import { isUnavailable } from "@/lib/errors";
-import { fetchWithTimeout } from "./fetch";
+import { fetchForwarding, visitorAddress } from "./fetch";
 
 export type SessionState = "signed-in" | "signed-out" | "unknown";
 
@@ -17,7 +17,7 @@ export async function refreshSession(request: NextRequest) {
   let response = buildResponse();
 
   const supabase = createServerClient(url, publishableKey, {
-    global: { fetch: fetchWithTimeout },
+    global: { fetch: fetchForwarding(visitorAddress(request.headers)) },
     cookies: {
       getAll: () => request.cookies.getAll(),
       setAll(cookiesToSet, headers) {
