@@ -61,11 +61,11 @@ begin
       ('priya', 'Milk', 'dairy', 'refrigerator', 0.5, 'l', 'best_before', 1, -6, 'Natrel', 5.49),
       ('priya', 'Paneer', 'dairy', 'refrigerator', 400, 'g', 'best_before', 3, -2, null, 7.99),
       ('avery', 'Greek yogurt', 'dairy', 'refrigerator', 750, 'g', 'best_before', -1, -15, 'Liberté', 6.29),
-      ('avery', 'Eggs', 'dairy', 'refrigerator', 12, 'item', 'best_before', 19, -2, null, 4.79),
+      ('avery', 'Tofu', 'dairy', 'refrigerator', 2, 'item', 'best_before', 19, -2, null, 4.79),
       ('priya', 'Spinach', 'vegetables', 'refrigerator', 312, 'g', 'best_before', 0, -5, null, 4.99),
       ('priya', 'Carrots', 'vegetables', 'refrigerator', 2, 'lb', 'none', null, -4, null, 2.49),
       ('avery', 'Infant formula', 'other', 'pantry', 900, 'g', 'expiry', 160, -20, null, 44.99),
-      ('avery', 'Chicken thighs', 'meat_seafood', 'freezer', 1.2, 'kg', 'best_before', 58, -10, null, 14.20),
+      ('avery', 'Green peas', 'frozen', 'freezer', 1.2, 'kg', 'best_before', 58, -10, null, 14.20),
       ('priya', 'Green peas', 'frozen', 'freezer', 750, 'g', 'best_before', 320, -30, null, 3.99),
       ('priya', 'Basmati rice', 'grains', 'pantry', 4, 'kg', 'best_before', 430, -30, null, 18.99),
       ('avery', 'Chickpeas', 'canned', 'pantry', 3, 'item', 'best_before', 730, -12, null, 1.79),
@@ -113,17 +113,17 @@ begin
     select * from (values
       ('avery', 1, 'Maple Market', 'debit', 0.65, 0, '{Greek yogurt 6.29 dairy,Sourdough bread 5.99 bakery,Bananas 1.87 fruits,Dish soap 4.99 household}'::text[], 0),
       ('priya', 5, 'Patel Brothers', 'credit', 0, 0, '{Paneer 7.99 dairy,Spinach 4.99 vegetables,Basmati rice 18.99 grains,Cumin seeds 3.49 spices}', 0),
-      ('avery', 10, 'Costco', 'credit', 4.42, 6, '{Chicken thighs 28.40 meat_seafood,Olive oil 21.99 spices,Eggs 9.49 dairy,Paper towels 23.99 household}', 31.15),
+      ('avery', 10, 'Costco', 'credit', 4.42, 6, '{Paneer 28.40 dairy,Olive oil 21.99 spices,Butter 9.49 dairy,Paper towels 23.99 household}', 31.15),
       ('priya', 16, 'Maple Market', 'debit', 0, 0, '{Milk 5.49 dairy,Carrots 2.49 vegetables,Apples 6.20 fruits,Orange juice 4.99 beverages}', 12.40),
       ('avery', 24, 'Maple Market', 'debit', 1.04, 0, '{Milk 5.49 dairy,Pizza 7.99 frozen,Crackers 3.99 snacks}', 22.75),
-      ('avery', 38, 'Costco', 'credit', 6.10, 0, '{Chicken thighs 31.20 meat_seafood,Salmon 38.50 meat_seafood,Coffee 19.99 beverages}', 64.30),
+      ('avery', 38, 'Costco', 'credit', 6.10, 0, '{Almonds 31.20 snacks,Basmati rice 38.50 grains,Coffee 19.99 beverages}', 64.30),
       ('priya', 47, 'Patel Brothers', 'cash', 0, 0, '{Basmati rice 18.99 grains,Chickpeas 5.37 canned,Mangoes 12.00 fruits}', 41.85),
       ('priya', 55, 'Maple Market', 'debit', 0.88, 2.50, '{Milk 5.49 dairy,Tomatoes 4.75 vegetables,Bread 4.29 bakery}', 58.20),
-      ('avery', 71, 'Costco', 'credit', 5.33, 0, '{Eggs 9.49 dairy,Ground beef 26.80 meat_seafood}', 118.60),
+      ('avery', 71, 'Costco', 'credit', 5.33, 0, '{Butter 9.49 dairy,Cashews 26.80 snacks}', 118.60),
       ('priya', 84, 'Maple Market', 'debit', 0, 0, '{Milk 5.49 dairy,Pasta 3.98 grains}', 96.15),
       ('avery', 102, 'Maple Market', 'debit', 2.14, 0, '{Cheddar 11.99 dairy,Peppers 5.49 vegetables}', 87.90),
       ('priya', 118, 'Patel Brothers', 'cash', 0, 0, '{Lentils 8.99 grains,Ghee 16.49 dairy}', 74.25),
-      ('avery', 133, 'Costco', 'credit', 7.80, 0, '{Chicken thighs 27.75 meat_seafood,Rice cooker 49.99 household}', 141.05)
+      ('avery', 133, 'Costco', 'credit', 7.80, 0, '{Ghee 27.75 dairy,Rice cooker 49.99 household}', 141.05)
     ) as p (person, days_ago, store, paid_with, tax, money_off, lines, rest)
   loop
     perform set_config('request.jwt.claims', json_build_object('sub', u.id, 'role', 'authenticated')::text, true)

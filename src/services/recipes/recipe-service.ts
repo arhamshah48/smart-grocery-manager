@@ -2,9 +2,16 @@ import "server-only";
 import { cache } from "react";
 import { type ActionResult, failureFrom, LoadError, success } from "@/lib/errors";
 import { type RecipeMatch, indexStock, matchRecipe } from "@/lib/recipes/match";
-import { type FoodRules, NO_FOOD_RULES, type Recipe, type StockedItem, VESSELS } from "@/lib/recipes/types";
+import {
+  type FoodRules,
+  kitchenOf,
+  NO_FOOD_RULES,
+  type Recipe,
+  type StockedItem,
+  VESSELS,
+} from "@/lib/recipes/types";
 import { createClient } from "@/lib/supabase/server";
-import { ALLERGENS, DIETS } from "@/constants/ingredients";
+import { ALLERGENS, DIETS, type Kitchen as KitchenKind } from "@/constants/ingredients";
 import type { FoodRulesInput, NewRecipe } from "@/lib/validation/recipes";
 
 const COLUMNS = `id, title, summary, cuisine, meal_types, difficulty, prep_minutes, cook_minutes, servings,
@@ -122,7 +129,8 @@ export const getFoodRules = cache(async (householdId: string): Promise<FoodRules
 export interface Kitchen {
   matches: RecipeMatch[];
   rules: FoodRules;
-  hasRules: boolean;
+  /** Nothing until someone has chosen. Recipes wait for that. */
+  kind: KitchenKind | undefined;
   stock: StockedItem[];
 }
 
@@ -138,7 +146,7 @@ export const matchKitchen = cache(async (householdId: string): Promise<Kitchen> 
   return {
     matches: recipes.map((recipe) => matchRecipe(recipe, index, rules)),
     rules,
-    hasRules: saved !== undefined,
+    kind: kitchenOf(rules),
     stock,
   };
 });
@@ -160,7 +168,7 @@ export async function saveFoodRules(householdId: string, rules: FoodRulesInput):
   const supabase = await createClient();
   const { error } = await supabase.rpc("save_food_rules", {
     p_household_id: householdId,
-    p_diets: rules.diets,
+    p_diets: [rules.kitchen, ...rules.diets],
     p_allergies: rules.allergies,
     p_avoided: rules.avoided,
     p_disliked: rules.disliked,
@@ -169,6 +177,16 @@ export async function saveFoodRules(householdId: string, rules: FoodRulesInput):
     p_notes: rules.notes,
   });
   return error ? failureFrom("recipes.saveRules", error) : success();
+}
+
+export async function chooseKitchen(householdId: string, kind: KitchenKind): Promise<ActionResult> {
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("choose_kitchen", {
+    p_household_id: householdId,
+    p_kitchen: kind,
+    p_staples: NO_FOOD_RULES.staples,
+  });
+  return error ? failureFrom("recipes.chooseKitchen", error) : success();
 }
 
 export async function saveRecipe(householdId: string, id: string, recipe: NewRecipe): Promise<ActionResult> {

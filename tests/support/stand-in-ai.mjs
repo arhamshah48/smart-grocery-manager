@@ -32,6 +32,10 @@ function answer(question, brief) {
     const peanuts = { name: "Peanuts", quantity: 50, unit: "g", preparation: null, isOptional: false };
     return { text: "Peanuts make this better.", recipeIds: [], newRecipe: recipe("Peanut dish", [peanuts]) };
   }
+  if (/omelette anyway/i.test(question)) {
+    const eggs = { name: "Eggs", quantity: 3, unit: "item", preparation: null, isOptional: false };
+    return { text: "Whisk the eggs first.", recipeIds: [], newRecipe: recipe("Omelette dish", [eggs]) };
+  }
   // One it was offered, and one it made up.
   return {
     text: `The stand-in saw ${brief.groceries.length > 0 ? "groceries" : "an empty kitchen"}.`,

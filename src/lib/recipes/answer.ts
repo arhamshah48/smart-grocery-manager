@@ -190,9 +190,13 @@ function describeSwaps(key: IngredientKey, { stock, rules }: KitchenFacts): Plai
   return { text: text.filter(Boolean).join(" "), recipeIds: [] };
 }
 
+/** "Without onion or garlic" is how an answer keeps to the rules, and not a reason to warn. */
+const LEFT_OUT =
+  /\b(?:without|no|instead of|in place of)\s+(?:any\s+)?[\w-]+(?:\s+(?:or|and)\s+(?:no\s+)?[\w-]+)*/gi;
+
 /** Ingredients an answer talks about that the household's rules leave out. */
 export function findForbidden(text: string, check: (name: string) => boolean): string[] {
-  return mentionedIn(text).map(labelOf).filter(check);
+  return mentionedIn(text.replace(LEFT_OUT, ";")).map(labelOf).filter(check);
 }
 
 const capitalise = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);

@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { z } from "zod";
 import type { Recipe } from "@/lib/recipes/types";
 import { RECIPE_UNITS } from "@/lib/recipes/amounts";
@@ -32,11 +32,19 @@ const schema = z.array(
   }),
 );
 
-/** The app's own recipes, read from the migration that adds them, so there is only one copy. */
+const MIGRATIONS = "supabase/migrations";
+
+/** The app's own recipes, read from the migrations that add and remove them, so there is only one copy. */
 export function curatedRecipes(): Recipe[] {
-  const sql = readFileSync("supabase/migrations/20261231235511_curated_recipes.sql", "utf8");
-  const [, json] = sql.split("$recipes$");
-  return schema.parse(JSON.parse(json!)).map((row) => ({
+  const rows = new Map<string, z.output<typeof schema>[number]>();
+  for (const file of readdirSync(MIGRATIONS).sort()) {
+    const [before, json] = readFileSync(`${MIGRATIONS}/${file}`, "utf8").split("$recipes$");
+    if (!json) continue;
+    const [, removed = ""] = /delete from public\.recipes\b([^;]*);/.exec(before!) ?? [];
+    for (const [id] of removed.matchAll(/[0-9a-f]{8}-[0-9a-f-]{27}/g)) rows.delete(id);
+    for (const row of schema.parse(JSON.parse(json))) rows.set(row.id, row);
+  }
+  return [...rows.values()].map((row) => ({
     id: row.id,
     title: row.title,
     summary: row.summary,

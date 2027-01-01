@@ -142,13 +142,13 @@ Differences from the first design: `expenses` is a view and not a table, so ther
 
 ## Phase 5: Kitchen Assistant
 
-**`recipes`**: `household_id` (empty for the app's own), `source` (curated, ai), `title`, `summary`, `cuisine`, `meal_types`, `difficulty`, `prep_minutes`, `cook_minutes`, `servings`, `vessel` (for the picture), `steps`, `created_by`. Everyone who is signed in reads the app's own recipes. They come from a migration, so nobody can change them.
+**`recipes`**: `household_id` (empty for the app's own), `source` (curated, ai), `title`, `summary`, `cuisine`, `meal_types`, `difficulty`, `prep_minutes`, `cook_minutes`, `servings`, `vessel` (for the picture), `steps`, `created_by`. Everyone who is signed in reads the app's own recipes. They come from migrations, so nobody can change them, and a unit test reads those files to check that none has meat, fish or eggs.
 
 **`recipe_ingredients`**: `recipe_id`, `position`, `name`, `quantity`, `unit`, `other_quantity`, `other_unit`, `preparation`, `is_optional`. An empty quantity means "to taste". It never means zero. The other amount is the same one said differently, such as 120 g and 1 onion, so either can be compared with the kitchen. Recipes also have spoons and cups (`recipe_unit`).
 
-**`food_rules`**: one row per household, with `diets`, `allergies`, `avoided`, `disliked`, `cuisines`, `staples` and `notes`. The history says that they changed, never what to.
+**`food_rules`**: one row per household, with `diets`, `allergies`, `avoided`, `disliked`, `cuisines`, `staples` and `notes`. `diets` always includes `vegetarian` or `jain` once someone has chosen, and no recipes are shown before that. The history says that they changed, never what to.
 
-Functions: `save_food_rules`, `save_recipe`, `delete_recipe`, and `count_question`, which limits questions to 30 an hour and 100 a day per person. `save_recipe` always records that AI wrote it, whatever it is sent.
+Functions: `choose_kitchen`, which changes that choice and nothing else, so it can't undo an allergy someone saves at the same moment, `save_food_rules`, `save_recipe`, `delete_recipe`, and `count_question`, which limits questions to 30 an hour and 100 a day per person. `save_recipe` always records that AI wrote it, whatever it is sent.
 
 Differences from the first design: food rules belong to the household and not to each person, because people eat the same dinner. Allergens, diets and what an ingredient matches are worked out from its name each time and not stored, so correcting the list in `src/constants/ingredients.ts` corrects every recipe at once.
 

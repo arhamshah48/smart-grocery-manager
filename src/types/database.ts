@@ -1954,6 +1954,10 @@ export type Database = {
         Returns: undefined;
       };
       check_my_password: { Args: { p_password: string }; Returns: boolean };
+      choose_kitchen: {
+        Args: { p_household_id: string; p_kitchen: string; p_staples?: string[] };
+        Returns: undefined;
+      };
       confirm_receipt: {
         Args: {
           p_allow_duplicate?: boolean;

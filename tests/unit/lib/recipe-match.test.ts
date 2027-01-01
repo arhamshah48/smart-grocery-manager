@@ -66,6 +66,10 @@ describe("matchIngredient", () => {
     });
   });
 
+  it("doesn't count a loaf as one of the buns", () => {
+    expect(match(need("Pav", 8, "item"), have("Sourdough bread", 1, "item")).availability).toBe("missing");
+  });
+
   it("asks instead of guessing when weight and count meet", () => {
     expect(match(need("Onions", 2, "item"), have("Onions", 1, "kg")).availability).toBe("check");
   });
@@ -196,17 +200,72 @@ describe("checkRules", () => {
       conflicts: [],
       unsure: ["Read the label on the miso paste"],
     });
-    expect(check("Miso paste", {}).unsure).toEqual([]);
+    // Meat, fish and eggs are always left out, so an unknown label always has to be read.
+    expect(check("Miso paste", {}).unsure).toEqual(["Read the label on the miso paste"]);
   });
 
   it("looks through what things are made of", () => {
-    expect(check("Bacon", { avoided: ["Pork"] }).conflicts).toHaveLength(1);
+    expect(check("Bacon", { avoided: ["Pork"] }).conflicts).toContain("Bacon, and you avoid pork");
     expect(check("Garlic powder", { diets: ["jain"] }).conflicts).toHaveLength(1);
     expect(check("Tahini", { allergies: ["sesame"] }).conflicts).toHaveLength(1);
     expect(check("Parmesan", { diets: ["vegetarian"] })).toMatchObject({
       conflicts: [],
       unsure: ["Some kinds of parmesan aren't vegetarian"],
     });
+  });
+
+  it.each([
+    "Chicken thighs",
+    "Lamb shoulder",
+    "Bacon",
+    "Eggs",
+    "Egg whites",
+    "Egg noodles",
+    "Mayonnaise",
+    "Salmon fillets",
+    "Anchovies",
+    "Oyster sauce",
+    "Fish sauce",
+    "Gelatin",
+    "Chicken stock",
+  ])("refuses %s in every kitchen, even before anyone has chosen", (name) => {
+    for (const diets of [[], ["vegetarian"], ["vegan"], ["jain"], ["gluten_free"]] as const) {
+      expect(check(name, { diets: [...diets] }).conflicts, diets.join()).not.toHaveLength(0);
+    }
+  });
+
+  it.each(["Paneer", "Milk", "Honey", "Onions", "Eggplant", "Oyster mushrooms", "Goat cheese", "Vegan mayo"])(
+    "allows %s in a vegetarian kitchen",
+    (name) => expect(check(name, { diets: ["vegetarian"] }).conflicts).toEqual([]),
+  );
+
+  it.each([
+    "Onions",
+    "Green onions",
+    "Garlic cloves",
+    "Potatoes",
+    "Carrots",
+    "Beets",
+    "Fresh ginger",
+    "Mushrooms",
+    "Yeast",
+    "Eggplant",
+    "Honey",
+    "Salsa",
+  ])("leaves %s out of a Pure Jain kitchen", (name) => {
+    expect(check(name, { diets: ["jain"] }).conflicts).toEqual([`${name} isn't Jain`]);
+  });
+
+  it.each(["Turmeric", "Dry ginger", "Asafoetida", "Paneer", "Okra", "Cabbage", "Green banana", "Tomatoes"])(
+    "keeps %s in a Pure Jain kitchen",
+    (name) => expect(check(name, { diets: ["jain"] })).toEqual({ conflicts: [], unsure: [] }),
+  );
+
+  it("says what to look for on a label", () => {
+    const jain = { diets: ["jain" as const] };
+    expect(check("Cheddar", jain).unsure).toEqual(["Some kinds of cheddar aren't Jain"]);
+    expect(check("Chili powder", jain).unsure).toEqual(["Some kinds of chili powder aren't Jain"]);
+    expect(check("Pasta", {}).unsure).toEqual(["Some kinds of pasta contain eggs"]);
   });
 
   it("understands words for a whole group", () => {

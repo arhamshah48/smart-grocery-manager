@@ -72,6 +72,20 @@ export async function createHousehold({ client }: TestPerson, name: string): Pro
   return data;
 }
 
+/** Recipes are only shown once a household has said this. */
+export async function chooseKitchen(
+  { client }: TestPerson,
+  householdId: string,
+  kitchen: "vegetarian" | "jain",
+): Promise<void> {
+  const { error } = await client.rpc("choose_kitchen", {
+    p_household_id: householdId,
+    p_kitchen: kitchen,
+    p_staples: ["salt", "black_pepper", "water", "oil", "sugar"],
+  });
+  if (error) throw error;
+}
+
 export async function invite(
   inviter: TestPerson,
   householdId: string,

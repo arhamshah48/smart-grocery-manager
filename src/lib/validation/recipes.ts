@@ -3,10 +3,11 @@ import {
   type Allergen,
   ALLERGENS,
   CUISINES,
-  type Diet,
-  DIETS,
   DIFFICULTIES,
   type Difficulty,
+  EXTRA_DIETS,
+  type Kitchen,
+  KITCHENS,
   MEAL_TYPES,
   type MealType,
   STAPLES,
@@ -31,8 +32,12 @@ const typedList = z
   .refine((entries) => entries.length <= 40, "Name 40 things or fewer.")
   .refine((entries) => entries.every((entry) => entry.length <= 60), "Use 60 characters or fewer for each.");
 
+export const kitchenSchema = z.enum(keysOf<Kitchen>(KITCHENS), "Choose Vegetarian or Pure Jain.");
+
 export const foodRulesSchema = z.object({
-  diets: z.array(z.enum(keysOf<Diet>(DIETS))).max(20),
+  kitchen: kitchenSchema,
+  /** What comes on top of that. */
+  diets: z.array(z.enum(EXTRA_DIETS)).max(20),
   allergies: z.array(z.enum(keysOf<Allergen>(ALLERGENS))).max(40),
   avoided: typedList,
   disliked: typedList,

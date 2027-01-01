@@ -55,7 +55,7 @@ create function pg_temp.recipe(p_changes jsonb default '{}') returns jsonb langu
 $$;
 grant execute on function pg_temp.recipe(jsonb) to public;
 
-select plan(36);
+select plan(50);
 
 -- The app's own recipes
 select pg_temp.act_as('11111111-0000-4000-8000-000000000009');
@@ -98,9 +98,32 @@ select lives_ok($$select public.delete_recipe('33333333-0000-4000-8000-000000000
 
 -- Food rules
 select pg_temp.act_as('11111111-0000-4000-8000-000000000003');
+-- Vegetarian or Pure Jain, asked before anything else
+select lives_ok($$select public.choose_kitchen('22222222-0000-4000-8000-000000000001', 'vegetarian', '{salt,oil}')$$, 'a member chooses what the household eats');
+select results_eq($$select diets, staples from public.food_rules$$, $$values ('{vegetarian}'::text[], '{salt,oil}'::text[])$$, 'and it is kept, with the usual staples');
+select lives_ok($$select public.save_food_rules('22222222-0000-4000-8000-000000000001', p_diets => '{vegetarian,vegan}', p_allergies => '{milk}', p_staples => '{salt}')$$, 'the rest is filled in later');
+select lives_ok($$select public.choose_kitchen('22222222-0000-4000-8000-000000000001', 'jain', '{sugar}')$$, 'the choice can change');
+select results_eq($$select diets, allergies, staples from public.food_rules$$, $$values ('{jain,vegan}'::text[], '{milk}'::text[], '{salt}'::text[])$$, 'and nothing else does, least of all an allergy');
+select throws_ok($$select public.choose_kitchen('22222222-0000-4000-8000-000000000001', 'pescatarian')$$, 'P0001', 'invalid', 'nothing else can be chosen');
+select throws_ok($$select public.choose_kitchen('22222222-0000-4000-8000-000000000001', null)$$, 'P0001', 'invalid', 'and it can''t be empty');
+select pg_temp.act_as('11111111-0000-4000-8000-000000000004');
+select throws_ok($$select public.choose_kitchen('22222222-0000-4000-8000-000000000001', 'vegetarian')$$, 'P0001', 'forbidden', 'a viewer can''t choose');
+select pg_temp.act_as('11111111-0000-4000-8000-000000000009');
+select throws_ok($$select public.choose_kitchen('22222222-0000-4000-8000-000000000001', 'vegetarian')$$, 'P0001', 'not_found', 'and nobody can for another household');
+select is_empty($$select 1 from public.food_rules$$, 'or see what it chose');
+set local role anon;
+select throws_ok($$select public.choose_kitchen('22222222-0000-4000-8000-000000000001', 'vegetarian')$$, '42501', null, 'nobody can without signing in');
+select pg_temp.act_as('11111111-0000-4000-8000-000000000003');
+select is((select diets from public.food_rules), '{jain,vegan}'::text[], 'none of that changed anything');
+select is_empty($$
+  select r.title from public.recipes as r join public.recipe_ingredients as i on i.recipe_id = r.id
+  where r.household_id is null and i.name ~* '\m(chicken|beef|pork|meat|lamb|fish|salmon|tuna|shrimp|eggs?)\M'
+$$, 'the app''s own recipes have no meat, fish or eggs');
+select is((select count(*) from public.recipes as r where r.household_id is null and not exists (select 1 from public.recipe_ingredients as i where i.recipe_id = r.id)), 0::bigint, 'and each has its ingredients');
+
 select lives_ok($$select public.save_food_rules('22222222-0000-4000-8000-000000000001', p_diets => '{jain}', p_allergies => '{peanut}', p_notes => '  ')$$, 'a member says what the household eats');
 select results_eq($$select diets, allergies, notes from public.food_rules$$, $$values ('{jain}'::text[], '{peanut}'::text[], null::text)$$, 'and it is kept');
-select results_eq($$select details from public.activity_logs where action = 'food_rules.changed'$$, $$values ('{}'::jsonb)$$, 'the history doesn''t say what anyone is allergic to');
+select results_eq($$select distinct details from public.activity_logs where action = 'food_rules.changed'$$, $$values ('{}'::jsonb)$$, 'the history doesn''t say what anyone is allergic to');
 select throws_ok($$select public.save_food_rules('22222222-0000-4000-8000-000000000001', p_avoided => '{""}')$$, '23514', null, 'an empty word is refused');
 select throws_ok($$update public.food_rules set allergies = '{}'$$, '42501', null, 'the rules can''t be changed directly');
 

@@ -5,6 +5,7 @@ import { PageHeader, RowList, Shelf } from "@/components/layout/page";
 import { SuggestWeek } from "@/components/planner/suggest-week";
 import { WeekPlan } from "@/components/planner/week-plan";
 import { recipeChoices } from "@/components/planner/recipe-choices";
+import { ChooseKitchen } from "@/components/recipes/choose-kitchen";
 import { AddAllToListButton } from "@/components/shopping/add-to-list-button";
 import { Button } from "@/components/ui/button";
 import { MODULES } from "@/constants/navigation";
@@ -59,7 +60,8 @@ export default async function MealPlannerPage({ searchParams }: PageProps<"/meal
   const toBuy = needs.toBuy.filter(({ name }) => !listed.has(name.toLowerCase()));
   const canChange = canChangeGroceries(household.role);
   const servings = usualServings ?? Math.max(members.length, 2);
-  const recipes = recipeChoices(kitchen.matches, favourites);
+  // Meals can be typed in before anyone has chosen. Recipes wait.
+  const recipes = kitchen.kind ? recipeChoices(kitchen.matches, favourites) : [];
 
   return (
     <>
@@ -68,7 +70,8 @@ export default async function MealPlannerPage({ searchParams }: PageProps<"/meal
         description={formatWeek(week, household.locale)}
         action={
           canChange &&
-          !isPast && (
+          !isPast &&
+          kitchen.kind && (
             <SuggestWeek
               key={week}
               householdId={household.id}
@@ -80,6 +83,7 @@ export default async function MealPlannerPage({ searchParams }: PageProps<"/meal
           )
         }
       />
+      {!kitchen.kind && canChange && <ChooseKitchen householdId={household.id} canChange />}
       <nav aria-label="Weeks" className="flex flex-wrap items-center gap-2 pb-5">
         <WeekLink week={addDays(week, -7)}>
           <ChevronLeft aria-hidden />
@@ -111,7 +115,9 @@ export default async function MealPlannerPage({ searchParams }: PageProps<"/meal
             {isPast
               ? "Nothing was planned that week."
               : canChange
-                ? "Nothing planned yet. Add a meal to any day, or ask for suggestions that use up what you have."
+                ? kitchen.kind
+                  ? "Nothing planned yet. Add a meal to any day, or ask for suggestions that use up what you have."
+                  : "Nothing planned yet. Add a meal to any day."
                 : "Nothing planned yet. When someone plans a meal, it shows up here."}
           </p>
         )}

@@ -62,7 +62,10 @@ export async function askAssistant(
 
   const notes: string[] = [];
   const breaks = (name: string) => checkRules([{ name }], kitchen.rules).conflicts.length > 0;
-  const forbidden = findForbidden(reply.text, breaks);
+  const { text: said, newRecipe: written } = reply;
+  // What a recipe says to do counts as well as what it lists: "serve with a fried egg".
+  const words = [said, written?.title, written?.summary, ...(written?.steps ?? [])].filter(Boolean);
+  const forbidden = findForbidden(words.join("\n"), breaks);
   if (forbidden.length > 0) {
     notes.push(`This mentions ${forbidden.join(", ")}, which your food rules leave out.`);
   }

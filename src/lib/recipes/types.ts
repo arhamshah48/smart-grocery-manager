@@ -2,6 +2,7 @@ import {
   type Allergen,
   type Diet,
   type Difficulty,
+  type Kitchen,
   type MealType,
   USUAL_STAPLES,
 } from "@/constants/ingredients";
@@ -63,6 +64,10 @@ export const NO_FOOD_RULES: FoodRules = {
   staples: [...USUAL_STAPLES],
   notes: null,
 };
+
+/** Vegetarian or Pure Jain. Nothing until someone has chosen, and then no recipes are shown. */
+export const kitchenOf = ({ diets }: Pick<FoodRules, "diets">): Kitchen | undefined =>
+  diets.includes("jain") ? "jain" : diets.includes("vegetarian") ? "vegetarian" : undefined;
 
 /** Something in the kitchen, as far as cooking is concerned. */
 export interface StockedItem {

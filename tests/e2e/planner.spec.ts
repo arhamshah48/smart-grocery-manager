@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { addGroceries, createHousehold, createPerson, join } from "../support/local-supabase";
+import { addGroceries, chooseKitchen, createHousehold, createPerson, join } from "../support/local-supabase";
 import { expect, openFromNavigation, signIn, test } from "./fixtures";
 
 const main = (page: Page) => page.getByRole("main");
@@ -11,7 +11,8 @@ test("a week is planned, shopped for, cooked and undone", async ({ page }) => {
   await Promise.all([
     addGroceries(owner, householdId, "Spinach", { quantity: 1, unit: "kg", daysLeft: 2 }),
     addGroceries(owner, householdId, "Paneer", { quantity: 400, unit: "g" }),
-    addGroceries(owner, householdId, "Eggs", { quantity: 12 }),
+    addGroceries(owner, householdId, "Tofu", { quantity: 2 }),
+    chooseKitchen(owner, householdId, "vegetarian"),
   ]);
   await signIn(page, owner);
   const spinach = async () => {
@@ -77,6 +78,7 @@ test("a week is planned, shopped for, cooked and undone", async ({ page }) => {
     const edit = page.getByRole("dialog", { name: "Leftovers" });
     await edit.getByLabel("Servings").fill("1");
     await edit.getByRole("button", { name: "Save changes" }).click();
+    await expect(edit).toBeHidden();
     await expect(main(page).getByRole("button", { name: /^Leftovers/ })).toContainText("1 serving");
     await main(page)
       .getByRole("button", { name: /^Leftovers/ })

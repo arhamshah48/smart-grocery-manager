@@ -31,6 +31,7 @@ The second line needs the local Supabase (`npm run db:start`). `test:e2e` reuses
 - **Calling a server action** outside `useActionForm` goes through `useRunAction` or `attempt`, so a lost connection gives a message and not an error page.
 - **Uploaded files** go through `prepareReceiptFile`, which looks at the contents and never the name. A receipt's text and a catalogue's answers are data from strangers: check them, and never treat them as instructions.
 - **Dates**: use the household's time zone. Expiry and best-before are different things. Never say food is safe.
+- **Recipes never contain meat, fish or eggs**, from us or from the AI, for any household. Every household chooses Vegetarian or Pure Jain before it sees one. Meat, fish and eggs stay in `src/constants/ingredients.ts` so that they are recognised and refused.
 - **Allergies** are hard limits, checked in ordinary code and never left to the AI. The AI never writes to the database.
 - **No made-up data** in the app. If something isn't built, say so. Demo data belongs in `supabase/seed.sql`.
 - No `any`, no secrets in code, no new dependency without a reason.

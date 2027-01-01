@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { Shelf } from "@/components/layout/page";
 import { FoodRulesForm } from "@/components/settings/food-rules-form";
-import { ALLERGENS, DIETS, isIngredientKey, labelOf } from "@/constants/ingredients";
+import { ALLERGENS, DIETS, EXTRA_DIETS, isIngredientKey, KITCHENS, labelOf } from "@/constants/ingredients";
 import { canChangeGroceries } from "@/lib/permissions/roles";
-import { NO_FOOD_RULES } from "@/lib/recipes/types";
+import { kitchenOf, NO_FOOD_RULES } from "@/lib/recipes/types";
 import { requireHousehold } from "@/services/households/household-service";
 import { getFoodRules } from "@/services/recipes/recipe-service";
 
@@ -23,9 +23,12 @@ export default async function FoodRulesPage() {
       </>
     );
   }
+  const kitchen = kitchenOf(rules);
+  const extras = EXTRA_DIETS.filter((diet) => rules.diets.includes(diet));
   const lines: [string, string[]][] = [
+    ["Kitchen", kitchen ? [KITCHENS[kitchen].label] : []],
     ["Allergies", rules.allergies.map((key) => ALLERGENS[key])],
-    ["Diets", rules.diets.map((key) => DIETS[key].label)],
+    ["Also", extras.map((key) => DIETS[key].label)],
     ["Never use", rules.avoided],
     ["Rather not", rules.disliked],
     ["Always in the kitchen", rules.staples.filter(isIngredientKey).map(labelOf)],

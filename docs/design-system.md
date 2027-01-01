@@ -77,7 +77,7 @@ All in `src/components/ui`, built on Radix for keyboard and screen reader suppor
 - **Select**: the browser's own menu, which works best on phones.
 - **DateLabel**, **ItemRow** (in `inventory`): one batch, everywhere it appears.
 - **ConfirmDialog**: for anything permanent. It stays open and explains if the action fails.
-- **toastWithUndo**: for everyday changes. They happen at once and can be taken back, so nobody has to answer "Are you sure?" for each egg. One message shows at a time, so they never cover the next button.
+- **toastWithUndo**: for everyday changes. They happen at once and can be taken back, so nobody has to answer "Are you sure?" for each apple. One message shows at a time, so they never cover the next button.
 - **TabNav** (in `layout`): pages that belong together, such as the ways to add groceries or the shopping lists. Scrolls sideways when they don't fit.
 - **EditableList** (in `layout`): add, rename and remove short lists of names, such as places and shopping lists.
 - **Shelf**, **RowList**, **PageHeader** (in `layout/page.tsx`): the structure of every page.

@@ -3,6 +3,7 @@ import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 import {
   addGroceries,
+  chooseKitchen,
   createHousehold,
   createPerson,
   dateIn,
@@ -125,35 +126,53 @@ async function expectNoSidewaysScroll(page: Page, where: string) {
   expect.soft(tooWide, `${where} scrolls sideways`).toEqual([]);
 }
 
+/** Long names everywhere, because those are what break a layout. */
+async function enterFullKitchen(page: Page, colorScheme: "light" | "dark") {
+  await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
+  const person = await createPerson("Alexandria Featherstonehaugh-Wrigglesworth");
+  const householdId = await createHousehold(person, "The Featherstonehaugh-Wrigglesworth Family Household");
+  await invite(person, householdId, newEmail("someone-with-a-very-long-address"), "administrator");
+  const { productId } = await stockTheKitchen(person, householdId);
+  const { listId, purchaseId } = await goShopping(person, householdId);
+  await chooseKitchen(person, householdId, "vegetarian");
+  await signIn(page, person);
+  return { productId, listId, purchaseId };
+}
+
 for (const colorScheme of ["light", "dark"] as const) {
-  test(`pages are accessible and fit the screen in ${colorScheme}`, async ({ page }) => {
-    test.slow();
+  // In parts, so that each stays well inside its time on a slow computer and they run side by side.
+  test(`signed-out pages are accessible and fit the screen in ${colorScheme}`, async ({ page }) => {
     await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
     for (const path of SIGNED_OUT) {
       await page.goto(path);
       await expectAccessible(page, path);
       await expectNoSidewaysScroll(page, path);
     }
+  });
 
-    const person = await createPerson("Alexandria Featherstonehaugh-Wrigglesworth");
-    const householdId = await createHousehold(person, "The Featherstonehaugh-Wrigglesworth Family Household");
-    await invite(person, householdId, newEmail("someone-with-a-very-long-address"), "administrator");
-    const { productId } = await stockTheKitchen(person, householdId);
-    const { listId, purchaseId } = await goShopping(person, householdId);
-    await signIn(page, person);
-    for (const path of [
-      ...SIGNED_IN,
-      `/inventory/${productId}`,
-      `/shopping/${listId}/put-away`,
-      `/expenses/${purchaseId}`,
-      `/expenses/${purchaseId}/edit`,
-    ]) {
-      await page.goto(path);
-      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-      await expectAccessible(page, path);
-      await expectNoSidewaysScroll(page, path);
-    }
+  for (const part of [0, 1]) {
+    test(`pages are accessible and fit the screen in ${colorScheme}, part ${part + 1}`, async ({ page }) => {
+      test.slow();
+      const { productId, listId, purchaseId } = await enterFullKitchen(page, colorScheme);
+      const paths = [
+        ...SIGNED_IN,
+        `/inventory/${productId}`,
+        `/shopping/${listId}/put-away`,
+        `/expenses/${purchaseId}`,
+        `/expenses/${purchaseId}/edit`,
+      ];
+      for (const path of paths.filter((_, index) => index % 2 === part)) {
+        await page.goto(path);
+        await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+        await expectAccessible(page, path);
+        await expectNoSidewaysScroll(page, path);
+      }
+    });
+  }
 
+  test(`dialogs are accessible in ${colorScheme}`, async ({ page }) => {
+    test.slow();
+    await enterFullKitchen(page, colorScheme);
     await page.goto("/household");
     await page.getByRole("button", { name: "Invite someone" }).click();
     await expect(page.getByRole("dialog")).toBeVisible();
@@ -184,7 +203,11 @@ for (const colorScheme of ["light", "dark"] as const) {
     await page.getByRole("button", { name: "Change budget" }).click();
     await expect(page.getByRole("dialog")).toBeVisible();
     await expectAccessible(page, "the dialog for the budget");
+  });
 
+  test(`adding groceries is accessible in ${colorScheme}`, async ({ page }) => {
+    test.slow();
+    await enterFullKitchen(page, colorScheme);
     await page.goto("/inventory/scan");
     await page.getByLabel("Or type the number").fill("0068700011825");
     await page.getByLabel("Or type the number").press("Enter");
@@ -214,6 +237,19 @@ for (const colorScheme of ["light", "dark"] as const) {
     await expect(page.getByText("Not in the inventory").first()).toBeVisible();
     await expectAccessible(page, "a saved receipt");
     await expectNoSidewaysScroll(page, "a saved receipt");
+  });
+
+  test(`choosing what to eat is accessible in ${colorScheme}`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
+    const person = await createPerson("Cleo Chooser");
+    await createHousehold(person, "First Time Flat");
+    await signIn(page, person);
+    for (const path of ["/kitchen-assistant", "/meal-planner", "/dashboard", "/settings/food"]) {
+      await page.goto(path);
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+      await expectAccessible(page, `${path} before choosing`);
+      await expectNoSidewaysScroll(page, `${path} before choosing`);
+    }
   });
 }
 

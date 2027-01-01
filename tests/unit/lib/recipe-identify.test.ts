@@ -14,6 +14,10 @@ describe("identify", () => {
     ["Coconut milk", "coconut_milk"],
     ["Eggs", "egg"],
     ["Green chilies", "chili"],
+    ["Garlic cloves", "garlic"],
+    ["Bhindi", "okra"],
+    ["Dried fenugreek leaves", "fenugreek_leaves"],
+    ["Chana dal", "chana_dal"],
   ])("knows %s", (name, key) => {
     expect(identify(name)).toEqual({ key, isExact: true });
   });

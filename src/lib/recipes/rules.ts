@@ -1,6 +1,7 @@
 import {
   type Allergen,
   ALLERGENS,
+  type Diet,
   DIETS,
   factsOf,
   type IngredientKey,
@@ -70,7 +71,9 @@ export function checkRules(
 ): RuleCheck {
   const conflicts = new Set<string>();
   const unsure = new Set<string>();
-  const hasRules = diets.length + allergies.length + avoided.length > 0;
+  // Nothing here is ever cooked with meat, fish or eggs, even before anyone has chosen.
+  const isCovered = diets.includes("jain") || diets.includes("vegetarian");
+  const kept: readonly Diet[] = isCovered ? diets : ["vegetarian", ...diets];
 
   for (const item of ingredients.map(({ name }) => look(name))) {
     const { name } = item;
@@ -79,23 +82,24 @@ export function checkRules(
       if (item.has.has(allergy)) conflicts.add(`${name} contains ${what}`);
       else if (item.may.has(allergy)) unsure.add(`${name} may contain ${what}`);
     }
-    for (const diet of diets) {
+    for (const diet of kept) {
       const { label, avoids, without } = DIETS[diet];
-      const fits = label.toLowerCase();
+      const fits = diet === "jain" ? "Jain" : label.toLowerCase();
       const origins: readonly string[] = avoids;
       if (origins.some((origin) => item.origins.has(origin)) || without.some((one) => item.has.has(one))) {
-        conflicts.add(diet === "jain" ? `${name} isn't Jain` : `${name} isn't ${fits}`);
-      } else if (
-        origins.some((origin) => item.mayOrigins.has(origin)) ||
-        without.some((one) => item.may.has(one))
-      ) {
-        unsure.add(`Some kinds of ${lowerFirst(name)} aren't ${diet === "jain" ? "Jain" : fits}`);
+        conflicts.add(`${name} isn't ${fits}`);
+      } else if (origins.some((origin) => item.mayOrigins.has(origin))) {
+        unsure.add(`Some kinds of ${lowerFirst(name)} aren't ${fits}`);
+      } else {
+        const hidden = without.find((one) => item.may.has(one));
+        if (hidden)
+          unsure.add(`Some kinds of ${lowerFirst(name)} contain ${ALLERGENS[hidden].toLowerCase()}`);
       }
     }
     for (const avoid of avoided) {
       if (isAvoided(item, avoid)) conflicts.add(`${name}, and you avoid ${avoid.toLowerCase()}`);
     }
-    if (hasRules && !item.isKnown) unsure.add(`Read the label on the ${lowerFirst(name)}`);
+    if (!item.isKnown) unsure.add(`Read the label on the ${lowerFirst(name)}`);
   }
   return { conflicts: [...conflicts], unsure: [...unsure] };
 }

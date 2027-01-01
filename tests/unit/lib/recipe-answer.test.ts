@@ -70,6 +70,15 @@ describe("answerPlainly", () => {
     expect(ask("Something with paneer", { diets: ["vegan"] }).titles).toEqual([]);
   });
 
+  it("never offers meat, fish or eggs, and knows what to use instead", () => {
+    for (const question of ["Something with chicken", "An egg breakfast", "How do I cook salmon?"]) {
+      expect(ask(question).titles, question).toEqual([]);
+    }
+    expect(ask("What can I use instead of eggs?").text).toContain("Use yogurt instead of egg.");
+    expect(ask("What can I use instead of onion?", { diets: ["jain"] }).text).toContain("Use cabbage");
+    expect(ask("What can I use instead of garlic?", { diets: ["jain"] }).text).toContain("Use asafoetida");
+  });
+
   it("says what it can do when a question is beyond it", () => {
     expect(ask("How is the weather?")).toMatchObject({ titles: [] });
     expect(ask("How is the weather?").text).toContain("I can find recipes");
@@ -83,5 +92,11 @@ describe("findForbidden", () => {
     expect(findForbidden("Peanuts make this better.", breaks)).toEqual(["peanut"]);
     expect(findForbidden("Stir in the peanut butter.", breaks)).toEqual(["peanut butter"]);
     expect(findForbidden("Use sunflower seeds.", breaks)).toEqual([]);
+    expect(findForbidden("There is no reason to avoid peanuts.", breaks)).toEqual(["peanut"]);
+  });
+  it("doesn't warn about what an answer leaves out", () => {
+    expect(findForbidden("It works without peanuts.", breaks)).toEqual([]);
+    expect(findForbidden("No cashews or peanuts in this one.", breaks)).toEqual([]);
+    expect(findForbidden("No cashews. Add peanuts.", breaks)).toEqual(["peanut"]);
   });
 });

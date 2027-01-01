@@ -33,7 +33,7 @@ export function AddItems({ list, products }: AddItemsProps) {
       <div className="flex items-start gap-2">
         <Field
           label="What do you need?"
-          hint="Several at once is fine: milk, eggs, 2 kg apples"
+          hint="Several at once is fine: milk, rice, 2 kg apples"
           error={problem ?? error}
           className="flex-1"
         >

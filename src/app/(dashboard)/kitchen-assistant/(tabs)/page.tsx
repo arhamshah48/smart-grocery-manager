@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ChooseKitchen } from "@/components/recipes/choose-kitchen";
 import { RecipeGrid } from "@/components/recipes/recipe-card";
 import { RecipeFilters } from "@/components/recipes/recipe-filters";
 import { MODULES } from "@/constants/navigation";
+import { canChangeGroceries } from "@/lib/permissions/roles";
 import {
   groupRecipes,
   RECIPE_GROUPS,
@@ -27,10 +29,13 @@ const EMPTY: Record<RecipeGroup, string> = {
 export default async function KitchenAssistantPage({ searchParams }: PageProps<"/kitchen-assistant">) {
   const filters = recipeFiltersSchema.parse(await searchParams);
   const household = await requireHousehold();
-  const [{ matches, rules, hasRules, stock }, favourites] = await Promise.all([
+  const [{ matches, rules, kind, stock }, favourites] = await Promise.all([
     matchKitchen(household.id),
     listFavourites(household.id),
   ]);
+  if (!kind) {
+    return <ChooseKitchen householdId={household.id} canChange={canChangeGroceries(household.role)} />;
+  }
   const { leftOut, ...groups } = groupRecipes(
     matches.filter(
       (match) => fits(match, filters) && (!filters.favourites || favourites.has(match.recipe.id)),
@@ -44,14 +49,6 @@ export default async function KitchenAssistantPage({ searchParams }: PageProps<"
 
   return (
     <>
-      {!hasRules && (
-        <p className="mb-5 rounded-container bg-accent px-5 py-4 text-accent-foreground">
-          Nobody has said yet what this household can&apos;t eat, so every recipe is shown.{" "}
-          <Link href="/settings/food" className="font-medium underline underline-offset-4">
-            Add allergies and diets
-          </Link>
-        </p>
-      )}
       <RecipeFilters
         filters={{ ...filters, show }}
         counts={{

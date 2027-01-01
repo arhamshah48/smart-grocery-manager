@@ -56,6 +56,7 @@ Adding from recipes and meal plans comes with those, in phases 5 and 6.
 ## Phase 5: Kitchen Assistant
 
 - [x] Curated recipes, and dietary and allergy settings
+- [x] Vegetarian for everyone, with a choice of Vegetarian or Pure Jain before any recipe is shown
 - [x] Matching in ordinary code: Make it now, Almost there, Use before expiry, Explore something new
 - [x] AI for explanations and changes, with checked output
 - [x] Chat that knows the household's groceries and can't change them

@@ -8,16 +8,19 @@ import { Shelf } from "@/components/layout/page";
 import { Button } from "@/components/ui/button";
 import { Field, FormError } from "@/components/ui/field";
 import { Input, TextArea } from "@/components/ui/input";
-import { ALLERGENS, CUISINES, DIETS, labelOf, STAPLES } from "@/constants/ingredients";
+import { ALLERGENS, CUISINES, DIETS, EXTRA_DIETS, KITCHENS, labelOf, STAPLES } from "@/constants/ingredients";
 import { useActionForm } from "@/hooks/use-action-form";
-import type { FoodRules } from "@/lib/recipes/types";
+import { type FoodRules, kitchenOf } from "@/lib/recipes/types";
 import { type FoodRulesInput, foodRulesSchema } from "@/lib/validation/recipes";
 
 export function FoodRulesForm({ householdId, rules }: { householdId: string; rules: FoodRules }) {
+  const kitchen = kitchenOf(rules);
+  const extras = EXTRA_DIETS.filter((diet) => rules.diets.includes(diet));
   const { form, register, onSubmit, isPending, failure, fieldError } = useActionForm({
     schema: foodRulesSchema,
     defaultValues: {
-      diets: rules.diets,
+      kitchen,
+      diets: extras,
       allergies: rules.allergies,
       avoided: rules.avoided.join(", "),
       disliked: rules.disliked.join(", "),
@@ -31,6 +34,42 @@ export function FoodRulesForm({ householdId, rules }: { householdId: string; rul
 
   return (
     <form onSubmit={onSubmit} noValidate>
+      <Shelf title="Kitchen" description="Recipes never have meat, fish or eggs, whichever you choose.">
+        <fieldset aria-describedby={fieldError("kitchen") && "kitchen-error"}>
+          <legend className="sr-only">Kitchen</legend>
+          <div className="grid max-w-3xl gap-3 sm:grid-cols-2">
+            {Object.entries(KITCHENS).map(([value, { label, summary }]) => (
+              <label
+                key={value}
+                className="flex cursor-pointer items-start gap-3 rounded-container border border-border bg-card p-4 transition-colors hover:border-foreground/25 has-checked:border-primary has-checked:bg-accent has-focus-visible:outline-2 has-focus-visible:outline-offset-2"
+              >
+                <input
+                  type="radio"
+                  value={value}
+                  defaultChecked={value === kitchen}
+                  aria-labelledby={`kitchen-${value}`}
+                  aria-describedby={`kitchen-${value}-summary`}
+                  {...form.register("kitchen")}
+                  className="mt-0.5 size-4 shrink-0 accent-primary"
+                />
+                <span className="grid gap-1 text-sm">
+                  <span id={`kitchen-${value}`} className="font-medium">
+                    {label}
+                  </span>
+                  <span id={`kitchen-${value}-summary`} className="text-muted-foreground">
+                    {summary}
+                  </span>
+                </span>
+              </label>
+            ))}
+          </div>
+          {fieldError("kitchen") && (
+            <p id="kitchen-error" className="pt-2 text-sm text-destructive">
+              {fieldError("kitchen")}
+            </p>
+          )}
+        </fieldset>
+      </Shelf>
       <Shelf title="Allergies" description="A recipe with any of these is never shown.">
         <Choices
           legend="Allergies"
@@ -39,26 +78,22 @@ export function FoodRulesForm({ householdId, rules }: { householdId: string; rul
           field={form.register("allergies")}
         />
       </Shelf>
-      <Shelf title="Diets" description="A recipe has to fit all of them.">
+      <Shelf title="Also" description="A recipe has to fit all of these.">
         <Choices
-          legend="Diets"
-          options={Object.entries(DIETS).map(([value, { label }]) => ({ value, label }))}
-          chosen={rules.diets}
+          legend="Also"
+          options={EXTRA_DIETS.map((value) => ({ value, label: DIETS[value].label }))}
+          chosen={extras}
           field={form.register("diets")}
         />
-        <p className="mt-3 max-w-prose text-sm text-muted-foreground">
-          Jain leaves out everything that grows underground, including onion, garlic and potato, and also
-          mushrooms, eggs and honey.
-        </p>
       </Shelf>
       <Shelf title="Ingredients">
         <div className="grid max-w-xl gap-5">
           <Field
             label="Never use"
-            hint="Another allergy, or anything nobody should be served. Put commas between them."
+            hint="Another allergy, or anything nobody should be served, such as cauliflower in some Jain homes. Put commas between them."
             error={fieldError("avoided")}
           >
-            {(control) => <Input {...control} placeholder="Kiwi, pork" {...register("avoided")} />}
+            {(control) => <Input {...control} placeholder="Kiwi, cauliflower" {...register("avoided")} />}
           </Field>
           <Field
             label="Rather not"

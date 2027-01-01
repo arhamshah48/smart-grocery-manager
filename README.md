@@ -12,7 +12,7 @@ A web app for the people who share a kitchen: what's at home, what's running out
 - Meal planner: a week of meals, suggestions that use up what you have, one shopping list for all of it, and ingredients taken out once you confirm what you cooked
 - Notifications for dates, low stock, the budget and today's meals, and pages that update when someone else changes something
 - A copy of your data, and deleting your account, whenever you like
-- Kitchen Assistant: recipes compared with what you have, allergies and diets that are always respected, missing ingredients to a shopping list, and questions. AI is optional and needs a key.
+- Kitchen Assistant: vegetarian and Pure Jain recipes, never with meat, fish or eggs, compared with what you have. Allergies and diets are always respected, missing ingredients go to a shopping list, and it answers questions. AI is optional and needs a key.
 
 What is left is in the [roadmap](docs/roadmap.md).
 

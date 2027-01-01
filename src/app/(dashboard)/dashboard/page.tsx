@@ -49,7 +49,7 @@ export default async function DashboardPage() {
   ]);
   const { now: ready, soon, almost } = groupRecipes(kitchen.matches, kitchen.rules.cuisines);
   // What uses food up comes first, as long as there is little to buy for it.
-  const ideas = [...new Set([...soon, ...ready, ...almost])].slice(0, 3);
+  const ideas = !kitchen.kind ? [] : [...new Set([...soon, ...ready, ...almost])].slice(0, 3);
   const isAlone = members.length === 1;
   const inStock = places.reduce((total, { itemCount }) => total + itemCount, 0);
   const canChange = canChangeGroceries(household.role);
@@ -142,6 +142,16 @@ export default async function DashboardPage() {
       >
         <NextMeals meals={meals} today={today} locale={household.locale} canChange={canChange} />
       </Shelf>
+      {!kitchen.kind && canChange && (
+        <Shelf title="Ideas for cooking">
+          <p className="max-w-prose text-muted-foreground">
+            <Link href="/kitchen-assistant" className="text-foreground underline underline-offset-4">
+              Choose Vegetarian or Pure Jain
+            </Link>{" "}
+            to see recipes that use what you have.
+          </p>
+        </Shelf>
+      )}
       {ideas.length > 0 && (
         <Shelf
           title="Ideas for cooking"

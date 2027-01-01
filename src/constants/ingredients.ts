@@ -20,14 +20,21 @@ export const ALLERGENS = {
 export type Allergen = keyof typeof ALLERGENS;
 
 /** Where something comes from, as far as diets care. Plants that no diet here avoids have none. */
-type Origin = "meat" | "fish" | "egg" | "dairy" | "honey" | "root" | "fungus";
+type Origin = "meat" | "fish" | "egg" | "dairy" | "honey" | "root" | "fungus" | "many_seeded";
 
+/**
+ * Recipes here are vegetarian for everyone: no meat, fish or eggs, whatever a household chose.
+ * Facts about those stay in the list below, so they are recognised and refused.
+ */
 export const DIETS = {
-  vegetarian: { label: "Vegetarian", avoids: ["meat", "fish"], without: [] },
-  vegan: { label: "Vegan", avoids: ["meat", "fish", "egg", "dairy", "honey"], without: ["milk", "egg"] },
+  vegetarian: { label: "Vegetarian", avoids: ["meat", "fish", "egg"], without: ["egg"] },
   /** No roots, which includes onion, garlic, potato, carrot and fresh ginger. */
-  jain: { label: "Jain", avoids: ["meat", "fish", "egg", "honey", "root", "fungus"], without: ["egg"] },
-  pescatarian: { label: "Pescatarian", avoids: ["meat"], without: [] },
+  jain: {
+    label: "Pure Jain",
+    avoids: ["meat", "fish", "egg", "honey", "root", "fungus", "many_seeded"],
+    without: ["egg"],
+  },
+  vegan: { label: "Vegan", avoids: ["meat", "fish", "egg", "dairy", "honey"], without: ["milk", "egg"] },
   gluten_free: { label: "Gluten-free", avoids: [], without: ["gluten"] },
   dairy_free: { label: "Dairy-free", avoids: ["dairy"], without: ["milk"] },
 } as const satisfies Record<
@@ -35,6 +42,27 @@ export const DIETS = {
   { label: string; avoids: readonly Origin[]; without: readonly Allergen[] }
 >;
 export type Diet = keyof typeof DIETS;
+
+/** The one thing every household chooses before it sees recipes. */
+export const KITCHENS = {
+  vegetarian: {
+    label: "Vegetarian",
+    summary: "No meat, fish or eggs.",
+  },
+  jain: {
+    label: "Pure Jain",
+    summary:
+      "No meat, fish or eggs, and nothing that grows underground, such as onion, garlic, potato, carrot or fresh ginger. No mushrooms, yeast, eggplant or honey either.",
+  },
+} as const satisfies Partial<Record<Diet, { label: string; summary: string }>>;
+export type Kitchen = keyof typeof KITCHENS;
+
+/** What can come on top of that. */
+export const EXTRA_DIETS = ["vegan", "gluten_free", "dairy_free"] as const satisfies readonly Exclude<
+  Diet,
+  Kitchen
+>[];
+export type ExtraDiet = (typeof EXTRA_DIETS)[number];
 
 export interface IngredientFacts {
   /** Every name in the singular. The first is the one people see. */
@@ -44,7 +72,7 @@ export interface IngredientFacts {
   /** In some brands, so the package has to be read. */
   may?: readonly Allergen[];
   origin?: Origin;
-  /** Some makers use this, so a diet that avoids it needs a look at the label. */
+  /** Some makers use this, as with rennet in cheese, so a diet that avoids it needs a look at the label. */
   mayOrigin?: Origin;
   /** What it is made of, so avoiding pork also avoids bacon. */
   madeFrom?: readonly string[];
@@ -64,7 +92,10 @@ export const INGREDIENTS = list({
     names: ["onion", "shallot"],
     origin: "root",
     colour: "#d9a5c0",
-    swaps: [{ use: "leek", note: "Milder. Cook it a little less." }],
+    swaps: [
+      { use: "leek", note: "Milder. Cook it a little less." },
+      { use: "cabbage", note: "Shred it finely and fry it until soft. Works without root vegetables." },
+    ],
   },
   green_onion: {
     names: ["green onion", "spring onion", "scallion"],
@@ -75,10 +106,13 @@ export const INGREDIENTS = list({
   },
   leek: { names: ["leek"], madeFrom: ["onion"], origin: "root", colour: "#b9d58b" },
   garlic: {
-    names: ["garlic"],
+    names: ["garlic", "garlic clove"],
     origin: "root",
     colour: "#efe6cf",
-    swaps: [{ use: "garlic_powder", note: "Use a quarter teaspoon for each clove." }],
+    swaps: [
+      { use: "garlic_powder", note: "Use a quarter teaspoon for each clove." },
+      { use: "asafoetida", note: "A pinch in hot oil. Works without root vegetables." },
+    ],
   },
   garlic_powder: { names: ["garlic powder"], madeFrom: ["garlic"], origin: "root", colour: "#efe6cf" },
   ginger: {
@@ -101,7 +135,12 @@ export const INGREDIENTS = list({
     ],
   },
   sweet_potato: { names: ["sweet potato", "yam"], origin: "root", colour: "#e58a45" },
-  carrot: { names: ["carrot"], origin: "root", colour: "#ee8133" },
+  carrot: {
+    names: ["carrot"],
+    origin: "root",
+    colour: "#ee8133",
+    swaps: [{ use: "pumpkin", note: "Cooks faster. Works without root vegetables." }],
+  },
   beet: { names: ["beet", "beetroot"], origin: "root", colour: "#9b2d58" },
   radish: { names: ["radish", "daikon"], origin: "root", colour: "#e4779b" },
   tomato: {
@@ -162,12 +201,13 @@ export const INGREDIENTS = list({
     colour: "#b7d79a",
     swaps: [{ use: "zucchini", note: "Cooks faster." }],
   },
-  eggplant: { names: ["eggplant", "aubergine"], colour: "#5b3a6b" },
+  eggplant: { names: ["eggplant", "aubergine", "brinjal"], origin: "many_seeded", colour: "#5b3a6b" },
+  okra: { names: ["okra", "bhindi", "lady finger"], colour: "#6fa04a" },
   green_beans: { names: ["green bean", "french bean"], colour: "#5fa24a" },
   peas: { names: ["pea", "green pea", "frozen pea"], colour: "#7dc04f" },
   corn: { names: ["corn", "sweet corn", "corn kernel"], colour: "#f3c73a" },
   celery: { names: ["celery"], has: ["celery"], colour: "#b4d67f" },
-  mushroom: { names: ["mushroom", "cremini"], origin: "fungus", colour: "#a98b6d" },
+  mushroom: { names: ["mushroom", "cremini", "oyster mushroom"], origin: "fungus", colour: "#a98b6d" },
   pumpkin: { names: ["pumpkin", "squash", "butternut squash"], colour: "#eda03b" },
   plantain: { names: ["plantain", "green banana", "raw banana"], colour: "#c8d168" },
   avocado: { names: ["avocado"], colour: "#9cbd55" },
@@ -208,6 +248,10 @@ export const INGREDIENTS = list({
   mint: { names: ["mint", "mint leaf"], colour: "#55a86b" },
   basil: { names: ["basil", "thai basil"], colour: "#4a9345" },
   chives: { names: ["chive"], madeFrom: ["onion"], origin: "root", colour: "#5fa24a" },
+  fenugreek_leaves: {
+    names: ["fenugreek leaf", "dried fenugreek leaf", "methi", "methi leaf", "kasuri methi"],
+    colour: "#5d8a3c",
+  },
   curry_leaves: { names: ["curry leaf"], colour: "#3d7a3c" },
   // Dairy and eggs
   milk: {
@@ -261,6 +305,7 @@ export const INGREDIENTS = list({
   },
   sour_cream: {
     names: ["sour cream"],
+    mayOrigin: "meat",
     has: ["milk"],
     origin: "dairy",
     colour: "#fdfcf6",
@@ -268,6 +313,7 @@ export const INGREDIENTS = list({
   },
   cheddar: {
     names: ["cheddar", "cheddar cheese", "shredded cheese", "cheese", "old cheddar", "marble cheese"],
+    mayOrigin: "meat",
     has: ["milk"],
     may: ["egg"],
     origin: "dairy",
@@ -276,6 +322,7 @@ export const INGREDIENTS = list({
   },
   mozzarella: {
     names: ["mozzarella", "mozzarella cheese"],
+    mayOrigin: "meat",
     has: ["milk"],
     origin: "dairy",
     colour: "#fcf5dc",
@@ -291,6 +338,7 @@ export const INGREDIENTS = list({
   },
   feta: {
     names: ["feta", "feta cheese"],
+    mayOrigin: "meat",
     has: ["milk"],
     origin: "dairy",
     colour: "#fdfcf6",
@@ -303,7 +351,16 @@ export const INGREDIENTS = list({
     colour: "#fbf1d2",
     swaps: [{ use: "tofu", note: "Use firm tofu, pressed dry. The same amount." }],
   },
-  egg: { names: ["egg", "large egg"], has: ["egg"], origin: "egg", colour: "#f8c332" },
+  egg: {
+    names: ["egg", "large egg", "egg white", "egg yolk"],
+    has: ["egg"],
+    origin: "egg",
+    colour: "#f8c332",
+    swaps: [
+      { use: "yogurt", note: "For baking. Use 60 g for each egg." },
+      { use: "chia_seeds", note: "For baking. Mix 1 tbsp, ground, with 3 tbsp of water for each egg." },
+    ],
+  },
   // Plant drinks and soy
   soy_drink: { names: ["soy milk", "soy beverage", "soy drink"], has: ["soy"], colour: "#f8f1dc" },
   oat_drink: {
@@ -339,7 +396,7 @@ export const INGREDIENTS = list({
       { use: "chickpeas", note: "Use the same amount, cooked." },
     ],
   },
-  // Meat and fish
+  // Meat and fish. Never in a recipe here, and listed so that they are recognised.
   chicken: {
     names: ["chicken", "chicken breast", "chicken thigh"],
     origin: "meat",
@@ -348,6 +405,12 @@ export const INGREDIENTS = list({
       { use: "tofu", note: "Use firm tofu, and cook it for less time." },
       { use: "paneer", note: "Add it near the end." },
     ],
+  },
+  meat: {
+    names: ["meat", "ground meat", "lamb", "mutton", "goat meat", "veal", "duck", "venison", "meatball"],
+    origin: "meat",
+    colour: "#8b4a35",
+    swaps: [{ use: "lentils", note: "Use cooked brown lentils." }],
   },
   ground_beef: {
     names: ["ground beef", "minced beef", "lean ground beef"],
@@ -366,6 +429,16 @@ export const INGREDIENTS = list({
     readyMade: true,
     colour: "#c0584b",
   },
+  cured_meat: {
+    names: ["cured meat", "pepperoni", "salami", "prosciutto", "pancetta", "chorizo", "hot dog"],
+    madeFrom: ["pork"],
+    origin: "meat",
+    may: ["gluten", "soy", "milk", "mustard", "sulphites"],
+    readyMade: true,
+    colour: "#b0503c",
+  },
+  gelatin: { names: ["gelatin", "gelatine"], origin: "meat", colour: "#f3e9cf" },
+  lard: { names: ["lard", "suet", "tallow"], origin: "meat", colour: "#fbf6ea" },
   sausage: {
     names: ["sausage", "italian sausage"],
     madeFrom: ["pork"],
@@ -378,7 +451,19 @@ export const INGREDIENTS = list({
   salmon: { names: ["salmon", "salmon fillet"], has: ["fish"], origin: "fish", colour: "#f08b68" },
   tuna: { names: ["tuna", "canned tuna"], has: ["fish"], may: ["soy"], origin: "fish", colour: "#d9a38f" },
   white_fish: {
-    names: ["fish", "cod", "tilapia", "haddock", "white fish", "fish fillet"],
+    names: [
+      "fish",
+      "cod",
+      "tilapia",
+      "haddock",
+      "white fish",
+      "fish fillet",
+      "halibut",
+      "trout",
+      "mackerel",
+      "sardine",
+      "anchovy",
+    ],
     has: ["fish"],
     origin: "fish",
     colour: "#f1e4d2",
@@ -389,6 +474,21 @@ export const INGREDIENTS = list({
     may: ["sulphites"],
     origin: "fish",
     colour: "#f29a80",
+  },
+  shellfish: {
+    names: ["shellfish", "crab", "lobster", "scallop", "clam", "mussel", "oyster", "squid", "calamari"],
+    has: ["shellfish"],
+    origin: "fish",
+    colour: "#f0b49a",
+  },
+  fish_sauce: {
+    names: ["fish sauce", "fish stock", "worcestershire sauce"],
+    has: ["fish"],
+    may: ["gluten", "shellfish"],
+    origin: "fish",
+    readyMade: true,
+    colour: "#8a4b22",
+    swaps: [{ use: "soy_sauce", note: "Use a little less, and add a squeeze of lime." }],
   },
   // Grains
   rice: {
@@ -422,8 +522,21 @@ export const INGREDIENTS = list({
     swaps: [{ use: "rice_noodles", note: "No gluten. Soak or boil as the package says." }],
   },
   rice_noodles: { names: ["rice noodle", "rice vermicelli"], madeFrom: ["rice"], colour: "#f8f3e4" },
+  egg_noodles: {
+    names: ["egg noodle"],
+    has: ["gluten", "egg"],
+    origin: "egg",
+    may: ["soy"],
+    readyMade: true,
+    colour: "#f0cf72",
+    swaps: [
+      { use: "noodles", note: "Read the label, because some have egg." },
+      { use: "rice_noodles", note: "No gluten." },
+    ],
+  },
+  vermicelli: { names: ["vermicelli", "wheat vermicelli"], has: ["gluten"], colour: "#f0dca0" },
   noodles: {
-    names: ["egg noodle", "ramen noodle", "noodle"],
+    names: ["noodle", "ramen noodle", "wheat noodle"],
     has: ["gluten"],
     may: ["egg", "soy"],
     readyMade: true,
@@ -432,10 +545,22 @@ export const INGREDIENTS = list({
   },
   bread: {
     names: ["bread", "sourdough bread", "sourdough", "whole wheat bread", "white bread", "baguette"],
+    mayOrigin: "fungus",
     has: ["gluten"],
     may: ["milk", "egg", "soy", "sesame"],
     readyMade: true,
     colour: "#cf9a5a",
+  },
+  /** Apart from bread, because a loaf isn't one of eight buns. */
+  buns: {
+    names: ["bun", "pav", "bread roll", "burger bun"],
+    madeFrom: ["bread"],
+    mayOrigin: "fungus",
+    has: ["gluten"],
+    may: ["milk", "egg", "soy", "sesame"],
+    readyMade: true,
+    colour: "#d9a868",
+    swaps: [{ use: "bread", note: "Toast two slices for each bun." }],
   },
   tortilla: {
     names: ["tortilla", "flour tortilla", "wrap"],
@@ -499,6 +624,13 @@ export const INGREDIENTS = list({
     colour: "#eec04f",
     swaps: [{ use: "mung_dal", note: "Lighter, and cooks faster." }],
   },
+  chana_dal: {
+    names: ["chana dal", "split chickpea"],
+    madeFrom: ["chickpeas"],
+    colour: "#e8b84e",
+    swaps: [{ use: "toor_dal", note: "Cooks faster." }],
+  },
+  urad_dal: { names: ["urad dal", "split black gram", "black gram"], colour: "#efe7d0" },
   // Nuts and seeds
   peanuts: {
     names: ["peanut", "groundnut"],
@@ -516,7 +648,7 @@ export const INGREDIENTS = list({
     has: ["peanut"],
     may: ["tree_nut", "soy"],
     colour: "#c08642",
-    swaps: [{ use: "tahini", note: "More bitter. Add a little honey or sugar." }],
+    swaps: [{ use: "tahini", note: "More bitter. Add a little sugar." }],
   },
   cashews: {
     names: ["cashew", "cashew nut"],
@@ -527,6 +659,7 @@ export const INGREDIENTS = list({
   },
   almonds: { names: ["almond", "ground almond"], has: ["tree_nut"], may: ["peanut"], colour: "#b9793f" },
   walnuts: { names: ["walnut", "pecan"], has: ["tree_nut"], may: ["peanut"], colour: "#8f6238" },
+  pistachios: { names: ["pistachio"], has: ["tree_nut"], may: ["peanut"], colour: "#a9b665" },
   sunflower_seeds: {
     names: ["sunflower seed", "pumpkin seed"],
     may: ["tree_nut", "peanut"],
@@ -593,16 +726,24 @@ export const INGREDIENTS = list({
     origin: "egg",
     readyMade: true,
     colour: "#fbf3d6",
+    swaps: [{ use: "eggless_mayonnaise", note: "Use the same amount." }],
+  },
+  eggless_mayonnaise: {
+    names: ["eggless mayonnaise", "eggless mayo", "vegan mayonnaise", "vegan mayo"],
+    may: ["mustard", "soy", "milk"],
+    readyMade: true,
+    colour: "#fbf3d6",
   },
   stock: {
     names: ["vegetable stock", "vegetable broth", "stock cube", "bouillon"],
+    mayOrigin: "root",
     may: ["gluten", "celery", "soy", "milk"],
     readyMade: true,
     colour: "#d8a94f",
     swaps: [{ use: "water", note: "Add a little more salt." }],
   },
   chicken_stock: {
-    names: ["chicken stock", "chicken broth"],
+    names: ["chicken stock", "chicken broth", "beef stock", "beef broth", "bone broth"],
     madeFrom: ["chicken"],
     origin: "meat",
     may: ["gluten", "celery", "soy", "milk"],
@@ -617,6 +758,13 @@ export const INGREDIENTS = list({
     may: ["shellfish", "fish", "soy", "peanut"],
     readyMade: true,
     colour: "#b23b27",
+  },
+  sev: {
+    names: ["sev", "nylon sev"],
+    madeFrom: ["chickpea_flour"],
+    may: ["gluten", "peanut"],
+    readyMade: true,
+    colour: "#efb93e",
   },
   salsa: {
     names: ["salsa"],
@@ -667,6 +815,8 @@ export const INGREDIENTS = list({
   chili_powder: {
     names: ["chili powder", "chilli powder", "red chili powder", "cayenne", "cayenne pepper"],
     madeFrom: ["chili"],
+    // In North America it is often a blend with garlic.
+    mayOrigin: "root",
     may: ["gluten"],
     colour: "#bb3a22",
   },
@@ -686,10 +836,20 @@ export const INGREDIENTS = list({
   curry_powder: {
     names: ["curry powder"],
     madeFrom: ["turmeric", "coriander", "cumin"],
+    mayOrigin: "root",
     may: ["mustard", "gluten", "celery"],
     colour: "#d99a24",
   },
   cinnamon: { names: ["cinnamon", "ground cinnamon"], colour: "#a05f30" },
+  carom_seeds: { names: ["carom seed", "ajwain"], colour: "#8d7445" },
+  fennel_seeds: { names: ["fennel seed", "saunf"], colour: "#a3ad6b" },
+  fenugreek_seeds: { names: ["fenugreek seed", "methi seed"], colour: "#c49a45" },
+  mango_powder: {
+    names: ["dry mango powder", "mango powder", "amchur"],
+    colour: "#cfae78",
+    swaps: [{ use: "lemon", note: "A squeeze of juice at the end." }],
+  },
+  saffron: { names: ["saffron"], colour: "#d9571e" },
   cardamom: { names: ["cardamom", "ground cardamom"], colour: "#a8b57a" },
   oregano: {
     names: ["oregano", "dried oregano", "italian seasoning", "dried basil", "thyme", "dried thyme"],

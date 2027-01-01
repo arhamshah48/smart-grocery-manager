@@ -79,7 +79,7 @@ export function NewRecipeCard({ recipe, match, householdId, locale, canKeep }: N
           ))}
         </ol>
         <p className="text-sm text-muted-foreground">
-          Nobody has tested this recipe. Make sure meat, fish and eggs are cooked through.
+          Nobody has tested this recipe. Read it through before you start.
         </p>
       </div>
     </article>
