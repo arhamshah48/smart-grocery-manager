@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarClock, CalendarDays, type LucideIcon, PackageOpen, Wallet } from "lucide-react";
+import { CalendarClock, CalendarDays, type LucideIcon, PackageOpen, Tag, Wallet } from "lucide-react";
 import type { Route } from "next";
 import Link from "next/link";
 import { startTransition } from "react";
@@ -16,6 +16,7 @@ const ICONS: Record<NotificationKind, LucideIcon> = {
   low: PackageOpen,
   budget: Wallet,
   meal: CalendarDays,
+  price: Tag,
 };
 
 interface NotificationListProps {

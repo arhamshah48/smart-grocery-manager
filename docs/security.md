@@ -27,11 +27,11 @@
 | Secrets in the browser | The keys for AI, email and address forwarding are only read on the server. Services can't be imported by browser code. | The build |
 | Links in emails pointing somewhere else | They use `SITE_URL`, never the address in the request | `env.test.ts` |
 
-Signing in, signing up and emails are limited by Supabase Auth. Creating households, using invitations, changing the inventory, looking up barcodes and store prices, adding or reading receipts, and asking the Kitchen Assistant are limited in the database, per person.
+Signing in, signing up and emails are limited by Supabase Auth. Creating households, using invitations, changing the inventory, looking up barcodes and store prices, adding price alerts, adding or reading receipts, and asking the Kitchen Assistant are limited in the database, per person.
 
 Open Food Facts gets a barcode and the name in `OPEN_FOOD_FACTS_USER_AGENT`. It never learns who is asking, because the request comes from the app's server. Receipts aren't sent to anyone.
 
-Store prices are off until an administrator chooses a city. From then on HuntPrice gets the name of each thing on a shopping list, in lower case and one at a time, and the city. It gets nothing else, and the request comes from the app's server. Names are written by people, so a name that says something personal would be sent too. The settings say what is sent.
+Store prices are off until an administrator chooses a city. From then on HuntPrice gets the name of each thing on a shopping list or in a price alert, in lower case and one at a time, and the city. It gets nothing else, and the request comes from the app's server. Names are written by people, so a name that says something personal would be sent too. The settings say what is sent.
 
 With an email key, Resend gets the address of each person who is invited, the name of whoever invites them and the name of the household. With a CAPTCHA key, people's browsers load a check from Cloudflare when they sign in.
 

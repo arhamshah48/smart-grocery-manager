@@ -24,6 +24,7 @@ const TABLES = {
   purchases: "id",
   purchase_items: "id",
   budgets: "id",
+  price_alerts: "id",
   bill_splits: "id",
   bill_split_people: "id",
   food_rules: "household_id",

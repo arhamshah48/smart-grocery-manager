@@ -53,6 +53,9 @@ Typing several things at once was planned here. Shopping lists in phase 4 do tha
 
 - [x] Split a bill equally between people in the household, from a photo or by typing the total
 - [x] Where each thing on a list costs the least, from HuntPrice, once a household chooses its city
+- [x] Alerts when something a household watches gets cheaper
+- [ ] Price alerts by email, and a look at prices while nobody opens the app. Both need a scheduled job
+- [ ] Prices from Flipp, which needs its permission and a token
 - [ ] Ask HuntPrice for permission before many people use the app
 
 Adding from recipes and meal plans comes with those, in phases 5 and 6.

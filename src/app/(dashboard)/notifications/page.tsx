@@ -30,7 +30,7 @@ export default async function NotificationsPage() {
           <p className="max-w-prose text-muted-foreground">
             {read.length > 0
               ? "You've seen everything."
-              : "Nothing needs attention. Dates coming up, things running low and today's meals show up here."}
+              : "Nothing needs attention. Dates coming up, things running low, today's meals and price drops show up here."}
           </p>
         )}
       </Shelf>

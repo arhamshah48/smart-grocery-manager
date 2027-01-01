@@ -262,6 +262,23 @@ for (const colorScheme of ["light", "dark"] as const) {
     await page.getByRole("button", { name: /at Loblaws/ }).click();
     await expect(page.getByRole("dialog")).toBeVisible();
     await expectAccessible(page, "what each store asks");
+
+    const look = (price: number, product: string) =>
+      client.rpc("save_price_check", {
+        p_alert_id: alert.data!,
+        p_city: "Ottawa, ON",
+        p_offer: { currency_code: "CAD", store: "Loblaws", product, price, value: price, value_unit: "each" },
+      });
+    const alert = await client.rpc("add_price_alert", {
+      p_household_id: householdId,
+      p_name: "Rice".repeat(20),
+    });
+    await look(10, "Rice");
+    expect((await look(7, "Unbelievably-Long-Grain-Himalayan-Basmati-".repeat(4))).data).toBe(true);
+    await page.goto("/shopping/price-alerts");
+    await expect(page.getByText("30% cheaper since", { exact: false })).toBeVisible();
+    await expectAccessible(page, "price alerts");
+    await expectNoSidewaysScroll(page, "price alerts");
   });
 
   test(`adding groceries is accessible in ${colorScheme}`, async ({ page }) => {

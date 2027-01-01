@@ -1,7 +1,7 @@
 "use client";
 
 import { ChevronRight } from "lucide-react";
-import { useEffect, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import { useInventory } from "@/components/inventory/inventory-context";
 import { RowList, Shelf } from "@/components/layout/page";
 import { Button } from "@/components/ui/button";
@@ -9,6 +9,7 @@ import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatQuantity } from "@/constants/units";
 import { type RankedOffer, summariseStores } from "@/lib/prices/compare";
+import { describePrice } from "@/lib/prices/watch";
 import { formatMoney } from "@/lib/utilities/money";
 import type { ListPrices } from "@/services/prices/price-service";
 import type { ShoppingItem } from "@/services/shopping/shopping-service";
@@ -58,7 +59,18 @@ export function useStorePrices(listId: string, items: ShoppingItem[], city?: str
 }
 
 /** "$1.04 at Walmart" under something on the list. Opens what every store asks. */
-export function ItemPrice({ item, city, found }: { item: ShoppingItem; city: string; found?: ListPrices }) {
+export function ItemPrice({
+  item,
+  city,
+  found,
+  children,
+}: {
+  item: ShoppingItem;
+  city: string;
+  found?: ListPrices;
+  /** What can be done about it, below the prices. */
+  children?: ReactNode;
+}) {
   const { locale } = useInventory();
   const offers = found?.prices[item.id];
   const best = offers?.[0];
@@ -68,7 +80,7 @@ export function ItemPrice({ item, city, found }: { item: ShoppingItem; city: str
       <DialogTrigger className="group flex min-h-6 max-w-full items-center gap-1 rounded-control text-left text-sm">
         <span className="min-w-0 truncate">
           <span className="font-medium text-primary figures underline-offset-4 group-hover:underline">
-            {priceFor(best, found.currencyCode, locale)} at {best.store}
+            {describePrice(best, found.currencyCode, locale)} at {best.store}
           </span>
           <span className="ml-2 text-muted-foreground">{best.product}</span>
         </span>
@@ -87,6 +99,7 @@ export function ItemPrice({ item, city, found }: { item: ShoppingItem; city: str
             <Offer key={`${offer.store} ${offer.product}`} offer={offer} currencyCode={found.currencyCode} />
           ))}
         </ol>
+        {children && <div className="mt-5">{children}</div>}
         <p className="mt-5 border-t border-border pt-4 text-sm text-muted-foreground">
           <Source updatedOn={found.updatedOn} />
         </p>
@@ -95,20 +108,13 @@ export function ItemPrice({ item, city, found }: { item: ShoppingItem; city: str
   );
 }
 
-/** "$9.64 for 4.54 kg". A price says little without how much it buys. */
-function priceFor({ price, pack }: RankedOffer, currencyCode: string, locale: string): string {
-  const money = formatMoney(price, currencyCode, locale);
-  if (!pack) return money;
-  return `${money} for ${pack.isEstimate ? "about " : ""}${formatQuantity(pack.quantity, pack.unit, locale)}`;
-}
-
 function Offer({ offer, currencyCode }: { offer: RankedOffer; currencyCode: string }) {
   const { locale } = useInventory();
   const { store, product, per100 } = offer;
   return (
     <li className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4">
       <span className="font-medium">{store}</span>
-      <span className="text-right font-medium figures">{priceFor(offer, currencyCode, locale)}</span>
+      <span className="text-right font-medium figures">{describePrice(offer, currencyCode, locale)}</span>
       <span className="text-sm break-words text-muted-foreground">{product}</span>
       <span className="text-right text-sm text-muted-foreground figures">
         {per100 &&
@@ -184,7 +190,7 @@ export function StorePrices({
   );
 }
 
-function Source({ updatedOn }: { updatedOn?: string }) {
+export function Source({ updatedOn }: { updatedOn?: string }) {
   const { locale } = useInventory();
   const day =
     updatedOn &&

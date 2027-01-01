@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { readArea, showsArea } from "@/lib/live/pages";
 import { buildNotifications } from "@/lib/notifications/build";
 
-const nothing = { today: "2027-01-04", locale: "en-CA", items: [], low: [], meals: [] };
+const nothing = { today: "2027-01-04", locale: "en-CA", items: [], low: [], meals: [], prices: [] };
 const milk = {
   id: "b1",
   productId: "p1",
@@ -39,6 +39,28 @@ describe("notifications", () => {
     const [later] = buildNotifications({ ...nothing, today: "2027-02-01", low: [eggs] });
     expect([low!.title, out!.title]).toEqual(["Eggs: running low", "Eggs: none left"]);
     expect(new Set([low!.key, out!.key, later!.key]).size).toBe(3);
+  });
+
+  it("tell a price drop for two weeks, and again when there is another", () => {
+    const oil = {
+      id: "a1",
+      name: "Olive oil",
+      latest: {
+        store: "Walmart",
+        product: "Olive Oil",
+        price: 8,
+        pack: { quantity: 1, unit: "l" as const },
+        currencyCode: "CAD",
+      },
+    };
+    const on = (date: string) =>
+      buildNotifications({ ...nothing, prices: [{ ...oil, drop: { percent: 20, on: date } }] });
+    expect(buildNotifications({ ...nothing, prices: [oil] })).toEqual([]);
+    expect(on("2027-01-04")).toMatchObject([
+      { title: "Olive oil: 20% cheaper", detail: expect.stringMatching(/^\$8\.00 for 1.L at Walmart$/) },
+    ]);
+    expect(on("2027-01-03")[0]!.key).not.toBe(on("2027-01-04")[0]!.key);
+    expect(on("2026-12-20")).toEqual([]);
   });
 
   it("warn at 80% of a budget and past it, without amounts", () => {

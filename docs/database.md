@@ -168,6 +168,10 @@ Differences from the first design: food rules belong to the household and not to
 
 **`notification_reads`**: `user_id`, `household_id`, `key`, `read_at`. Notifications themselves aren't stored, which differs from the first design. They are worked out from what is in the kitchen, so one about a carton goes away when the carton does, and no scheduled job can fall behind. `key` names one and changes when there is something new to say. Each person sees only their own.
 
+**`price_alerts`**: what a household wants to hear about when it gets cheaper, up to 30 things. Each row has the `name`, the cheapest offer at the last look, and the drop if there was one (`dropped_from`, `dropped_on`). `value` is the price of 100 g or 100 mL, or the price itself when no store says how much is in it. `start_price_check` hands out what is due and marks it, so two open tabs don't both ask. `save_price_check` keeps the answer and decides what a drop is: 5% or more below `reference`, which follows the price up, and down only once a drop was mentioned. Another city or another way of measuring starts over. Members write, everyone in the household reads. The view `watched_prices` adds `is_due`.
+
+There is no scheduled job. The app asks when a member opens it, so a household that doesn't open it isn't told, and a drop that is over by then is missed.
+
 **Live updates** use Supabase Realtime. Triggers call `private.announce_change` once for each statement, which sends the name of the part that changed (`inventory`, `shopping`, `meals`, `recipes`, `household`) to the private topic `household:<id>`. Changes to money go to `household:<id>:money`. A policy on `realtime.messages` decides who may listen, and no policy lets anyone send.
 
 ## Changing the database

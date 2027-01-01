@@ -1,8 +1,9 @@
 import { formatQuantity, type MeasurementUnit } from "@/constants/units";
+import { describePrice, type PriceDrop, type WatchedOffer } from "@/lib/prices/watch";
 import { compareWithBudget } from "@/lib/utilities/budget";
-import { describeDaysLeft, describePackageDate } from "@/lib/utilities/calendar";
+import { addDays, describeDaysLeft, describePackageDate } from "@/lib/utilities/calendar";
 
-export type NotificationKind = "date" | "low" | "budget" | "meal";
+export type NotificationKind = "date" | "low" | "budget" | "meal" | "price";
 
 export interface Notification {
   /** Names it, so someone can mark it as read. It changes when there is something new to say. */
@@ -30,6 +31,7 @@ interface Facts {
   /** Left out for people who aren't shown what things cost. */
   budget?: { spent: number; amount: number };
   meals: { title: string; isCooked: boolean }[];
+  prices: { id: string; name: string; latest?: WatchedOffer; drop?: PriceDrop }[];
 }
 
 const list = new Intl.ListFormat("en", { type: "conjunction" });
@@ -38,10 +40,19 @@ const list = new Intl.ListFormat("en", { type: "conjunction" });
  * Works out what is worth saying from how things are now. Nothing is stored, so a notification
  * about a carton goes away when the carton does.
  */
-export function buildNotifications({ today, locale, items, low, budget, meals }: Facts): Notification[] {
+export function buildNotifications({
+  today,
+  locale,
+  items,
+  low,
+  budget,
+  meals,
+  prices,
+}: Facts): Notification[] {
   return [
     ...describeBudget(budget, today),
     ...describeMeals(meals, today),
+    ...describeDrops(prices, today, locale),
     ...items.map((item): Notification => ({
       // Said again each time it gets closer: soon, urgent, today, past.
       key: `batch:${item.id}:${item.freshness}`,
@@ -97,4 +108,24 @@ function describeMeals(meals: Facts["meals"], today: string): Notification[] {
       href: "/meal-planner",
     },
   ];
+}
+
+/** An old drop is just the price by now. */
+const DROP_IS_NEWS_FOR_DAYS = 14;
+
+function describeDrops(prices: Facts["prices"], today: string, locale: string): Notification[] {
+  const oldest = addDays(today, -DROP_IS_NEWS_FOR_DAYS);
+  return prices.flatMap(({ id, name, latest, drop }): Notification[] =>
+    latest && drop && drop.on >= oldest
+      ? [
+          {
+            key: `price:${id}:${drop.on}`,
+            kind: "price",
+            title: `${name}: ${drop.percent}% cheaper`,
+            detail: `${describePrice(latest, latest.currencyCode, locale)} at ${latest.store}`,
+            href: "/shopping/price-alerts",
+          },
+        ]
+      : [],
+  );
 }

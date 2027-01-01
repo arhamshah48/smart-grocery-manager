@@ -41,8 +41,8 @@ export function PriceCityForm({ householdId, cities, city = "" }: PriceCityFormP
         )}
       </Field>
       <p className="text-sm text-muted-foreground">
-        The names of the things on your lists and this city are sent to HuntPrice, which collects prices from
-        store websites once a week. Nothing about you or your household is sent.
+        The names of the things on your lists and in your price alerts, and this city, are sent to HuntPrice,
+        which collects prices from store websites once a week. Nothing about you or your household is sent.
       </p>
       <Button type="submit" variant="secondary" isPending={isPending} className="justify-self-start">
         {city ? "Save city" : "Show prices"}

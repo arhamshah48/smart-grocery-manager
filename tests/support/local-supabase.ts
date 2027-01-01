@@ -52,7 +52,9 @@ export async function createPerson(name: string, email = newEmail(name)): Promis
   const link = new URL(await emailedLink(email));
   const { data, error } = await client.auth.verifyOtp({
     type: "email",
-    token_hash: link.searchParams.get("token_hash") ?? "",
+    // Just after starting, Supabase can send its own email before it has read ours. Its link
+    // has the same value under another name.
+    token_hash: link.searchParams.get("token_hash") ?? link.searchParams.get("token") ?? "",
   });
   if (error || !data.user) throw error ?? new Error("The confirmation link didn't sign anyone in");
   return { id: data.user.id, name, email, client };

@@ -26,6 +26,7 @@ The second line needs the local Supabase (`npm run db:start`). `test:e2e` reuses
 - **Money and quantities** are decimals in Postgres. Don't do arithmetic on them as JavaScript numbers: use cents, or `multiplyQuantity`.
 - **Who can see money** is the household's choice. Anything that shows an amount, a store or a purchase uses `private.my_money_household_ids` in its policy and `canSeeMoney` on its page. Never put an amount in the activity history.
 - **Store prices** come from strangers' websites and aren't the household's money, so everyone in it sees them. Show nothing when a product might be something else, compare by weight and never add them up into a total. They stay off until an administrator chooses a city.
+- **Price alerts** are checked when someone opens the app, at most once a day. `save_price_check` alone decides what a drop is, and it compares the price of the same amount.
 - **Split bills aren't spending or debts.** They show equal shares of a bill and nothing else, and someone who shares a bill sees it even if money is hidden from them.
 - **Spending is added up from `purchases`** and nothing else. Using food is never an expense.
 - **Receipts and barcodes only suggest.** Someone confirms before anything reaches the inventory. Never fill in a date, a place or a price that nobody gave. Say when an amount is a guess.

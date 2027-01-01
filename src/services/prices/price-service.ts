@@ -36,8 +36,33 @@ export async function findListPrices(
   const items = (await listShoppingItems(household.id, listId))
     .sort((a, b) => Number(Boolean(a.boughtAt)) - Number(Boolean(b.boughtAt)))
     .slice(0, MOST_ITEMS);
-  const queue = [...new Set(items.map(({ name }) => nameToAsk(name)))];
-  const answers = new Map<string, RankedOffer[]>();
+  const { answers, updatedOn } = await askPrices(
+    items.map(({ name }) => name),
+    city,
+  );
+  if (answers.size === 0 && items.length > 0) return failure("unavailable");
+  return success({
+    currencyCode: huntPrice.currencyCode,
+    updatedOn,
+    prices: Object.fromEntries(
+      items.flatMap(({ id, name }) => {
+        const offers = answers.get(name);
+        return offers ? [[id, offers]] : [];
+      }),
+    ),
+  });
+}
+
+/**
+ * Asks about several things at once, and stops when the service is down or too slow. The answers
+ * are by the names as given, and a thing nobody answered for is left out.
+ */
+export async function askPrices(
+  names: string[],
+  city: string,
+): Promise<{ answers: Map<string, RankedOffer[]>; updatedOn?: string }> {
+  const queue = [...new Set(names.map(nameToAsk))];
+  const found = new Map<string, RankedOffer[]>();
   const deadline = Date.now() + LONGEST_MS;
   let updatedOn: string | undefined;
   let failures = 0;
@@ -46,9 +71,9 @@ export async function findListPrices(
     while (queue.length > 0 && failures < GIVE_UP_AFTER && Date.now() < deadline) {
       const name = queue.shift()!;
       try {
-        const found = await huntPrice.find(name, city);
-        answers.set(name, rankOffers(found.offers));
-        updatedOn ??= found.updatedOn;
+        const answer = await huntPrice.find(name, city);
+        found.set(name, rankOffers(answer.offers));
+        updatedOn ??= answer.updatedOn;
         failures = 0;
       } catch (cause) {
         failures += 1;
@@ -57,17 +82,13 @@ export async function findListPrices(
     }
   };
   await Promise.all(Array.from({ length: AT_ONCE }, work));
-  if (answers.size === 0 && items.length > 0) return failure("unavailable");
-  return success({
-    currencyCode: huntPrice.currencyCode,
-    updatedOn,
-    prices: Object.fromEntries(
-      items.flatMap(({ id, name }) => {
-        const offers = answers.get(nameToAsk(name));
-        return offers ? [[id, offers]] : [];
-      }),
-    ),
-  });
+  const answers = new Map(
+    names.flatMap((name) => {
+      const offers = found.get(nameToAsk(name));
+      return offers ? [[name, offers] as const] : [];
+    }),
+  );
+  return { answers, updatedOn };
 }
 
 /** One spelling for each thing, so the same question is asked once for everybody. */

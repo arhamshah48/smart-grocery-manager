@@ -6,9 +6,11 @@ import { LogoMark } from "@/components/layout/logo";
 import { NavList } from "@/components/layout/nav-list";
 import { UserMenu } from "@/components/layout/user-menu";
 import { LiveUpdates } from "@/components/live/live-updates";
+import { PriceWatch } from "@/components/shopping/price-watch";
 import { Bell, BellLink } from "@/components/notifications/bell";
 import { supabaseEnv } from "@/lib/env";
-import { canSeeMoney } from "@/lib/permissions/roles";
+import { priceCityOf } from "@/constants/price-cities";
+import { canChangeGroceries, canSeeMoney } from "@/lib/permissions/roles";
 import { requireUser } from "@/services/auth/session";
 import { listMyHouseholds, requireHousehold } from "@/services/households/household-service";
 import { getDisplayName } from "@/services/profiles/profile-service";
@@ -81,6 +83,9 @@ export default async function DashboardLayout({ children }: { children: ReactNod
         </main>
       </div>
       <BottomBar />
+      {priceCityOf(household) && canChangeGroceries(household.role) && (
+        <PriceWatch key={`prices-${household.id}`} />
+      )}
       <LiveUpdates
         key={household.id}
         householdId={household.id}

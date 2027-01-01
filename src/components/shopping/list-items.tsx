@@ -13,6 +13,7 @@ import { useAddToList } from "@/hooks/use-add-to-list";
 import { groupByCategory } from "@/lib/utilities/shopping-groups";
 import type { ShoppingItem } from "@/services/shopping/shopping-service";
 import { EditItem } from "./edit-item";
+import { WatchPrice } from "./watch-price";
 import { ItemPrice, StorePrices, useStorePrices } from "./store-prices";
 
 interface ListItemsProps {
@@ -23,6 +24,9 @@ interface ListItemsProps {
   myName: string;
   /** Where to look up store prices. Nothing when they are off. */
   priceCity?: string;
+  householdId: string;
+  /** What someone wants to hear about when it gets cheaper. */
+  alerts: { id: string; name: string }[];
 }
 
 type Change = { type: "tick"; id: string; isBought: boolean } | { type: "remove"; id: string };
@@ -37,7 +41,15 @@ function applyChange(items: ShoppingItem[], change: Change): ShoppingItem[] {
 }
 
 /** The list itself. Ticking something off shows at once, because stores have bad reception. */
-export function ListItems({ list, items: savedItems, categories, myName, priceCity }: ListItemsProps) {
+export function ListItems({
+  list,
+  items: savedItems,
+  categories,
+  myName,
+  priceCity,
+  householdId,
+  alerts,
+}: ListItemsProps) {
   const { canChange } = useInventory();
   const [items, change] = useOptimistic(savedItems, applyChange);
   const [, startTransition] = useTransition();
@@ -101,7 +113,20 @@ export function ListItems({ list, items: savedItems, categories, myName, priceCi
       key={item.id}
       item={item}
       myName={myName}
-      price={priceCity && !item.boughtAt && <ItemPrice item={item} city={priceCity} found={lookup.found} />}
+      price={
+        priceCity &&
+        !item.boughtAt && (
+          <ItemPrice item={item} city={priceCity} found={lookup.found}>
+            {canChange && (
+              <WatchPrice
+                householdId={householdId}
+                name={item.name}
+                alertId={alerts.find(({ name }) => name.toLowerCase() === item.name.toLowerCase())?.id}
+              />
+            )}
+          </ItemPrice>
+        )
+      }
       onTick={(isBought) => tick(item, isBought)}
       edit={canChange && <EditItem item={item} categories={categories} onRemove={() => remove(item)} />}
     />

@@ -9,7 +9,7 @@ export type LiveArea = (typeof LIVE_AREAS)[number];
 const PAGES: Record<LiveArea, RegExp> = {
   inventory:
     /^\/(dashboard|inventory(\/(?!new$|scan$)[^/]+)?|meal-planner|notifications|kitchen-assistant(\/recipes\/[^/]+)?)$/,
-  shopping: /^\/(dashboard|meal-planner|shopping(\/[^/]+)?)$/,
+  shopping: /^\/(dashboard|meal-planner|notifications|shopping(\/[^/]+)?)$/,
   meals: /^\/(dashboard|meal-planner|notifications)$/,
   recipes: /^\/(dashboard|meal-planner|kitchen-assistant(\/recipes\/[^/]+)?)$/,
   money: /^\/(dashboard|notifications|expenses(\/splits)?)$/,

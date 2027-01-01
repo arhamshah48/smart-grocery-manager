@@ -869,6 +869,91 @@ export type Database = {
           },
         ];
       };
+      price_alerts: {
+        Row: {
+          attempted_at: string | null;
+          checked_at: string | null;
+          city: string | null;
+          created_at: string;
+          created_by: string | null;
+          currency_code: string | null;
+          dropped_from: number | null;
+          dropped_on: string | null;
+          household_id: string;
+          id: string;
+          is_pack_estimate: boolean;
+          name: string;
+          pack_quantity: number | null;
+          pack_unit: Database["public"]["Enums"]["measurement_unit"] | null;
+          price: number | null;
+          product: string | null;
+          reference: number | null;
+          store: string | null;
+          value: number | null;
+          value_unit: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          attempted_at?: string | null;
+          checked_at?: string | null;
+          city?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          currency_code?: string | null;
+          dropped_from?: number | null;
+          dropped_on?: string | null;
+          household_id: string;
+          id?: string;
+          is_pack_estimate?: boolean;
+          name: string;
+          pack_quantity?: number | null;
+          pack_unit?: Database["public"]["Enums"]["measurement_unit"] | null;
+          price?: number | null;
+          product?: string | null;
+          reference?: number | null;
+          store?: string | null;
+          value?: number | null;
+          value_unit?: string | null;
+        };
+        Update: {
+          attempted_at?: string | null;
+          checked_at?: string | null;
+          city?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          currency_code?: string | null;
+          dropped_from?: number | null;
+          dropped_on?: string | null;
+          household_id?: string;
+          id?: string;
+          is_pack_estimate?: boolean;
+          name?: string;
+          pack_quantity?: number | null;
+          pack_unit?: Database["public"]["Enums"]["measurement_unit"] | null;
+          price?: number | null;
+          product?: string | null;
+          reference?: number | null;
+          store?: string | null;
+          value?: number | null;
+          value_unit?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "price_alerts_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "price_alerts_household_id_fkey";
+            columns: ["household_id"];
+            isOneToOne: false;
+            referencedRelation: "households";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       product_barcodes: {
         Row: {
           barcode: string;
@@ -1986,6 +2071,48 @@ export type Database = {
           },
         ];
       };
+      watched_prices: {
+        Row: {
+          attempted_at: string | null;
+          checked_at: string | null;
+          city: string | null;
+          created_at: string;
+          created_by: string | null;
+          currency_code: string | null;
+          dropped_from: number | null;
+          dropped_on: string | null;
+          household_id: string;
+          id: string;
+          is_due: boolean | null;
+          is_pack_estimate: boolean;
+          name: string;
+          pack_quantity: number | null;
+          pack_unit: Database["public"]["Enums"]["measurement_unit"] | null;
+          price: number | null;
+          product: string | null;
+          reference: number | null;
+          store: string | null;
+          value: number | null;
+          value_unit: string | null;
+        };
+        ComputedFields: never;
+        Relationships: [
+          {
+            foreignKeyName: "price_alerts_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "price_alerts_household_id_fkey";
+            columns: ["household_id"];
+            isOneToOne: false;
+            referencedRelation: "households";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
     };
     Functions: {
       accept_household_invitation: { Args: { p_token: string }; Returns: string };
@@ -2011,6 +2138,7 @@ export type Database = {
         Returns: string;
       };
       add_meals: { Args: { p_household_id: string; p_meals: Json }; Returns: number };
+      add_price_alert: { Args: { p_household_id: string; p_name: string }; Returns: string };
       add_receipt: {
         Args: { p_content_hash: string; p_file_size: number; p_file_type: string; p_household_id: string };
         Returns: {
@@ -2197,6 +2325,7 @@ export type Database = {
       remove_household_member: { Args: { p_member_id: string }; Returns: undefined };
       remove_inventory_batch: { Args: { p_batch_id: string; p_request_id: string }; Returns: string };
       remove_meal: { Args: { p_meal_id: string }; Returns: undefined };
+      remove_price_alert: { Args: { p_alert_id: string }; Returns: undefined };
       remove_product: { Args: { p_product_id: string }; Returns: undefined };
       remove_product_category: { Args: { p_category_id: string }; Returns: undefined };
       remove_shopping_item: { Args: { p_item_id: string }; Returns: undefined };
@@ -2217,6 +2346,7 @@ export type Database = {
         };
         Returns: undefined;
       };
+      save_price_check: { Args: { p_alert_id: string; p_city: string; p_offer?: Json }; Returns: boolean };
       save_receipt_reading: {
         Args: {
           p_discount_total?: number;
@@ -2242,6 +2372,13 @@ export type Database = {
       };
       set_shopping_item_bought: { Args: { p_is_bought: boolean; p_item_id: string }; Returns: undefined };
       start_my_export: { Args: Record<PropertyKey, never>; Returns: undefined };
+      start_price_check: {
+        Args: { p_household_id: string };
+        Returns: {
+          alert_id: string;
+          alert_name: string;
+        }[];
+      };
       start_receipt_reading: { Args: { p_receipt_id: string }; Returns: string };
       transfer_inventory_batch: {
         Args: {

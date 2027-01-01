@@ -9,6 +9,7 @@ import { monthOf, todayIn } from "@/lib/utilities/calendar";
 import type { Household } from "@/services/households/household-service";
 import { listItemsToUse, listStock } from "@/services/inventory/inventory-service";
 import { listMeals } from "@/services/planner/meal-service";
+import { listPriceAlerts } from "@/services/prices/price-alert-service";
 import { getMonthTotal } from "@/services/purchases/spending-service";
 
 const MOST_OF_A_KIND = 50;
@@ -30,11 +31,12 @@ export type ReadableNotification = Notification & { isRead: boolean };
 
 export const listNotifications = cache(async (household: Household): Promise<ReadableNotification[]> => {
   const today = todayIn(household.timezone);
-  const [toUse, low, meals, month, read] = await Promise.all([
+  const [toUse, low, meals, month, prices, read] = await Promise.all([
     listItemsToUse(household.id, MOST_OF_A_KIND),
     listStock(household.id, { only: "low", limit: MOST_OF_A_KIND }),
     listMeals(household.id, today, today),
     canSeeMoney(household) ? getMonthTotal(household, monthOf(today)) : undefined,
+    listPriceAlerts(household),
     listRead(household.id),
   ]);
   return buildNotifications({
@@ -43,6 +45,7 @@ export const listNotifications = cache(async (household: Household): Promise<Rea
     items: toUse.items,
     low: low.products,
     meals,
+    prices,
     ...(month && month.budget !== null && { budget: { spent: month.spent, amount: month.budget } }),
   }).map((notification) => ({ ...notification, isRead: read.has(notification.key) }));
 });

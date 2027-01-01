@@ -15,6 +15,7 @@ import { requireUser } from "@/services/auth/session";
 import { requireHousehold } from "@/services/households/household-service";
 import { listCategories } from "@/services/inventory/grocery-settings-service";
 import { listKnownProducts } from "@/services/inventory/inventory-service";
+import { listPriceAlerts } from "@/services/prices/price-alert-service";
 import { getDisplayName } from "@/services/profiles/profile-service";
 import {
   listShoppingItems,
@@ -30,13 +31,14 @@ export default async function ShoppingListPage({ params }: PageProps<"/shopping/
   if (!listId.success) notFound();
   const [user, household] = await Promise.all([requireUser(), requireHousehold()]);
   const canChange = canChangeGroceries(household.role);
-  const [lists, items, categories, wanted, products, myName] = await Promise.all([
+  const [lists, items, categories, wanted, products, myName, alerts] = await Promise.all([
     listShoppingLists(household.id),
     listShoppingItems(household.id, listId.data),
     listCategories(household.id),
     listWanted(household),
     listKnownProducts(household.id),
     getDisplayName(user.id),
+    listPriceAlerts(household),
   ]);
   const list = lists.find(({ id }) => id === listId.data);
   if (!list) notFound();
@@ -51,6 +53,7 @@ export default async function ShoppingListPage({ params }: PageProps<"/shopping/
       <ShoppingHeader
         lists={lists}
         canChange={canChange}
+        hasPrices={Boolean(priceCity)}
         description={list.toBuy === 0 ? "Nothing left to buy" : `${list.toBuy} to buy on ${list.name}`}
       />
       {canChange && (
@@ -75,6 +78,8 @@ export default async function ShoppingListPage({ params }: PageProps<"/shopping/
         categories={categories.map(({ id, name }) => ({ id, name }))}
         myName={myName}
         priceCity={priceCity}
+        householdId={household.id}
+        alerts={alerts.map(({ id, name }) => ({ id, name }))}
       />
       {canOfferPrices && (
         <Shelf title="Store prices" description="See where each thing costs the least.">
