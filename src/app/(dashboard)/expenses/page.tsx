@@ -25,7 +25,21 @@ const MONTHS = 12;
 export default async function ExpensesPage({ searchParams }: PageProps<"/expenses">) {
   const requested = monthSchema.parse((await searchParams).month);
   const household = await requireHousehold();
-  if (!canSeeMoney(household)) return <MoneyHidden title="Expenses" household={household} />;
+  if (!canSeeMoney(household)) {
+    return (
+      <MoneyHidden title="Expenses" household={household}>
+        <Shelf title="Split bills">
+          <p className="max-w-prose text-muted-foreground">
+            You can still see{" "}
+            <Link href="/expenses/splits" className="text-primary underline underline-offset-4">
+              the bills that are split with you
+            </Link>
+            .
+          </p>
+        </Shelf>
+      </MoneyHidden>
+    );
+  }
 
   const { locale, currencyCode } = household;
   const today = todayIn(household.timezone);
@@ -49,11 +63,16 @@ export default async function ExpensesPage({ searchParams }: PageProps<"/expense
         title={monthName}
         description="What your household spent on groceries"
         action={
-          canChange && (
-            <Button asChild>
-              <Link href="/expenses/new">Record a purchase</Link>
+          <div className="flex flex-wrap gap-2">
+            <Button asChild variant="secondary">
+              <Link href="/expenses/splits">Split bills</Link>
             </Button>
-          )
+            {canChange && (
+              <Button asChild>
+                <Link href="/expenses/new">Record a purchase</Link>
+              </Button>
+            )}
+          </div>
         }
       />
       <MonthNav month={month} currentMonth={currentMonth} locale={locale} />

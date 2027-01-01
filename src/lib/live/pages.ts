@@ -12,7 +12,7 @@ const PAGES: Record<LiveArea, RegExp> = {
   shopping: /^\/(dashboard|meal-planner|shopping(\/[^/]+)?)$/,
   meals: /^\/(dashboard|meal-planner|notifications)$/,
   recipes: /^\/(dashboard|meal-planner|kitchen-assistant(\/recipes\/[^/]+)?)$/,
-  money: /^\/(dashboard|notifications|expenses)$/,
+  money: /^\/(dashboard|notifications|expenses(\/splits)?)$/,
   household: /^\/(dashboard|household(\/activity)?)$/,
 };
 

@@ -55,6 +55,105 @@ export type Database = {
           },
         ];
       };
+      bill_split_people: {
+        Row: {
+          household_id: string;
+          id: string;
+          position: number;
+          split_id: string;
+          user_id: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          household_id: string;
+          id?: string;
+          position: number;
+          split_id: string;
+          user_id?: string | null;
+        };
+        Update: {
+          household_id?: string;
+          id?: string;
+          position?: number;
+          split_id?: string;
+          user_id?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "bill_split_people_household_id_fkey";
+            columns: ["household_id"];
+            isOneToOne: false;
+            referencedRelation: "households";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "bill_split_people_split_fkey";
+            columns: ["household_id", "split_id"];
+            isOneToOne: false;
+            referencedRelation: "bill_splits";
+            referencedColumns: ["household_id", "id"];
+          },
+          {
+            foreignKeyName: "bill_split_people_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      bill_splits: {
+        Row: {
+          billed_on: string;
+          created_at: string;
+          created_by: string | null;
+          currency_code: string;
+          household_id: string;
+          id: string;
+          request_id: string;
+          store_name: string | null;
+          total: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          billed_on: string;
+          created_at?: string;
+          created_by?: string | null;
+          currency_code: string;
+          household_id: string;
+          id?: string;
+          request_id: string;
+          store_name?: string | null;
+          total: number;
+        };
+        Update: {
+          billed_on?: string;
+          created_at?: string;
+          created_by?: string | null;
+          currency_code?: string;
+          household_id?: string;
+          id?: string;
+          request_id?: string;
+          store_name?: string | null;
+          total?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "bill_splits_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "bill_splits_household_id_fkey";
+            columns: ["household_id"];
+            isOneToOne: false;
+            referencedRelation: "households";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       budgets: {
         Row: {
           amount: number | null;
@@ -1985,8 +2084,20 @@ export type Database = {
         Returns: string;
       };
       cook_meal: { Args: { p_meal_id: string; p_uses: Json }; Returns: undefined };
+      count_bill_reading: { Args: { p_household_id: string }; Returns: undefined };
       count_price_lookup: { Args: { p_household_id: string }; Returns: undefined };
       count_question: { Args: { p_household_id: string }; Returns: undefined };
+      create_bill_split: {
+        Args: {
+          p_billed_on: string;
+          p_household_id: string;
+          p_people: string[];
+          p_request_id: string;
+          p_store_name?: string;
+          p_total: number;
+        };
+        Returns: string;
+      };
       create_household: {
         Args: {
           p_country_code: string;
@@ -2012,6 +2123,7 @@ export type Database = {
         }[];
       };
       create_shopping_list: { Args: { p_household_id: string; p_name: string }; Returns: string };
+      delete_bill_split: { Args: { p_split_id: string }; Returns: undefined };
       delete_my_account: { Args: { p_password: string }; Returns: boolean };
       delete_purchase: { Args: { p_purchase_id: string }; Returns: undefined };
       delete_receipt: { Args: { p_receipt_id: string }; Returns: undefined };

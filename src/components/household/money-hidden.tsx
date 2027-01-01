@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { PageHeader, Shelf } from "@/components/layout/page";
 import { MONEY_GROUPS } from "@/lib/permissions/roles";
 import type { Household } from "@/services/households/household-service";
@@ -6,9 +7,11 @@ import type { Household } from "@/services/households/household-service";
 export function MoneyHidden({
   title,
   household,
+  children,
 }: {
   title: string;
   household: Pick<Household, "moneyMinRole">;
+  children?: ReactNode;
 }) {
   return (
     <>
@@ -19,6 +22,7 @@ export function MoneyHidden({
           the household&apos;s settings.
         </p>
       </Shelf>
+      {children}
     </>
   );
 }

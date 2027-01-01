@@ -44,6 +44,7 @@ const MESSAGES = {
 
   file_too_large: "That file is over 4 MB. Take a photo of the receipt instead.",
   file_type: "That kind of file can't be read. Use a JPEG, PNG or WebP photo, or a PDF.",
+  bill_unreadable: "We couldn't read that bill. Try a clearer photo, or type the total below.",
   file_unreadable: "That file is damaged or empty. Try another one.",
   files_remain: "The photo couldn't be deleted, so the receipt was kept. Try again.",
   receipt_not_waiting: "Someone else is already working on this receipt.",

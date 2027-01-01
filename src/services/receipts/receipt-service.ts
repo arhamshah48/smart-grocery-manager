@@ -9,10 +9,9 @@ import type { TaxLine } from "@/services/purchases/purchase-service";
 import { reviewedLines } from "@/services/purchases/reviewed-lines";
 import type { Database } from "@/types/database";
 import { dateOrderFor, parseReceipt, type TextLine } from "./parse-receipt";
-import { readPdf } from "./read-pdf";
+import { readLines } from "./read-lines";
 import { prepareReceiptFile } from "./receipt-file";
 import { deleteReceiptFile, loadReceiptFile, storeReceiptFile } from "./receipt-files";
-import { textReader } from "./text-reader";
 
 type Tables = Database["public"]["Tables"];
 export type ReceiptStatus = Database["public"]["Enums"]["receipt_status"];
@@ -130,9 +129,7 @@ export async function readReceipt(
 
   let lines: TextLine[];
   try {
-    const bytes = Buffer.from(await file.arrayBuffer());
-    const reader = textReader();
-    lines = receipt.fileType === "application/pdf" ? await readPdf(bytes, reader) : await reader.read(bytes);
+    lines = await readLines(receipt.fileType, Buffer.from(await file.arrayBuffer()));
   } catch (error) {
     logError("receipts.read", error);
     // A PDF that can't be opened is locked or damaged, and trying again won't help.

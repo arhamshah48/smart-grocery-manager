@@ -8,6 +8,7 @@ import {
   createPerson,
   dateIn,
   invite,
+  join,
   newEmail,
   type TestPerson,
 } from "../support/local-supabase";
@@ -40,6 +41,8 @@ const SIGNED_IN = [
   "/expenses",
   "/expenses?month=2020-01",
   "/expenses/new",
+  "/expenses/splits",
+  "/expenses/splits/new",
   "/households/new",
 ];
 
@@ -141,6 +144,33 @@ async function enterFullKitchen(page: Page, colorScheme: "light" | "dark") {
 }
 
 for (const colorScheme of ["light", "dark"] as const) {
+  test(`split bills are accessible and fit the screen in ${colorScheme}`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
+    const [owner, member] = await Promise.all([
+      createPerson("Alexandria Featherstonehaugh-Wrigglesworth"),
+      createPerson("Bartholomewfeatherstonehaughwrigglesworth"),
+    ]);
+    const householdId = await createHousehold(owner, "Split Street");
+    await join(member, owner, householdId, "member");
+    const { data: splitId, error } = await owner.client.rpc("create_bill_split", {
+      p_household_id: householdId,
+      p_request_id: randomUUID(),
+      p_store_name: "The Extraordinarily Long Name Of A Restaurant By The Harbour",
+      p_billed_on: dateIn(-400),
+      p_total: 123456.77,
+      p_people: [owner.id, member.id],
+    });
+    expect(error).toBeNull();
+    await signIn(page, owner);
+    for (const path of ["/expenses/splits", "/expenses/splits/new", `/expenses/splits/${splitId}`]) {
+      await page.goto(path);
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+      if (path.endsWith("new")) await page.getByLabel("Total in CAD").fill("123456.77");
+      await expectAccessible(page, path);
+      await expectNoSidewaysScroll(page, path);
+    }
+  });
+
   // In parts, so that each stays well inside its time on a slow computer and they run side by side.
   test(`signed-out pages are accessible and fit the screen in ${colorScheme}`, async ({ page }) => {
     await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });

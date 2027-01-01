@@ -8,6 +8,7 @@ A web app for the people who share a kitchen: what's at home, what's running out
 - Inventory: what you have, where it is, when to use it, what is running low and what happened to it
 - Shopping lists the household shares, which fill the inventory when the shopping is put away
 - Expenses: purchases, spending by category and store, and a monthly budget. An owner decides who sees money.
+- Split bills: a photo fills in the total, and it is shared equally between the people you choose in your household
 - Adding groceries by scanning a barcode, photographing a receipt or typing. Nothing from a receipt is added until someone has checked it.
 - Meal planner: a week of meals, suggestions that use up what you have, one shopping list for all of it, and ingredients taken out once you confirm what you cooked
 - Notifications for dates, low stock, the budget and today's meals, and pages that update when someone else changes something

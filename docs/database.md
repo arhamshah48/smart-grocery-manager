@@ -140,6 +140,8 @@ Others: `create_shopping_list`, `rename_shopping_list`, `remove_shopping_list`, 
 
 Differences from the first design: `expenses` is a view and not a table, so there is no second copy of a purchase to keep in step, and moving a product to another category corrects earlier months too. The budget is for the whole month and not per category. Items don't store where the idea came from, because nothing used it.
 
+**Split bills**: `bill_splits` (store, day, total, currency) and `bill_split_people` (who shares it, in order). Shares are equal and worked out from the total, and the first people pay a cent more when it can't be divided. They are never stored, and nothing says who paid. A split isn't spending. Whoever can see money sees every split, and someone who shares a bill sees that one even if money is hidden from them (`private.my_bill_split_ids`). `create_bill_split` is for members who can see money, and only between people in the household. `delete_bill_split` is for the person who made it or an administrator. The photo is read and thrown away. `count_bill_reading` counts it towards the 60 readings an hour.
+
 ## Phase 5: Kitchen Assistant
 
 **`recipes`**: `household_id` (empty for the app's own), `source` (curated, ai), `title`, `summary`, `cuisine`, `meal_types`, `difficulty`, `prep_minutes`, `cook_minutes`, `servings`, `vessel` (for the picture), `steps`, `created_by`. Everyone who is signed in reads the app's own recipes. They come from migrations, so nobody can change them, and a unit test reads those files to check that none has meat, fish or eggs.
